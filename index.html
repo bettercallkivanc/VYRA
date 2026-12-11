@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VYRA</title>
+  <style>
+    :root {
+      --bg: #07080c;
+      --surface: #12151e;
+      --surface-2: #1a1f2d;
+      --text: #f5f7fb;
+      --muted: #9aa3b8;
+      --border: rgba(255, 255, 255, 0.08);
+      --accent: #e50914;
+      --accent-2: #00a8e1;
+      --accent-3: #1d63ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding-bottom: 84px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: rgba(7, 8, 12, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+    }
+
+    .section {
+      padding: 16px 18px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    /* Yuvarlak Story Satırı */
+    .story-row {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+
+    .story-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .story-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      min-width: 72px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: var(--text);
+    }
+
+    .story-ring {
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      padding: 2.5px;
+      background: linear-gradient(135deg, #ff3b30, #ff9500, #00a8e1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .story-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 2px solid var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+    }
+
+    .story-avatar.netflix {
+      background: #141414;
+      color: #e50914;
+      font-size: 20px;
+    }
+
+    .story-avatar.prime {
+      background: #0f171e;
+      color: #00a8e1;
+      font-size: 11px;
+    }
+
+    .story-avatar.disney {
+      background: #0b132b;
+      color: #67b8ff;
+      font-size: 14px;
+    }
+
+    .story-avatar.max {
+      background: #0d0826;
+      color: #8ab4ff;
+      font-size: 11px;
+    }
+
+    .story-avatar.apple {
+      background: #151517;
+      color: #ffffff;
+      font-size: 12px;
+    }
+
+    .story-label {
+      font-size: 11px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    /* Kart Grid Yapısı */
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 12px;
+    }
+
+    .media-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .media-poster {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      display: block;
+      background: var(--surface-2);
+    }
+
+    .media-meta {
+      padding: 10px;
+    }
+
+    .media-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    .media-sub {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+    }
+
+    .hub-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .back-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .empty-msg {
+      color: var(--muted);
+      font-size: 13px;
+      padding: 10px 0;
+    }
+
+    /* Alt Menü */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 12px 14px;
+      background: rgba(10, 12, 18, 0.94);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--text);
+      background: var(--surface-2);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">VYRA</div>
+  </header>
+
+  <!-- ANA EKRAN -->
+  <main id="home-view">
+    <section class="section">
+      <div class="section-title">Platformlar</div>
+      <div class="story-row" id="platform-story-row">
+        <button type="button" class="story-item" onclick="openProviderHub('netflix', 'Netflix')">
+          <span class="story-ring"><span class="story-avatar netflix">N</span></span>
+          <span class="story-label">Netflix</span>
+        </button>
+
+        <button type="button" class="story-item" onclick="openProviderHub('prime', 'Prime Video')">
+          <span class="story-ring"><span class="story-avatar prime">prime</span></span>
+          <span class="story-label">Prime Video</span>
+        </button>
+
+        <button type="button" class="story-item" onclick="openProviderHub('disney', 'Disney+')">
+          <span class="story-ring"><span class="story-avatar disney">D+</span></span>
+          <span class="story-label">Disney+</span>
+        </button>
+
+        <button type="button" class="story-item" onclick="openProviderHub('max', 'Max')">
+          <span class="story-ring"><span class="story-avatar max">MAX</span></span>
+          <span class="story-label">Max</span>
+        </button>
+
+        <button type="button" class="story-item" onclick="openProviderHub('apple', 'Apple TV+')">
+          <span class="story-ring"><span class="story-avatar apple">tv+</span></span>
+          <span class="story-label">Apple TV+</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">Öne Çıkanlar</div>
+      <div class="media-grid" id="home-featured-grid"></div>
+    </section>
+  </main>
+
+  <!-- PLATFORM DİZİ / FİLM EKRANI -->
+  <section id="provider-hub-view" class="section" style="display: none;">
+    <div class="hub-header">
+      <button type="button" class="back-btn" onclick="showView('home-view')">Geri</button>
+      <h2 id="provider-hub-title"></h2>
+    </div>
+
+    <div class="section" style="padding-left: 0; padding-right: 0;">
+      <div class="section-title">Diziler</div>
+      <div class="media-grid" id="provider-series-grid"></div>
+    </div>
+
+    <div class="section" style="padding-left: 0; padding-right: 0;">
+      <div class="section-title">Filmler</div>
+      <div class="media-grid" id="provider-movies-grid"></div>
+    </div>
+  </section>
+
+  <!-- İZLEME (ESKİ KÜTÜPHANE ALANI) -->
+  <section id="watch-history-view" class="section" style="display: none;">
+    <h2 class="section-title" style="font-size: 19px;">İzleme</h2>
+
+    <div class="section" style="padding-left: 0; padding-right: 0;">
+      <div class="section-title">Devam Et</div>
+      <div class="media-grid" id="continue-watching-grid"></div>
+    </div>
+
+    <div class="section" style="padding-left: 0; padding-right: 0;">
+      <div class="section-title">Son İzlenenler</div>
+      <div class="media-grid" id="recently-watched-grid"></div>
+    </div>
+  </section>
+
+  <!-- ALT MENÜ -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" id="nav-home" onclick="showView('home-view')">Ana Sayfa</button>
+    <button type="button" class="nav-btn" id="nav-library" onclick="openWatchHistory()">Kütüphane</button>
+  </nav>
+
+  <script>
+    const VYRA_CATALOG = [
+      { id: 'nf-1', title: 'Dark', type: 'tv', provider: 'netflix', poster: '' },
+      { id: 'nf-2', title: 'Extraction', type: 'movie', provider: 'netflix', poster: '' },
+      { id: 'pv-1', title: 'The Boys', type: 'tv', provider: 'prime', poster: '' },
+      { id: 'pv-2', title: 'The Tomorrow War', type: 'movie', provider: 'prime', poster: '' },
+      { id: 'dp-1', title: 'Andor', type: 'tv', provider: 'disney', poster: '' },
+      { id: 'dp-2', title: 'Prey', type: 'movie', provider: 'disney', poster: '' },
+      { id: 'mx-1', title: 'The Last of Us', type: 'tv', provider: 'max', poster: '' },
+      { id: 'mx-2', title: 'Dune: Part Two', type: 'movie', provider: 'max', poster: '' },
+      { id: 'ap-1', title: 'Severance', type: 'tv', provider: 'apple', poster: '' },
+      { id: 'ap-2', title: 'Killers of the Flower Moon', type: 'movie', provider: 'apple', poster: '' }
+    ];
+
+    const STORAGE_KEY = 'vyra_watch_history_v1';
+
+    function loadWatchHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+
+      const seed = [
+        { id: 'nf-1', title: 'Dark', type: 'tv', provider: 'netflix', progress: 64, completed: false, updatedAt: Date.now() - 1000 * 60 * 15 },
+        { id: 'pv-1', title: 'The Boys', type: 'tv', provider: 'prime', progress: 38, completed: false, updatedAt: Date.now() - 1000 * 60 * 45 },
+        { id: 'dp-2', title: 'Prey', type: 'movie', provider: 'disney', progress: 100, completed: true, updatedAt: Date.now() - 1000 * 60 * 120 }
+      ];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+      return seed;
+    }
+
+    function recordWatchProgress(item, progressDelta = 20) {
+      const list = loadWatchHistory();
+      const idx = list.findIndex(x => x.id === item.id);
+      const now = Date.now();
+
+      if (idx >= 0) {
+        const nextProgress = Math.min(100, (list[idx].progress || 0) + progressDelta);
+        list[idx] = {
+          ...list[idx],
+          progress: nextProgress,
+          completed: nextProgress >= 100,
+          updatedAt: now
+        };
+      } else {
+        list.unshift({
+          id: item.id,
+          title: item.title,
+          type: item.type,
+          provider: item.provider,
+          progress: progressDelta,
+          completed: progressDelta >= 100,
+          updatedAt: now
+        });
+      }
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      renderWatchHistory();
+    }
+
+    function createCard(item, options = {}) {
+      const card = document.createElement('div');
+      card.className = 'media-card';
+      card.onclick = () => recordWatchProgress(item, 25);
+
+      const fallbackPoster = `https://placehold.co/300x450/1a1f2d/f5f7fb?text=${encodeURIComponent(item.title)}`;
+      const typeLabel = item.type === 'tv' ? 'Dizi' : 'Film';
+      const statusText = options.continueMode
+        ? `Devam Et · %${item.progress || 0}`
+        : item.completed
+          ? 'Tamamlandı'
+          : typeof item.progress === 'number'
+            ? `%${item.progress} izlendi`
+            : typeLabel;
+
+      card.innerHTML = `
+        <img class="media-poster" src="${item.poster || fallbackPoster}" alt="${item.title}" />
+        <div class="media-meta">
+          <div class="media-title">${item.title}</div>
+          <div class="media-sub">
+            <span>${typeLabel}</span>
+            <span>${statusText}</span>
+          </div>
+          ${typeof item.progress === 'number' ? `
+            <div class="progress-track">
+              <div class="progress-fill" style="width: ${item.progress}%"></div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+      return card;
+    }
+
+    function renderGrid(containerId, items, options = {}, emptyText = 'İçerik bulunamadı.') {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      if (!items.length) {
+        container.innerHTML = `<div class="empty-msg">${emptyText}</div>`;
+        return;
+      }
+      items.forEach(item => container.appendChild(createCard(item, options)));
+    }
+
+    function showView(viewId) {
+      ['home-view', 'provider-hub-view', 'watch-history-view'].forEach(id => {
+        document.getElementById(id).style.display = id === viewId ? 'block' : 'none';
+      });
+
+      document.getElementById('nav-home').classList.toggle('active', viewId === 'home-view');
+      document.getElementById('nav-library').classList.toggle('active', viewId === 'watch-history-view');
+    }
+
+    function openProviderHub(providerKey, providerName) {
+      document.getElementById('provider-hub-title').textContent = providerName;
+      const series = VYRA_CATALOG.filter(item => item.provider === providerKey && item.type === 'tv');
+      const movies = VYRA_CATALOG.filter(item => item.provider === providerKey && item.type === 'movie');
+
+      renderGrid('provider-series-grid', series, {}, `${providerName} için dizi bulunamadı.`);
+      renderGrid('provider-movies-grid', movies, {}, `${providerName} için film bulunamadı.`);
+      showView('provider-hub-view');
+    }
+
+    function renderWatchHistory() {
+      const history = loadWatchHistory();
+      const continueItems = history
+        .filter(item => !item.completed && (item.progress || 0) > 0 && (item.progress || 0) < 100)
+        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      const recentItems = [...history].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      renderGrid('continue-watching-grid', continueItems, { continueMode: true }, 'Kaldığın yerden devam eden içerik yok.');
+      renderGrid('recently-watched-grid', recentItems, {}, 'Henüz izleme geçmişi oluşmadı.');
+    }
+
+    function openWatchHistory() {
+      renderWatchHistory();
+      showView('watch-history-view');
+    }
+
+    renderGrid('home-featured-grid', VYRA_CATALOG);
+    renderWatchHistory();
+  </script>
+</body>
+</html>
