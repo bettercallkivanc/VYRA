@@ -1,0 +1,50 @@
+
+name: VYRA Push Notifications
+
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: "Bildirim başlığı"
+        required: true
+        type: string
+      body:
+        description: "Bildirim içeriği"
+        required: true
+        type: string
+
+  repository_dispatch:
+    types: [vyra-push]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: "projects/780599795605/locations/global/workloadIdentityPools/vyra/providers/vyra"
+          service_account: "firebase-adminsdk-fbsvc@vyra-23b8b.iam.gserviceaccount.com"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm install firebase-admin
+
+      - name: Send VYRA notifications
+        env:
+          PROJECT_ID: vyra-23b8b
+          PUSH_TITLE: ${{ github.event.client_payload.title || inputs.title }}
+          PUSH_BODY: ${{ github.event.client_payload.body || inputs.body }}
+        run: node push/send.js
