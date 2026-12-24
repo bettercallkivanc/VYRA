@@ -528,7 +528,7 @@ const AS=(()=>{let o={};try{o=JSON.parse(localStorage.vyraAdm||'{}')}catch{}retu
 const saveAS=()=>{try{localStorage.vyraAdm=JSON.stringify(AS)}catch{}};
 const DAY=864e5,LIVE={per:'all',type:'all'};
 /* Sürüm numarası: her güncellemede bir artırılır; "yenile uyarısı" bununla karşılaştırır */
-const BUILD=50;window.VYRA_BUILD=BUILD;
+const BUILD=51;window.VYRA_BUILD=BUILD;
 const ms=t=>t&&t.toMillis?t.toMillis():0;
 const ago=t=>{const m=ms(t);if(!m)return'-';const s=(Date.now()-m)/1000;if(s<60)return'az önce';if(s<3600)return Math.floor(s/60)+' dk önce';if(s<86400)return Math.floor(s/3600)+' sa önce';return Math.floor(s/86400)+' gün önce'};
 const isToday=t=>!!t&&new Date(t).toDateString()===new Date().toDateString();
@@ -2247,7 +2247,7 @@ addEventListener('keydown',e=>{
 </script>
 
 <script type="application/json" id="vyra-notes">
-{"title": "Perde", "items": [["Büyük Perde.", "Ana ekran artık bir afiş değil, bir açılış sahnesi. Görsel tüm sahneyi alıyor, başlık karanlığın içinden yükseliyor."], ["Geniş Açı.", "Kartlar yatay, sinema oranında. Daha çok görüntü, daha az boşluk."], ["Tam Kaldığın Yer.", "Yarım kalanlar hemen vitrinin altında. Bitirdiklerin yoldan çekiliyor."], ["Bir Dizi, Bir Kart.", "Aynı dizi rafı doldurup taşmıyor. En son izlediğin bölüm öne geçiyor."], ["Senin Köşen.", "Devam ettiklerin, listen ve izlediklerin. Her birinin artık kendi yeri var."]]}
+{"title": "Akış", "items": [["Anında Açılış.", "Dokun, sahne açılsın. VYRA artık seni daha az bekletiyor."], ["Yağ Gibi Akış.", "Kaydırmalar daha yumuşak. Sanki parmağının ucunda."], ["Daha Hafif.", "Arka planda yük olan ne varsa sadeleşti. Sevdiğin her şey yerli yerinde."], ["Kendini Yeniler.", "Yeni sürüm sessizce hazırlanır, uygun anda sahneye çıkar."], ["Bağlantı Gitse Bile.", "Daha önce açtığın VYRA, internet yokken de seni karşılar.", ["Sana Göre.", "Otomatik modu seç, VYRA cihazını tanısın ve kendini ayarlasın."]]}
 </script>
 <script>
 /* GitHub'daki index.html, açık olandan yeniyse bunu dosyanın Last-Modified tarihinden anlar */
@@ -2476,7 +2476,7 @@ html.calm .vx-sk *,html.calm .vx-sk-hero{animation:none}
 (()=>{
 /* ---- Her güncellemede yalnızca burayı düzenle (ve BUILD sayısını artır) ----
    Ekran her sürümde YALNIZCA BİR KEZ çıkar: sürüm numarası kaydedilir, aynı sürümde tekrar açılınca görünmez. */
-const NOTES={"name": "Perde", "tag": "Işıklar sönsün. Sahne senin.", "date": "23 Aralık 2026", "items": [{"i": "bolt", "t": "Büyük Perde.", "d": "Ana ekran artık bir afiş değil, bir açılış sahnesi. Görsel tüm sahneyi alıyor, başlık karanlığın içinden yükseliyor."}, {"i": "glass", "t": "Geniş Açı.", "d": "Kartlar yatay, sinema oranında. Daha çok görüntü, daha az boşluk."}, {"i": "focus", "t": "Tam Kaldığın Yer.", "d": "Yarım kalanlar hemen vitrinin altında. Bitirdiklerin yoldan çekiliyor."}, {"i": "drop", "t": "Bir Dizi, Bir Kart.", "d": "Aynı dizi rafı doldurup taşmıyor. En son izlediğin bölüm öne geçiyor."}, {"i": "spark", "t": "Senin Köşen.", "d": "Devam ettiklerin, listen ve izlediklerin. Her birinin artık kendi yeri var."}]};
+const NOTES={"name": "Akış", "tag": "Daha hızlı. Daha hafif. Yine sen.", "date": "24 Aralık 2026", "items": [{"i": "bolt", "t": "Anında Açılış.", "d": "Dokun, sahne açılsın. VYRA artık seni daha az bekletiyor."}, {"i": "drop", "t": "Yağ Gibi Akış.", "d": "Kaydırmalar daha yumuşak. Sanki parmağının ucunda."}, {"i": "focus", "t": "Daha Hafif.", "d": "Arka planda yük olan ne varsa sadeleşti. Sevdiğin her şey yerli yerinde."}, {"i": "spark", "t": "Kendini Yeniler.", "d": "Yeni sürüm sessizce hazırlanır, uygun anda sahneye çıkar."}, {"i": "glass", "t": "Bağlantı Gitse Bile.", "d": "Daha önce açtığın VYRA, internet yokken de seni karşılar."}, {"i": "spark", "t": "Sana Göre.", "d": "Otomatik modu seç, VYRA cihazını tanısın ve kendini ayarlasın."}]};
 const P={
  drop:'<path d="M12 3.5c3.6 4.2 6 7 6 10.2a6 6 0 11-12 0c0-3.2 2.4-6 6-10.2z"/>',
  bolt:'<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
@@ -2487,7 +2487,7 @@ const P={
 };
 const svg=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||P.focus)+'</svg>';
 /* Notlar sürümü: yalnızca yeni güncelleme notu yazdığında değiştir (BUILD'den bağımsız; küçük düzeltmelerde not ekranı tekrar çıkmaz). */
-const SEEN='vyra-notes-seen',ver=()=>'50';
+const SEEN='vyra-notes-seen',ver=()=>'51';
 const seen=()=>{try{const v=localStorage.getItem(SEEN);if(v!==null)return v}catch{}try{return sessionStorage.getItem(SEEN)}catch{return null}};
 const mark=()=>{const v=ver();if(!v)return;try{localStorage.setItem(SEEN,v)}catch{}try{sessionStorage.setItem(SEEN,v)}catch{}};
 const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};

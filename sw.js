@@ -1,10 +1,10 @@
-/* VYRA service worker: önce ağ, olmazsa önbellek.
+/* VYRA service worker: önce önbellek, yoksa ağ.
    Yüklenen dosyalar bir sonraki açılışta kendiliğinden gelir. Yeni bir dosya eklenirse SHELL listesine de yaz. */
-const CACHE='vyra-shell-v2';
-const SHELL=['./','./index.html','./app.css','./ayarlar.js','./assets/03608fc096.png','./assets/23903c1637.gif','./assets/b74402f74c.png','./assets/ba07b6960e.png'];
+const CACHE='vyra-shell-v3';
+const SHELL=['./','./index.html','./app.css','./ayarlar.js','./avatars.js','./assets/03608fc096.png','./assets/23903c1637.gif','./assets/b74402f74c.png','./assets/ba07b6960e.png'];
 self.addEventListener('install',e=>{
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(SHELL.map(f=>c.add(f)))).catch(()=>{}));
+  e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(SHELL.map(f=>c.add(new Request(f,{cache:'reload'}))))).catch(()=>{}));
 });
 self.addEventListener('activate',e=>{
   e.waitUntil((async()=>{
@@ -17,9 +17,12 @@ self.addEventListener('fetch',e=>{
   if(r.method!=='GET'||u.origin!==location.origin||r.headers.has('range'))return;
   e.respondWith((async()=>{
     const c=await caches.open(CACHE);
+    const fresh=r.cache==='no-store'||r.cache==='reload';
+    if(!fresh){const hit=await c.match(r);if(hit)return hit}
     try{
-      const res=await fetch(r,{cache:'no-cache'});
-      if(res&&res.ok)c.put(r,res.clone()).catch(()=>{});
+      const res=await fetch(r);
+      /* güncelleme kontrolünün ?cb= istekleri önbelleği şişirmesin */
+      if(res&&res.status===200&&!u.searchParams.has('cb'))c.put(r,res.clone()).catch(()=>{});
       return res;
     }catch(err){
       return (await c.match(r))||(r.mode==='navigate'&&(await c.match('./index.html')))||Response.error();
