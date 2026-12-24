@@ -1,10 +1,16 @@
 /* VYRA service worker: önce önbellek, yoksa ağ.
    Yüklenen dosyalar bir sonraki açılışta kendiliğinden gelir. Yeni bir dosya eklenirse SHELL listesine de yaz. */
 const CACHE='vyra-shell-v3';
-const SHELL=['./','./index.html','./app.css','./ayarlar.js','./avatars.js','./assets/03608fc096.png','./assets/23903c1637.gif','./assets/b74402f74c.png','./assets/ba07b6960e.png'];
+const SHELL=['./index.html','./app.css','./ayarlar.js','./avatars.js','./assets/03608fc096.png','./assets/23903c1637.gif','./assets/b74402f74c.png','./assets/ba07b6960e.png'];
 self.addEventListener('install',e=>{
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(SHELL.map(f=>c.add(new Request(f,{cache:'reload'}))))).catch(()=>{}));
+  e.waitUntil((async()=>{
+    const c=await caches.open(CACHE),req=f=>new Request(f,{cache:'reload'});
+    /* temel dosyalar inmezse kurulum iptal olur, eski sürüm çalışmaya devam eder */
+    const core=SHELL.filter(f=>!f.startsWith('./assets/'));
+    await c.addAll(core.map(req));
+    await Promise.allSettled(SHELL.filter(f=>!core.includes(f)).map(f=>c.add(req(f))));
+  })());
 });
 self.addEventListener('activate',e=>{
   e.waitUntil((async()=>{
@@ -17,15 +23,18 @@ self.addEventListener('fetch',e=>{
   if(r.method!=='GET'||u.origin!==location.origin||r.headers.has('range'))return;
   e.respondWith((async()=>{
     const c=await caches.open(CACHE);
+    /* ana adres ile index.html aynı sayfa: tek kopya tut ki güncelleme ikisine de yansısın */
+    const home=new URL('./',self.registration.scope).pathname;
+    const key=r.mode==='navigate'&&(u.pathname===home||u.pathname===home+'index.html')?'./index.html':r;
     const fresh=r.cache==='no-store'||r.cache==='reload';
-    if(!fresh){const hit=await c.match(r);if(hit)return hit}
+    if(!fresh){const hit=await c.match(key);if(hit)return hit}
     try{
       const res=await fetch(r);
       /* güncelleme kontrolünün ?cb= istekleri önbelleği şişirmesin */
-      if(res&&res.status===200&&!u.searchParams.has('cb'))c.put(r,res.clone()).catch(()=>{});
+      if(res&&res.status===200&&!res.redirected&&!u.searchParams.has('cb'))c.put(key,res.clone()).catch(()=>{});
       return res;
     }catch(err){
-      return (await c.match(r))||(r.mode==='navigate'&&(await c.match('./index.html')))||Response.error();
+      return (await c.match(key))||(r.mode==='navigate'&&(await c.match('./index.html')))||Response.error();
     }
   })());
 });
