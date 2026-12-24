@@ -2189,10 +2189,10 @@ const w=[...body.querySelectorAll('button')].find(k=>/listem/i.test(k.textConten
   if(!('serviceWorker' in navigator))return;
   let reloading=false;
   const busy=()=>[...document.querySelectorAll('video')].some(v=>!v.paused&&!v.ended)||!!document.querySelector('dialog[open]');
-  const reloadWhenIdle=()=>{
-    if(window.vyraPrompt){window.vyraPrompt();return}
+  const reloadWhenIdle=assetsOnly=>{
+    if(!assetsOnly&&window.vyraPrompt){window.vyraPrompt();return}
     if(reloading)return;
-    if(busy()){setTimeout(reloadWhenIdle,15000);return}
+    if(busy()){setTimeout(()=>reloadWhenIdle(assetsOnly),15000);return}
     reloading=true;location.reload();
   };
   const hadController=!!navigator.serviceWorker.controller;
@@ -2210,7 +2210,12 @@ const w=[...body.querySelectorAll('button')].find(k=>/listem/i.test(k.textConten
       const compare=async()=>{if(busy||!navigator.onLine)return;busy=true;try{
         const c=await caches.open('vyra-shell-v3');
         const changed=await Promise.all(FILES.map(async f=>{const [old,now]=await Promise.all([c.match(f),fetch(f,{method:'HEAD',cache:'no-store'})]);return now.ok&&(!old||(!!tag(now)&&tag(old)!==tag(now)))}));
-        if(changed.some(Boolean)){await c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})));reloadWhenIdle()}
+        if(changed.some(Boolean)){await c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})));
+          /* yalnızca yan dosyalar değiştiyse de yenile; aynı sürüm için bir kez (döngü olmasın) */
+          let assetsOnly=!changed[0];
+          if(assetsOnly){const sig=(await Promise.all(FILES.map(async f=>tag(await c.match(f))))).join('|');
+            if(sessionStorage.getItem('vyra-assets')===sig)return;sessionStorage.setItem('vyra-assets',sig)}
+          reloadWhenIdle(assetsOnly)}
       }catch{}finally{busy=false}};
       navigator.serviceWorker.ready.then(()=>setTimeout(compare,3000));
       document.addEventListener('visibilitychange',()=>{if(!document.hidden)compare()});
@@ -2247,7 +2252,7 @@ addEventListener('keydown',e=>{
 </script>
 
 <script type="application/json" id="vyra-notes">
-{"title": "Akış", "items": [["Anında Açılış.", "Dokun, sahne açılsın. VYRA artık seni daha az bekletiyor."], ["Yağ Gibi Akış.", "Kaydırmalar daha yumuşak. Sanki parmağının ucunda."], ["Daha Hafif.", "Arka planda yük olan ne varsa sadeleşti. Sevdiğin her şey yerli yerinde."], ["Kendini Yeniler.", "Yeni sürüm sessizce hazırlanır, uygun anda sahneye çıkar."], ["Bağlantı Gitse Bile.", "Daha önce açtığın VYRA, internet yokken de seni karşılar.", ["Sana Göre.", "Otomatik modu seç, VYRA cihazını tanısın ve kendini ayarlasın."]]}
+{"title": "Akış", "items": [["Anında Açılış.", "Dokun, sahne açılsın. VYRA artık seni daha az bekletiyor."], ["Yağ Gibi Akış.", "Kaydırmalar daha yumuşak. Sanki parmağının ucunda."], ["Daha Hafif.", "Arka planda yük olan ne varsa sadeleşti. Sevdiğin her şey yerli yerinde."], ["Kendini Yeniler.", "Yeni sürüm sessizce hazırlanır, uygun anda sahneye çıkar."], ["Bağlantı Gitse Bile.", "Daha önce açtığın VYRA, internet yokken de seni karşılar."], ["Sana Göre.", "Otomatik modu seç, VYRA cihazını tanısın ve kendini ayarlasın."]]}
 </script>
 <script>
 /* GitHub'daki index.html, açık olandan yeniyse bunu dosyanın Last-Modified tarihinden anlar */
@@ -2261,13 +2266,19 @@ const loadedLM=(()=>{const d=Date.parse(document.lastModified);return isFinite(d
 const hash=t=>{let h=2166136261>>>0;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return t.length+':'+h.toString(36)};
 const remoteInfo=async()=>{
  const url='./index.html?cb='+Date.now()+Math.random().toString(36).slice(2,7);
+ /* önce yalnızca başlıklar: dosya değişmediyse tamamını indirme */
+ const h=await fetch(url,{method:'HEAD',cache:'no-store',credentials:'same-origin'});
+ const tag=h.ok?(h.headers.get('etag')||h.headers.get('last-modified')||'').replace(/^W\//,''):'';
+ if(tag){try{const m=JSON.parse(localStorage.vyraHead||'null');if(m&&m.tag===tag)return m.info}catch{}}
  const r=await fetch(url,{cache:'no-store',credentials:'same-origin'});
  if(!r.ok)throw new Error('HTTP '+r.status);
  const t=await r.text();
  if(t.length<5000)throw new Error('bad body');
  const m=t.match(/const BUILD=(\d+);/);
  let notes=null;try{notes=JSON.parse(t.match(/<script type="application\/json" id="vyra-notes">([\s\S]*?)<\/script>/)[1])}catch{}
- return{notes,sig:hash(t),build:m?+m[1]:0,lm:Date.parse(r.headers.get('last-modified')||'')||0};
+ const info={notes,sig:hash(t),build:m?+m[1]:0,lm:Date.parse(r.headers.get('last-modified')||'')||0};
+ if(tag){try{localStorage.vyraHead=JSON.stringify({tag,info})}catch{}}
+ return info;
 };
 window.vyraCheckUpdate=async()=>{
  try{
