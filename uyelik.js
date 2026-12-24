@@ -1,0 +1,734 @@
+
+const $=id=>document.getElementById(id),auth=$('vyra-auth'),LS=localStorage,V='13.5.0';
+const cfg={apiKey:"AIzaSyDbSr-4IF9ARbShR_qIOfPKewtcSX0pSW8",authDomain:"vyra-23b8b.firebaseapp.com",projectId:"vyra-23b8b",storageBucket:"vyra-23b8b.firebasestorage.app",messagingSenderId:"780599795605",appId:"1:780599795605:web:a6570f25e6e04c8e5f609c"};
+const VAPID_PUBLIC_KEY="BCYmxhhycOEKuAa1_3Ka6J7SbIaWbb0WIOPvH-qFlB8Rm4NXx2UCMNJmsJ-AC2lCbS_H4kWytl6NRmGHiSwWkcY";
+const show=w=>{for(const s of ['login','welcome','admin-login','admin-panel'])$('va-'+s).hidden=s!==w;$('va-card').classList.toggle('wide',w==='admin-panel');auth.classList.remove('winter')};
+const adminOpen=()=>!$('va-admin-panel').hidden||!$('va-admin-login').hidden;
+const say=t=>{$('va-message').textContent=t;const g=$('va-ban-gif');if(g)g.hidden=!/engellendi/i.test(t||'')},asay=t=>$('va-admin-message').textContent=t;
+const lock=t=>{if(adminOpen()){say(t);return}auth.hidden=false;show('login');say(t)};
+(async()=>{
+let A,U,F,M;
+try{[A,U,F,M]=await Promise.all(['app','auth','firestore','messaging'].map(n=>import(`https://www.gstatic.com/firebasejs/${V}/firebase-${n}.js`)));}
+catch{if(LS.vcode&&!LS.vban)auth.hidden=true;else say('İnternet bağlantısı gerekli.');return}
+const {doc,getDoc,setDoc,updateDoc,deleteDoc,collection,getDocs,onSnapshot,serverTimestamp:now,runTransaction,Timestamp}=F;
+const app=A.initializeApp(cfg),me=U.getAuth(app),db=F.getFirestore(app),pushMessaging=M.getMessaging(app);
+const PUSH_FLAG='vyraPushEnabled',PUSH_ASK='vyraPushAsked';
+const lsGet=k=>{try{return localStorage.getItem(k)}catch{return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const pushDone=()=>lsGet(PUSH_FLAG)==='1';
+const pushOK=()=>'Notification' in window&&'serviceWorker' in navigator;
+const PUSH_BELL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>';
+const PUSH_CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+/* Cihaz anahtarını alır ve cihaz belgesine yazar (belge yoksa oluşturur). */
+const registerPush=async(fresh)=>{
+ const registration=await navigator.serviceWorker.register('./sw.js',{scope:'./'});
+ await navigator.serviceWorker.ready;
+ /* İzin ayarlardan kapatılıp açıldıysa eski abonelik ölmüş olabilir: abonelik yoksa ya da daha önce reddedildiyse anahtarı baştan al. */
+ let sub=null;try{sub=await registration.pushManager.getSubscription()}catch{}
+ if(fresh||!sub){try{await M.deleteToken(pushMessaging)}catch{}}
+ const token=await M.getToken(pushMessaging,{vapidKey:VAPID_PUBLIC_KEY,serviceWorkerRegistration:registration});
+ if(!token)throw new Error('FCM cihaz anahtarı alınamadı.');
+ if(!ref||!me.currentUser)throw new Error('Önce aktivasyon kodunla giriş yapmalısın.');
+ await setDoc(ref,{fcmToken:token,fcmTokenUpdatedAt:now(),pushEnabled:true},{merge:true});
+ lsSet(PUSH_FLAG,'1');lsSet(PUSH_ASK,'0');return token};
+/* İzin zaten verilmişse düğmeye gerek yok: her açılışta sessizce kaydeder, anahtar yenilenmiş olsa bile admin listesi doğru kalır. */
+const pushErr=e=>{const c=String((e&&e.code)||''),m=String((e&&e.message)||'');
+ if(/permission-denied/.test(c+m))return 'Sunucu kaydı reddetti (permission-denied). Firestore kuralları devices belgesine fcmToken yazmaya izin vermiyor olabilir.';
+ return (m||'Bildirim açılamadı.')+(c&&!m.includes(c)?' ('+c+')':'')};
+/* Sonuç: null = izin yok / destek yok, {ok:true} = kaydedildi, {ok:false,err} = izin var ama kayıt başarısız (kullanıcıya gösterilir). */
+const syncPush=async()=>{
+ if(!pushOK()||Notification.permission!=='granted')return null;
+ try{await registerPush(lsGet(PUSH_ASK)==='1'||!pushDone());return{ok:true}}
+ catch(e){lsSet(PUSH_FLAG,'0');return{ok:false,err:pushErr(e)}}};
+const enablePushButton=(why)=>{
+ /* Bir kez açıldıysa, bir kez reddedildiyse ya da izin kalıcı kapalıysa düğme bir daha çıkmaz.
+    İstisna: izin var ama kayıt başarısız olduysa (why) düğme hata mesajıyla geri gelir. */
+ if('Notification' in window&&Notification.permission==='denied')return null;
+ if(!why&&(pushDone()||lsGet(PUSH_ASK)==='1'))return null;
+ let b=document.getElementById('vyra-push-enable');if(b){if(why)b._say(why);return b}
+ b=document.createElement('button');b.id='vyra-push-enable';b.type='button';b.dataset.st='idle';b.setAttribute('aria-label','VYRA bildirimlerini aç');
+ const ico=document.createElement('span');ico.className='vpe-ic';ico.innerHTML=PUSH_BELL;
+ const label=document.createElement('span');label.className='vpe-tx';label.textContent='Bildirimleri aç';
+ b.append(ico,label);
+ let msgTimer=0;
+ /* Giriş sonrası auth katmanı gizli olduğu için hata mesajını kendi küçük kartında gösteriyoruz. */
+ const say=text=>{let m=document.getElementById('vyra-push-msg');if(!m){m=document.createElement('div');m.id='vyra-push-msg';m.setAttribute('role','status');document.body.append(m);void m.offsetWidth}m.textContent=text;m.classList.add('on');clearTimeout(msgTimer);msgTimer=setTimeout(()=>{m.classList.remove('on');setTimeout(()=>m.remove(),350)},6000)};
+ const set=(st,text,icon)=>{b.dataset.st=st;label.textContent=text;if(icon)ico.innerHTML=icon;b.disabled=st==='busy'||st==='ok'};
+ const hide=()=>{b.classList.add('out');setTimeout(()=>b.remove(),450)};
+ b._say=say;
+ b.onclick=async()=>{set('busy','Açılıyor…');try{
+  if(!pushOK())throw new Error('Bildirim için uygulamayı Ana Ekrana ekleyip oradan aç.');
+  const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+  if(permission!=='granted')throw new Error('Bildirim izni verilmedi.');
+  await registerPush(true);
+  set('ok','Bildirimler açık',PUSH_CHECK);setTimeout(hide,1400);
+ }catch(e){
+  set('idle','Bildirimleri aç',PUSH_BELL);say(pushErr(e));
+  /* İzin verilmediyse düğme kalkar ve bir daha sorulmaz. */
+  if(!('Notification' in window&&Notification.permission==='granted')){lsSet(PUSH_ASK,'1');hide()}
+ }};
+ document.body.append(b);if(why)say(why);return b;
+};
+/* Uygulama açıkken gelen bildirim: sistem bildirimi yerine uygulama içi Obsidian kartı */
+let notifyTimer=0;
+const inAppNotify=(title,body)=>{
+ let n=document.getElementById('vyra-notify');if(n)n.remove();clearTimeout(notifyTimer);
+ n=document.createElement('div');n.id='vyra-notify';n.setAttribute('role','alert');
+ const ic=document.createElement('div');ic.className='ntf-ic';const im=document.createElement('img');im.src='./icon-192.png';im.alt='';im.onerror=()=>im.remove();ic.append(im);
+ const tx=document.createElement('div');tx.className='ntf-tx';
+ const top=document.createElement('div');top.className='ntf-top';const a=document.createElement('span');a.textContent='VYRA';const c=document.createElement('span');c.textContent='şimdi';top.append(a,c);
+ const tt=document.createElement('b');tt.textContent=title||'VYRA';tx.append(top,tt);
+ if(body){const p=document.createElement('p');p.textContent=body;tx.append(p)}
+ n.append(ic,tx);
+ const close=()=>{clearTimeout(notifyTimer);n.classList.add('out');setTimeout(()=>n.remove(),380)};
+ n.onclick=close;
+ let y0=0;n.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});
+ n.addEventListener('touchmove',e=>{const d=e.touches[0].clientY-y0;if(d<0)n.style.transform='translateY('+d+'px)'},{passive:true});
+ n.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientY-y0;if(d<-30)close();else n.style.transform=''});
+ document.body.append(n);notifyTimer=setTimeout(close,6500)};
+M.onMessage(pushMessaging,payload=>{const n=(payload&&(payload.notification||payload.data))||{};if(n.title||n.body)inAppNotify(n.title,n.body)});
+const aapp=A.initializeApp(cfg,'admin'),boss=U.getAuth(aapp),adb=F.getFirestore(aapp);
+let ref,stops=[],presenceTimer=null;
+let lastSeenWrite=0;
+const touchPresence=()=>{if(!ref||!me.currentUser||document.visibilityState!=='visible'||Date.now()-lastSeenWrite<840000)return;lastSeenWrite=Date.now();updateDoc(ref,{lastSeen:now()}).catch(()=>{})};
+const startPresence=()=>{if(presenceTimer)clearInterval(presenceTimer);touchPresence();presenceTimer=setInterval(touchPresence,15*60*1000)};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')touchPresence()});
+const expiryMs=x=>x&&typeof x.toMillis==='function'?x.toMillis():0;window.expiryForSettings=expiryMs;
+function welcome(type,expiresAt){
+ const box=$('va-welcome'),unlimited=type==='unlimited';box.classList.toggle('unlimited',unlimited);
+ $('va-welcome-mark').textContent=unlimited?'♛':'✓';
+ $('va-welcome-kicker').textContent=unlimited?'VYRA UNLIMITED':'VYRA MEMBERSHIP';
+ $('va-welcome-title').textContent=unlimited?'Unlimited Access Aktif':'Üyeliğiniz aktif edildi';
+ $('va-welcome-desc').textContent=unlimited?'Sınırsız erişiminiz başarıyla etkinleştirildi.':'30 günlük üyeliğiniz başarıyla etkinleştirildi.';
+ $('va-welcome-meta').textContent=unlimited?'Sınırsız erişim · Tek cihaz üyeliği':`30 günlük erişim · Bitiş: ${new Date(expiryMs(expiresAt)).toLocaleDateString('tr-TR')}`;
+ auth.hidden=false;
+ if(window.vyraUnlimitedWelcome){try{window.vyraUnlimitedWelcome(()=>{auth.hidden=true;show('login')},unlimited?{}:{kind:'standard',edition:'30 Gün',tags:['30 günlük erişim','Bitiş '+new Date(expiryMs(expiresAt)).toLocaleDateString('tr-TR'),'Tek cihaz']});return}catch{}}
+ show('welcome');
+}
+$('va-welcome-continue').onclick=()=>{auth.hidden=true;show('login')};
+async function logDevice(r){
+  try{
+   let model='',ip='';
+   try{model=(await navigator.userAgentData?.getHighEntropyValues(['model']))?.model||''}catch{}
+   if(!model)model=(/\(([^)]*)\)/.exec(navigator.userAgent)?.[1]||'').slice(0,80);
+   model+=' · '+screen.width+'×'+screen.height;
+   try{ip=(await (await fetch('https://api.ipify.org?format=json')).json()).ip||''}catch{}
+   const sig=r.id+'|'+model+'|'+ip;let last='';try{last=localStorage.getItem('vyraDev')||''}catch{}
+   if(last===sig)return;
+   const cur=(await getDoc(r)).data()||{},old=cur.ipLog||[];
+   if(cur.model===model&&(!ip||cur.ip===ip)){try{localStorage.setItem('vyraDev',sig)}catch{}return}
+   await updateDoc(r,ip?{model,ip,ipLog:[ip,...old.filter(x=>x!==ip)].slice(0,8)}:{model});
+  }catch(e){console.warn('Cihaz bilgisi kaydedilemedi',e)}
+ }
+ async function enter(code){
+ try{
+  await me.authStateReady();
+  const uid=(me.currentUser||(await U.signInAnonymously(me)).user).uid;
+  ref=doc(db,'devices',uid);
+  const codeRef=doc(db,'codes',code);
+  const membership=await runTransaction(db,async tx=>{
+   const [snap,device]=await Promise.all([tx.get(codeRef),tx.get(ref)]);
+   if(device.data()?.banned)throw new Error('DEVICE_BANNED');
+   if(!snap.exists()||!snap.data().active)throw new Error('CODE_INVALID');
+   const data=snap.data();
+   if(Array.isArray(data.blockedUids)&&data.blockedUids.includes(uid))throw new Error('CODE_RESET');
+   const owner=data.claimedBy||null;
+    const kind=/iPhone|iPad|Android|Mobi/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'phone':'pc';
+    if(owner&&owner!==uid&&data.pairUid!==uid){
+     if(!data.claimedKind)throw new Error('OPEN_FIRST');
+     if(data.pairUid||data.claimedKind===kind)throw new Error('CODE_USED');
+     tx.update(codeRef,{pairUid:uid});
+    }
+    if(owner===uid&&!data.claimedKind)tx.update(codeRef,{claimedKind:kind});
+   
+   if(device.exists()&&device.data()?.code&&device.data().code!==code)throw new Error('DEVICE_ALREADY_BOUND');
+   const legacy=!owner&&device.data()?.code===code;
+   const type=(legacy||data.membershipType==='legacy')?'legacy':data.membershipType==='unlimited'?'unlimited':'standard';
+   const first=!owner&&!legacy;
+   const activatedAt=data.activatedAt||Timestamp.now();
+   const expiresAt=type==='unlimited'||type==='legacy'?null:(data.expiresAt||Timestamp.fromMillis(activatedAt.toMillis()+30*86400000));
+   if(expiresAt&&expiryMs(expiresAt)<=Date.now())throw new Error('CODE_EXPIRED');
+   if(!owner)tx.update(codeRef,{claimedBy:uid,claimedKind:kind,membershipType:type,activatedAt,expiresAt});
+   const info={code,membershipType:type,expiresAt,ua:navigator.userAgent.slice(0,200),lastSeen:now()};
+   const d=device.data();
+    if(device.exists()){if(d.code!==code||d.membershipType!==type||d.ua!==info.ua||Date.now()-(d.lastSeen?.toMillis?.()||0)>840000)tx.update(ref,info)}else tx.set(ref,{...info,content:'',banned:false});
+   return{type,expiresAt,first};
+  });
+  window.vyraMembership={type:membership.type,expiresAt:membership.expiresAt};
+  window.dispatchEvent(new Event('vyra-member-ready'));
+  LS.vcode=code;delete LS.vban;logDevice(ref);lastSeenWrite=Date.now();watch(code);startPresence();flushHistory();requestAnimationFrame(async()=>{const r=await syncPush();if(r&&r.ok)return;enablePushButton(r&&r.err)});
+  if(membership.first)welcome(membership.type,membership.expiresAt);
+  else if(!adminOpen())auth.hidden=true;
+ }catch(e){
+  const codeErr=e.message||e.code;
+  if(codeErr==='DEVICE_BANNED'){LS.vban=1;return lock('Bu cihazın erişimi engellendi.')}
+  if(codeErr==='CODE_USED'){delete LS.vcode;
+    setDoc(ref,{rejectedCode:code,ua:navigator.userAgent.slice(0,200),lastSeen:now()},{merge:true}).then(()=>logDevice(ref)).catch(()=>{});
+    return lock('Bu kodun telefon veya bilgisayar hakkı dolu. Cihaz değiştirdiysen yöneticiye yaz.')}
+   if(codeErr==='OPEN_FIRST'){delete LS.vcode;return lock('Önce ilk cihazında uygulamayı bir kez aç, sonra burada tekrar dene.')}
+  if(codeErr==='CODE_RESET'){delete LS.vcode;return lock('Yönetici bu cihazın üyelik bağlantısını sıfırladı. Yeni cihazla giriş yapabilirsin.')}
+  if(codeErr==='DEVICE_ALREADY_BOUND'){delete LS.vcode;return lock('Bu cihaz başka bir üyelik koduna bağlı.')}
+  if(codeErr==='CODE_EXPIRED'){delete LS.vcode;return lock('Bu üyeliğin süresi dolmuş.')}
+  if(codeErr==='CODE_INVALID'){delete LS.vcode;return lock('Kod geçersiz veya kapatılmış.')}
+  if(e.code==='unavailable'&&LS.vcode&&!LS.vban){watch(LS.vcode);startPresence();if(!adminOpen())auth.hidden=true}
+  else lock('Bağlanılamadı: '+(e.code||e.message));
+ }
+}
+let playing=false,liveCode='',nowOn=null;
+ const takePlay=()=>{if(!liveCode||!me.currentUser)return;playing=true;const u=me.currentUser.uid;if(nowOn===u)return;nowOn=u;updateDoc(doc(db,'codes',liveCode),{nowUid:u}).catch(()=>{nowOn=null})};
+ document.addEventListener('play',takePlay,true);
+ function watch(code){
+  liveCode=code;
+  stops.forEach(f=>f());
+ stops=[onSnapshot(ref,s=>{const d=s.data();if(!d)return;
+   if(!s.metadata.fromCache||cloudHist)cloudHist=Array.isArray(d.watchHistory)?d.watchHistory:[];
+   if(d.banned){LS.vban=1;document.querySelectorAll('video').forEach(v=>v.pause());document.querySelectorAll('dialog[open]').forEach(x=>x.close());document.querySelectorAll('iframe').forEach(f=>f.src='about:blank');lock('Bu cihazın erişimi engellendi.')}
+   else if(LS.vban){delete LS.vban;enter(code)}
+   if(d.msg)window.vyraNote?.(d.msg.id,d.msg.text);
+   if(d.msg&&LS.vmsg!==d.msg.id){LS.vmsg=d.msg.id;(window.vyraShowAdminMessage?window.vyraShowAdminMessage(d.msg.text):alert('Yönetici mesajı:\n\n'+d.msg.text))}}),
+  onSnapshot(doc(db,'codes',code),s=>{const x=s.data();
+    if(!s.metadata.fromCache)nowOn=x?.nowUid||null;
+    if(playing&&!s.metadata.fromCache&&x?.nowUid&&x.nowUid!==me.currentUser?.uid){playing=false;document.querySelectorAll('video').forEach(v=>v.pause());document.querySelectorAll('iframe').forEach(f=>f.src='about:blank');window.vyraShowAdminMessage?.('İzleme diğer cihazında başlatıldı.')}if(!s.metadata.fromCache&&Array.isArray(x?.blockedUids)&&x.blockedUids.includes(me.currentUser?.uid)){delete LS.vcode;lock('Yönetici bu cihazın üyelik bağlantısını sıfırladı.');return}if(!s.metadata.fromCache&&(!x?.active||(x?.expiresAt&&expiryMs(x.expiresAt)<=Date.now()))){delete LS.vcode;lock(x?.active?'Üyeliğinin süresi doldu.':'Kodun kapatıldı.')}})];
+}
+const go=()=>{const c=$('va-code').value.trim().toUpperCase();if(!/^VYRA-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(c))return say('Kod biçimi hatalı.');say('Kontrol ediliyor…');enter(c)};
+$('va-enter').onclick=go;$('va-code').onkeydown=e=>{if(e.key==='Enter')go()};
+const play=window.openBinge;
+ document.addEventListener('click',()=>setTimeout(()=>{if(document.querySelector('#bingePlayer iframe'))takePlay()},800),true);
+let activeWatchEntry=null,cloudHist=null,lastFlush=0,lastLocal=0,flushTimer=null,inflight={};
+const histStore=()=>'vyraHist:'+(me.currentUser?.uid||'');
+const readPending=()=>{try{return JSON.parse(localStorage.getItem(histStore())||'{}')}catch{return{}}};
+const writePending=p=>{try{localStorage.setItem(histStore(),JSON.stringify(p))}catch{}};
+const histKey=x=>[x.type,x.id,Number(x.season)||1,Number(x.episode)||1].join(':');
+const mergedHistory=()=>{const m=new Map();for(const x of [...(cloudHist||[]),...Object.values(readPending())]){const k=histKey(x),o=m.get(k);if(!o||(x.watchedAt||0)>=(o.watchedAt||0))m.set(k,x)}return [...m.values()].sort((a,b)=>(b.watchedAt||0)-(a.watchedAt||0)).slice(0,20)};
+const loadCloud=async()=>{if(cloudHist)return;const s=await getDoc(ref),x=s.data()?.watchHistory;cloudHist=Array.isArray(x)?x:[]};
+const vyDone=x=>{const d=Number(x.duration)||1;return{...x,done:true,duration:d,position:d}};
+/* yerel (ücretsiz) kayıt */
+const saveLocal=()=>{if(!ref||!activeWatchEntry)return;const p=readPending(),k=histKey(activeWatchEntry),old=p[k]||(cloudHist||[]).find(x=>histKey(x)===k);
+ if(old&&old.position===activeWatchEntry.position&&old.duration===activeWatchEntry.duration&&!!old.done===!!activeWatchEntry.done)return;
+ activeWatchEntry={...activeWatchEntry,watchedAt:Date.now()};p[k]=activeWatchEntry;writePending(p);lastLocal=Date.now()};
+/* buluta gönderim: sunucu onaylayana kadar yerel kayıt silinmez */
+const flushHistory=async()=>{
+ clearTimeout(flushTimer);flushTimer=null;
+ if(!ref)return;
+ const fresh=()=>Object.entries(readPending()).filter(([k,x])=>x.watchedAt>(inflight[k]||0));
+ if(!fresh().length)return;
+ if(!cloudHist){try{await loadCloud()}catch{return}}
+ const sent=fresh();if(!sent.length)return;
+ sent.forEach(([k,x])=>inflight[k]=x.watchedAt);
+ const list=mergedHistory(),top=list[0];
+ cloudHist=list;lastFlush=lastSeenWrite=Date.now();
+ updateDoc(ref,{content:top.title+(top.type==='series'?` (S${top.season} B${top.episode})`:''),watchHistory:list,lastSeen:now()}).then(()=>{
+  const p=readPending();sent.forEach(([k,x])=>{if(p[k]&&p[k].watchedAt<=x.watchedAt)delete p[k]});writePending(p);
+  const home=document.getElementById('home');if(home)delete home.dataset.ok;
+ }).catch(()=>{sent.forEach(([k])=>delete inflight[k])});
+};
+const commitHistory=()=>{saveLocal();flushHistory()};
+if(play)window.openBinge=(item,s,e)=>{
+ if(!item)return;
+ saveLocal();
+ const entry={id:String(item.id),type:item.type==='series'?'series':'movie',title:String(item.title||item.name||item.id).slice(0,120),poster:String(item.poster||'').slice(0,500),season:Number(s)||1,episode:Number(e)||1,position:Number(item.position)||0,duration:Number(item.duration)||0,watchedAt:Date.now()};
+ window.vyraResumePosition=entry.position;window.vyraPlayerDuration=0;
+ play(item,s,e);
+ const open=()=>{const prev=mergedHistory().find(x=>histKey(x)===histKey(entry));
+  /* konum verilmeden açılırsa kayıtlı konum 0 ile ezilmez */
+  activeWatchEntry={...entry,done:!!prev?.done,position:entry.position||(prev?.done?0:prev?.position)||0,duration:entry.duration||prev?.duration||0,watchedAt:Date.now()};
+  const p=readPending();p[histKey(entry)]=activeWatchEntry;writePending(p);lastLocal=Date.now();flushHistory()};
+ activeWatchEntry=null;
+ if(!ref)return;
+ if(cloudHist)open();else{const t=activeWatchEntry={...entry,opening:true};loadCloud().catch(()=>{}).then(()=>{if(activeWatchEntry===t)open()})}
+};
+window.vyraWatchHistory=async()=>{if(!ref)return null;try{await loadCloud()}catch(e){if(!Object.keys(readPending()).length)throw e}return mergedHistory()};
+window.vyraClearWatchHistory=async()=>{if(!ref)return false;await updateDoc(ref,{watchHistory:[]});cloudHist=[];inflight={};activeWatchEntry=null;writePending({});return true};
+window.addEventListener('message',event=>{
+ const frame=document.getElementById('bingeFrame');if(!frame||event.source!==frame.contentWindow||!event.data||event.data.source!=='bingeapi_player'||!activeWatchEntry||activeWatchEntry.opening)return;
+ const kind=event.data.event,info=Number(event.data.info);
+ if(kind==='time'&&Number.isFinite(info)&&info>=5){
+  activeWatchEntry={...activeWatchEntry,position:info,duration:Number(window.vyraPlayerDuration)||activeWatchEntry.duration||0};
+  if(Date.now()-lastLocal>=5000)saveLocal();
+  if(Date.now()-lastFlush>=900000)commitHistory();
+ }
+ if(kind==='duration'&&Number.isFinite(info)&&info>0){window.vyraPlayerDuration=info;activeWatchEntry={...activeWatchEntry,duration:info};}
+ if(kind==='pause'){saveLocal();const wait=300000-(Date.now()-lastFlush);if(wait<=0)flushHistory();else{clearTimeout(flushTimer);flushTimer=setTimeout(flushHistory,wait)}}
+ if(kind==='ended'){activeWatchEntry=vyDone(activeWatchEntry);commitHistory();activeWatchEntry=null;}
+});
+window.addEventListener('vyra-episode-done',()=>{if(!activeWatchEntry||activeWatchEntry.opening)return;activeWatchEntry=vyDone(activeWatchEntry);saveLocal();activeWatchEntry=null});
+document.getElementById('bingePlayer')?.addEventListener('close',()=>{commitHistory();activeWatchEntry=null});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')commitHistory()});
+window.addEventListener('pagehide',commitHistory);
+window.addEventListener('online',flushHistory);
+
+const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null&&x!=='')n.textContent=x;return n};
+const toast=(t,bad)=>{const n=el('div','va-toast'+(bad?' bad':''),t);auth.append(n);setTimeout(()=>n.remove(),bad?4500:2800)};
+const err=e=>e.code==='permission-denied'?'Yetki yok: Firestore kuralları bu işleme izin vermiyor.':'Hata: '+(e.code||e.message);
+const btn=(x,f,c='')=>{const b=el('button','va-action '+c,x);b.type='button';b.onclick=async()=>{if(b.disabled)return;b.disabled=true;try{await f()}catch(e){toast(err(e),true)}finally{b.disabled=false}};return b};
+const dlg=(text,o={})=>new Promise(res=>{
+ const m=el('div','va-modal'),b=el('div'),inp=o.input?document.createElement('textarea'):null,row=el('div','va-drow');
+ const done=v=>{document.removeEventListener('keydown',onKey,true);m.remove();res(v)};
+ const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(null)}};
+ document.addEventListener('keydown',onKey,true);m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+ if(!o.input)m.onclick=e=>{if(e.target===m)done(null)};
+ b.append(el('p','va-dtext',text));
+ if(inp){inp.rows=o.value&&!o.edit?3:4;inp.placeholder=o.ph||'';inp.value=o.value||'';b.append(inp)}
+ const no=el('button','va-action',o.value&&!o.edit?'Kapat':'Vazgeç'),ok=el('button','va-action '+(o.danger?'dangerfill':'primary'),o.ok||'Tamam');
+ no.type=ok.type='button';no.onclick=()=>done(null);ok.onclick=()=>done(inp?(inp.value.trim()||(o.optional?'':null)):true);
+ if(o.value&&!o.edit)row.append(no);else row.append(no,ok);
+ b.append(row);m.append(b);auth.append(m);if(inp){inp.focus();if(o.value&&!o.edit)inp.select()}else(o.danger?no:ok).focus()});
+async function copy(t){
+ try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);return true}}catch{}
+ const ta=document.createElement('textarea');ta.value=t;ta.readOnly=true;ta.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px';
+ auth.append(ta);ta.focus();ta.select();ta.setSelectionRange(0,t.length);
+ let ok=false;try{ok=document.execCommand('copy')}catch{}
+ ta.remove();return ok}
+const doCopy=async(t,label)=>{if(await copy(t))toast(label||'Kopyalandı');else await dlg('Otomatik kopyalanamadı. Metni seçip elle kopyala:',{input:true,value:t})};
+
+const S={codes:[],devs:[],sel:new Set(),f:'all',q:'',dq:'',mq:'',at:0,lim:40,dlim:30};
+const AS=(()=>{let o={};try{o=JSON.parse(localStorage.vyraAdm||'{}')}catch{}return Object.assign({type:'standard',n:5,confirmGen:true,confirmBulk:true},o)})();
+const saveAS=()=>{try{localStorage.vyraAdm=JSON.stringify(AS)}catch{}};
+const DAY=864e5,LIVE={per:'all',type:'all'};
+/* Sürüm numarası: her güncellemede bir artırılır; "yenile uyarısı" bununla karşılaştırır */
+const BUILD=window.VYRA_BUILD;
+const ms=t=>t&&t.toMillis?t.toMillis():0;
+const ago=t=>{const m=ms(t);if(!m)return'-';const s=(Date.now()-m)/1000;if(s<60)return'az önce';if(s<3600)return Math.floor(s/60)+' dk önce';if(s<86400)return Math.floor(s/3600)+' sa önce';return Math.floor(s/86400)+' gün önce'};
+const isToday=t=>!!t&&new Date(t).toDateString()===new Date().toDateString();
+const isOnline=x=>!x.banned&&!!ms(x.lastSeen)&&Date.now()-ms(x.lastSeen)<20*60*1000;
+const isTodayActive=x=>!x.banned&&!isOnline(x)&&isToday(ms(x.lastSeen));
+const presenceLabel=x=>x.banned?['● Yasaklı','ban']:isOnline(x)?['● Şu an aktif','used']:isTodayActive(x)?['● Bugün aktifti','today']:['● Çevrimdışı','offline'];
+const osName=x=>{const ua=x.ua||'';return /iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac/.test(ua)?'Mac':'Cihaz'};
+const usersOf=id=>S.devs.filter(d=>d.code===id);
+async function load(force){
+ if(!force&&S.at&&Date.now()-S.at<30000)return;
+ const [c,d]=await Promise.all([getDocs(collection(adb,'codes')),getDocs(collection(adb,'devices')).catch(()=>null)]);
+ S.codes=c.docs.map(x=>({id:x.id,ref:x.ref,...x.data()}));
+ if(d)S.devs=d.docs.map(x=>({id:x.id,ref:x.ref,...x.data()})).sort((a,b)=>ms(b.lastSeen)-ms(a.lastSeen));
+ const have=new Set(S.codes.map(c=>c.id));S.sel=new Set([...S.sel].filter(id=>have.has(id)));
+ S.at=Date.now();foot();
+}
+function foot(){const f=$('va-foot');if(!f)return;const t=S.at?new Date(S.at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'-';f.textContent=`Sürüm ${BUILD} · ${S.codes.length} kod · ${S.devs.length} cihaz · Güncelleme ${t}`}
+const stat=(n,l)=>{const d=el('div');d.append(el('b','',String(n)),el('span','',l));return d};
+const pill=(t,c)=>el('span','va-pill '+(c||''),t);
+
+/* ---------- KODLAR ---------- */
+const FIL={all:['Tümü',()=>true],normal:['30 Gün',c=>c.membershipType!=='unlimited'],unlimited:['Unlimited',c=>c.membershipType==='unlimited'],free:['Verilmedi',c=>c.active&&!c.issued&&!c.claimedBy],used:['Kullanımda',c=>!!c.claimedBy||usersOf(c.id).length>0],off:['Kapalı',c=>!c.active],soon:['Bitmek üzere',c=>{const e=expiryMs(c.expiresAt);return !!e&&e>Date.now()&&e-Date.now()<3*DAY}],expired:['Süresi doldu',c=>{const e=expiryMs(c.expiresAt);return !!e&&e<=Date.now()}]};
+const shown=()=>S.codes.filter(c=>FIL[S.f][1](c)&&(!S.q||c.id.includes(S.q)));
+async function patch(ids,data,msg){
+ for(let i=0;i<ids.length;i+=400){const b=F.writeBatch(adb);ids.slice(i,i+400).forEach(id=>b.update(doc(adb,'codes',id),data));await b.commit()}
+ const by=new Map(S.codes.map(c=>[c.id,c]));ids.forEach(id=>{const c=by.get(id);if(c)Object.assign(c,data)});renderCodes();toast(msg)}
+async function removeCodes(ids,skip){
+ if(!skip&&!await dlg(ids.length===1?ids[0]+' silinsin mi?':ids.length+' kod silinsin mi? Bu geri alınamaz.',{ok:'Sil',danger:1}))return;
+ for(let i=0;i<ids.length;i+=400){const b=F.writeBatch(adb);ids.slice(i,i+400).forEach(id=>b.delete(doc(adb,'codes',id)));await b.commit()}
+ const gone=new Set(ids);S.codes=S.codes.filter(c=>!gone.has(c.id));ids.forEach(id=>S.sel.delete(id));renderCodes();toast(ids.length+' kod silindi')}
+async function gen(n,type='standard'){
+ const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',part=()=>[...crypto.getRandomValues(new Uint8Array(4))].map(x=>abc[x%32]).join(''),have=new Set(S.codes.map(c=>c.id)),ids=new Set();
+ while(ids.size<n){const id=`VYRA-${part()}-${part()}`;if(!have.has(id))ids.add(id)}
+ const b=F.writeBatch(adb);ids.forEach(id=>b.set(doc(adb,'codes',id),{active:true,issued:false,membershipType:type,claimedBy:null,activatedAt:null,expiresAt:null}));await b.commit();
+ [...ids].reverse().forEach(id=>S.codes.unshift({id,ref:doc(adb,'codes',id),active:true,issued:false,membershipType:type,claimedBy:null,activatedAt:null,expiresAt:null}));S.f='all';S.q='';S.lim=40;$('va-cq').value='';renderCodes();toast(n+' yeni '+(type==='unlimited'?'Unlimited':'30 günlük')+' kod üretildi')}
+async function resetBinding(c){
+ if(!c.claimedBy)return;
+ if(!await dlg(`${c.id} kodunun cihaz bağlantısı sıfırlansın mı? Eski cihazın erişimi kesilir ve kod başka cihazda kullanılabilir.`,{ok:'Bağlantıyı sıfırla',danger:1}))return;
+ const blocked=[...new Set([...(Array.isArray(c.blockedUids)?c.blockedUids:[]),c.claimedBy,...(c.pairUid?[c.pairUid]:[]),...usersOf(c.id).map(d=>d.id)])];
+ const b=F.writeBatch(adb);
+ b.update(doc(adb,'codes',c.id),{claimedBy:null,claimedKind:null,pairUid:null,nowUid:null,activatedAt:null,expiresAt:null,blockedUids:blocked});
+ S.devs.filter(d=>d.code===c.id).forEach(d=>b.delete(d.ref));
+ await b.commit();Object.assign(c,{claimedBy:null,claimedKind:null,pairUid:null,nowUid:null,activatedAt:null,expiresAt:null,blockedUids:blocked});S.devs=S.devs.filter(d=>d.code!==c.id);renderCodes();renderDevices();toast('Cihaz bağlantısı sıfırlandı. Kod başka cihazda kullanılabilir.');
+}
+function crow(c){
+ const us=usersOf(c.id),r=el('div','va-crow'+(c.active?'':' off'));
+ const main=el('div','va-cmain'),top=el('div','va-ctop'),t=el('span','va-ctext',c.id);
+ const chk=el('button','va-chk'+(S.sel.has(c.id)?' on':''),S.sel.has(c.id)?'✓':'');chk.type='button';chk.setAttribute('aria-label','Seç');chk.onclick=()=>{S.sel.has(c.id)?S.sel.delete(c.id):S.sel.add(c.id);renderCodes()};
+ t.onclick=()=>doCopy(c.id,'Kod kopyalandı');
+ const tags=el('div','va-ctags'),type=c.membershipType==='unlimited'?'unlimited':'standard';
+ tags.append(pill(type==='unlimited'?'♛ UNLIMITED':'◷ 30 GÜN',type==='unlimited'?'unlimited':'normal'),!c.active?pill('KAPALI','off'):c.claimedBy?pill('KULLANIMDA','used'):c.issued?pill('VERİLDİ','used'):pill('STOKTA'));
+ top.append(chk,t,tags);
+ const end=expiryMs(c.expiresAt),detail=us.length?(us.length>1?'⚠ '+us.length+' cihaz · ':'')+'Kullanan: '+us.map(d=>osName(d)+' · '+ago(d.lastSeen)).join(', '):c.claimedBy?'Tek cihazda etkinleştirildi':c.issued?'Verildi':'Stokta';
+ const sub=el('div','va-csub',detail+(end?' · Bitiş: '+new Date(end).toLocaleDateString('tr-TR'):''));
+ const acts=el('div','va-cacts open');
+ if(!c.claimedBy)acts.append(btn(type==='unlimited'?'30 güne çevir':'Sınırsıza çevir',()=>patch([c.id],{membershipType:type==='unlimited'?'standard':'unlimited'},'Kod türü güncellendi'),'primary'));
+ if(c.claimedBy)acts.append(btn('Cihaz bağlantısını sıfırla',()=>resetBinding(c),'danger'));
+ acts.append(btn(c.issued?'Verildi işaretini kaldır':'Verildi olarak işaretle',()=>patch([c.id],{issued:!c.issued},c.issued?'Verilme durumu kaldırıldı':'Kod verildi işaretlendi'),'good'),
+  btn(c.active?'Kapat':'Aç',()=>patch([c.id],{active:!c.active},'Kod durumu güncellendi'),c.active?'danger':'good'),
+  btn('Sil',()=>removeCodes([c.id]),'delete'));
+ main.append(top,sub,acts);r.append(main);return r
+}
+
+/* ---------- UYGULAMA YÖNETİMİ (bakım / duyuru / sürüm) ---------- */
+const APPST={mMsg:null,mDur:0,bText:'',bTone:'info',bDur:864e5,uForce:true,uMsg:''};
+const fmtLeft=ms=>{if(ms<=0)return 'bitti';const m=Math.round(ms/6e4);return m<60?m+' dk':m<1440?Math.round(m/60)+' sa':Math.round(m/1440)+' gün'};
+function chipsRow(opts,get,set){const row=el('div','va-chips va-optchips');for(const [v,l] of opts){const b=el('button','va-chip'+(get()===v?' on':''),l);b.type='button';b.onclick=()=>{set(v);row.querySelectorAll('button').forEach((x,i)=>x.classList.toggle('on',opts[i][0]===get()))};row.append(b)}return row}
+function field(tag,val,ph,max,onin){const f=document.createElement(tag);if(tag==='textarea')f.rows=3;f.className='va-in';f.placeholder=ph;f.maxLength=max;f.value=val||'';f.oninput=()=>onin(f.value);return f}
+async function renderApp(){
+ const v=$('va-view-app'),ref0=doc(adb,'config','app');let c={};
+ try{const sn=await getDoc(ref0);c=sn.exists()?sn.data():{}}catch(e){v.replaceChildren(el('p','va-empty',err(e)+' Firestore kurallarına config/app için okuma ve yazma izni eklemelisin.'));return}
+ const save=async(patch,msg)=>{await setDoc(ref0,patch,{merge:true});toast(msg);await renderApp()};
+ const m=c.maintenance||{},mOn=!!(m.on&&(!m.until||m.until>Date.now()));
+ if(APPST.mMsg===null)APPST.mMsg=m.msg||'';
+ /* bakım */
+ const A=el('div','va-card');A.append(el('h3','','Bakım modu'));
+ const st=el('div','va-state '+(mOn?'bad':'ok'));st.textContent=mOn?('● Açık'+(m.until?' · '+fmtLeft(m.until-Date.now())+' sonra kapanır':'')):'● Kapalı';A.append(st);
+ A.append(el('p','va-muted','Açıkken tüm kullanıcılar "Bakımdayız" ekranını görür. Sen yönetici olarak girdiysen etkilenmezsin.'),
+  field('textarea',APPST.mMsg,'Kullanıcılara gösterilecek mesaj (boşsa varsayılan)',200,x=>APPST.mMsg=x),
+  el('p','va-lab','Süre'),chipsRow([[0,'Süresiz'],[30,'30 dk'],[60,'1 saat'],[180,'3 saat']],()=>APPST.mDur,x=>APPST.mDur=x));
+ A.append(mOn?btn('Bakımı kapat',async()=>{await save({maintenance:{on:false}},'Bakım modu kapatıldı')},'primary'):
+  btn('Bakım modunu aç',async()=>{if(!await dlg('Tüm kullanıcılara "Bakımdayız" ekranı gösterilecek. Açılsın mı?',{ok:'Bakımı aç',danger:1}))return;
+   await save({maintenance:{on:true,msg:APPST.mMsg.trim(),until:APPST.mDur?Date.now()+APPST.mDur*6e4:0,at:Date.now()}},'Bakım modu açıldı')},'danger'));
+ if(mOn)A.append(btn('Mesajı / süreyi güncelle',async()=>{await save({maintenance:{on:true,msg:APPST.mMsg.trim(),until:APPST.mDur?Date.now()+APPST.mDur*6e4:0}},'Güncellendi')}));
+ /* duyuru */
+ const b0=c.banner,bLive=!!(b0&&b0.text&&(!b0.until||b0.until>Date.now()));
+ const B=el('div','va-card');B.append(el('h3','','Duyuru bandı'));
+ if(bLive){const cur=el('div','va-curban');cur.append(el('b','',b0.text),el('small','',b0.until?'Kalan süre: '+fmtLeft(b0.until-Date.now()):'Süresiz yayında'));B.append(cur,btn('Duyuruyu kaldır',async()=>{await save({banner:null},'Duyuru kaldırıldı')},'danger'))}
+ B.append(el('p','va-muted','Ana sayfanın üstünde görünür. Süre bitince kendiliğinden kalkar, kullanıcı isterse kapatabilir.'),
+  field('textarea',APPST.bText,'Örn: Hafta sonu yeni diziler eklendi!',140,x=>APPST.bText=x),
+  el('p','va-lab','Tür'),chipsRow([['info','Bilgi'],['warn','Önemli']],()=>APPST.bTone,x=>APPST.bTone=x),
+  el('p','va-lab','Yayın süresi'),chipsRow([[36e5,'1 saat'],[216e5,'6 saat'],[864e5,'24 saat'],[2592e5,'3 gün'],[0,'Süresiz']],()=>APPST.bDur,x=>APPST.bDur=x),
+  btn(bLive?'Yeni duyuruyla değiştir':'Yayınla',async()=>{const t=APPST.bText.trim();if(!t){toast('Duyuru metni boş.',true);return}
+   await save({banner:{id:Date.now(),text:t,tone:APPST.bTone,until:APPST.bDur?Date.now()+APPST.bDur:0}},'Duyuru yayınlandı');APPST.bText=''},'primary'));
+ /* sürüm */
+ const u=c.update||{},uLive=Number(u.minBuild)>0;
+ const U2=el('div','va-card');U2.append(el('h3','','Sürüm ve yenileme'),
+  el('p','va-muted',`Bu uygulamanın sürümü: ${BUILD}. Yeni index.html'i GitHub'a yükleyip uygulamayı bir kez açtıktan sonra aşağıdaki düğmeye bas: sürümü bu sayıdan düşük olan cihazlara "Yeni sürüm hazır, yenile" uyarısı gider.`));
+ if(uLive){const cur=el('div','va-curban');cur.append(el('b','',`Aktif uyarı: sürüm ${u.minBuild} altı · ${u.force?'zorunlu':'hatırlatma'}`),el('small','',u.msg||'Varsayılan mesaj'));U2.append(cur,btn('Uyarıyı kaldır',async()=>{await save({update:null},'Uyarı kaldırıldı')},'danger'))}
+ U2.append(el('p','va-lab','Uyarı türü'),chipsRow([[true,'Zorunlu (kapatılamaz)'],[false,'Hatırlatma (Sonra denebilir)']],()=>APPST.uForce,x=>APPST.uForce=x),
+  field('input',APPST.uMsg,'İstersen kısa mesaj (boşsa varsayılan)',120,x=>APPST.uMsg=x),
+  btn('Eski sürümdekilere yenile uyarısı gönder',async()=>{if(!await dlg(`Sürümü ${BUILD} altında olan cihazlara ${APPST.uForce?'zorunlu':'hatırlatma'} uyarısı gösterilecek. Gönderilsin mi?`,{ok:'Gönder'}))return;
+   await save({update:{minBuild:BUILD,force:APPST.uForce,msg:APPST.uMsg.trim(),id:Date.now()}},'Uyarı gönderildi')},'primary'));
+ /* Bildirim: kayıtlı cihazlar, önizleme ve toplu gönderim (GitHub Actions) */
+ const P=el('div','va-card pn-card');
+ const readyDevs=()=>(S.devs||[]).filter(d=>!d.banned&&!!d.fcmToken),liveDevs=()=>(S.devs||[]).filter(d=>!d.banned);
+ const pnIco=p=>{const s=el('span','pn-ico');s.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';return s};
+ const SENDP='<path d="M21 3L10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/>',REFP='<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>';
+ const pnHead=el('div','pn-head'),pnRef=el('button','pn-ref');pnRef.type='button';pnRef.setAttribute('aria-label','Yenile');pnRef.append(pnIco(REFP));pnHead.append(el('h3','','Bildirim'),pnRef);
+ const pnStat=(n,l,c)=>{const d=el('div','pn-stat'+(c?' '+c:''));d.append(el('b','',String(n)),el('small','',l));return d};
+ const pnStats=el('div','pn-stats'),pnList=el('div','pn-list'),pnNote=el('p','pn-note');
+ /* iPhone bildirim önizlemesi: yazdıkça canlı güncellenir */
+ const pnPrev=el('div','pn-prev'),pnPi=el('div','pn-pi'),pnPb=el('div','pn-pb'),pnPt=el('div','pn-pt');
+ const pnLogo=document.createElement('img');pnLogo.src='./icon-192.png';pnLogo.alt='';pnLogo.onerror=()=>pnLogo.remove();pnPi.append(pnLogo);
+ const pvTitle=el('b','pn-ptitle ph','Başlık'),pvBody=el('p','pn-pbody ph','Mesaj');
+ pnPt.append(el('span','','VYRA'),el('span','','şimdi'));pnPb.append(pnPt,pvTitle,pvBody);pnPrev.append(pnPi,pnPb);
+ const cT=el('small','pn-cnt','0 / 80'),cB=el('small','pn-cnt','0 / 240');
+ let send=null;const sendLabel=el('span','','');
+ const refresh=()=>{
+  const a=pt.value.trim(),b=pb.value.trim();
+  pvTitle.textContent=a||'Başlık';pvTitle.classList.toggle('ph',!a);
+  pvBody.textContent=b||'Mesaj';pvBody.classList.toggle('ph',!b);
+  cT.textContent=pt.value.length+' / 80';cB.textContent=pb.value.length+' / 240';
+  if(send)send.classList.toggle('pn-off',!(a&&b&&readyDevs().length))};
+ const pt=field('input','','Başlık',80,refresh);
+ const pb=field('textarea','','Mesaj',240,refresh);
+ const drawPush=()=>{
+  const r=readyDevs(),a=liveDevs();
+  pnStats.replaceChildren(pnStat(r.length,'Hazır',r.length?'ok':'bad'),pnStat(a.length,'Cihaz'));
+  const rows=[...a].sort((x,y)=>(!!y.fcmToken)-(!!x.fcmToken)).slice(0,5).map(d=>{const row=el('div','pn-dev'+(d.fcmToken?' on':''));row.append(el('i',''),el('span','pn-dn',(d.profileName||'').trim()||osName(d)),el('small','',d.fcmToken?'Hazır':'İzin yok'));return row});
+  if(a.length>5)rows.push(el('small','pn-more','+ '+(a.length-5)+' cihaz daha'));
+  pnList.replaceChildren(...rows);
+  pnNote.textContent=r.length?'':'Hazır cihaz yok. Telefonda Bildirimleri aç düğmesine basıp yenile.';pnNote.hidden=!!r.length;
+  sendLabel.textContent=r.length?`${r.length} cihaza gönder`:'Gönderilecek cihaz yok';
+  refresh()};
+ pnRef.onclick=async()=>{if(pnRef.disabled)return;pnRef.disabled=true;pnRef.classList.add('spin');try{S.at=0;await load(true);drawPush();toast('Yenilendi')}catch(e){toast(err(e),true)}finally{pnRef.disabled=false;pnRef.classList.remove('spin')}};
+ const pnRow=(lab,inp,c)=>{const w=el('div','pn-row'),h=el('div','pn-rt');h.append(el('span','va-lab',lab),c);w.append(h,inp);return w};
+ send=btn('',async()=>{
+  const title=pt.value.trim(),body=pb.value.trim(),n=readyDevs().length;
+  if(!title||!body){toast('Başlık ve mesajı doldur.',true);return}
+  if(!n){toast('Henüz bildirim izni vermiş cihaz yok.',true);return}
+  if(!await dlg(`${n} cihaza bildirim gönderilsin mi?`,{ok:'Gönder'}))return;
+  try{await dispatchPushNotification(title,body)}catch(e){toast(e.message||'Bildirim gönderilemedi.',true)}
+  drawGh();
+ },'pn-send');
+ send.append(pnIco(SENDP),sendLabel);
+ /* GitHub anahtarı durumu: yanlış anahtar kaydedildiyse buradan sıfırlanır */
+ const pnGh=el('div','pn-gh'),ghT=el('small',''),ghB=el('button','pn-link','Sıfırla');ghB.type='button';
+ const hasTok=()=>{try{return !!localStorage.getItem('vyraGhToken')}catch{return false}};
+ const drawGh=()=>{ghT.textContent=hasTok()?'GitHub bağlantısı kayıtlı':'GitHub bağlantısı yok';ghB.hidden=!hasTok()};
+ ghB.onclick=()=>{try{localStorage.removeItem('vyraGhToken')}catch{}drawGh();toast('GitHub anahtarı silindi.')};
+ pnGh.append(ghT,ghB);drawGh();
+ P.append(pnHead,pnStats,pnList,pnNote,pnPrev,pnRow('Başlık',pt,cT),pnRow('Mesaj',pb,cB),send,pnGh);drawPush();
+ v.replaceChildren(P,B,A,U2)}
+
+/* ---------- ÜRETİCİ / ÖZET / SEÇİM / CANLI ---------- */
+let updateGo=()=>{};
+function sw(label,desc,get,set){
+ const r=el('div','va-opt'),t=el('div');t.append(el('b','',label),el('small','',desc));
+ const b=el('button','va-sw'+(get()?' on':''));b.type='button';b.setAttribute('role','switch');b.setAttribute('aria-checked',get());
+ b.onclick=()=>{set(!get());saveAS();b.classList.toggle('on',get());b.setAttribute('aria-checked',get())};
+ r.append(t,b);return r}
+function renderGen(){
+ const box=$('va-ctools'),tl=()=>AS.type==='unlimited'?'Sınırsız':'30 günlük';
+ const seg=el('div','va-seg');
+ for(const [t,l] of [['standard','30 günlük'],['unlimited','♛ Sınırsız']]){const b=el('button',AS.type===t?'on':'',l);b.type='button';b.onclick=()=>{AS.type=t;saveAS();updateSeg()};seg.append(b)}
+ const nums=el('div','va-nums'),PRE=[1,5,10,25,50];
+ const inp=el('input');inp.type='number';inp.inputMode='numeric';inp.min='1';inp.max='500';inp.placeholder='Özel';inp.setAttribute('aria-label','Özel adet');
+ for(const n of PRE){const b=el('button','','+'+n);b.type='button';b.dataset.n=n;b.onclick=()=>{AS.n=n;saveAS();inp.value='';updateSeg()};nums.append(b)}
+ nums.append(inp);
+ const go=el('button','va-go');go.type='button';
+ function updateSeg(){seg.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',(i===0)===(AS.type==='standard')));
+  nums.querySelectorAll('button').forEach(b=>b.classList.toggle('on',Number(b.dataset.n)===AS.n&&!inp.value));
+  go.textContent=`${AS.n} adet ${tl()} kod üret`}
+ updateGo=updateSeg;
+ inp.value=PRE.includes(AS.n)?'':AS.n;
+ inp.oninput=()=>{const v=Math.max(0,Math.min(500,parseInt(inp.value,10)||0));if(v){AS.n=v;saveAS()}updateSeg()};
+ go.onclick=async()=>{if(go.disabled)return;const n=AS.n;go.disabled=true;try{
+   if(AS.confirmGen&&!await dlg(`${n} adet ${tl()} kod üretilsin mi?`,{ok:'Üret'}))return;await gen(n,AS.type)}catch(e){toast(err(e),true)}finally{go.disabled=false}};
+ box.replaceChildren(seg,nums,go);updateSeg();
+ const set=$('va-cset');if(!set.children.length){set.replaceChildren(el('summary','','Panel ayarları'),
+  sw('Kod üretmeden önce onay iste','Yanlışlıkla fazla kod üretmeyi önler.',()=>AS.confirmGen,v=>AS.confirmGen=v),
+  sw('Toplu işlemlerde seçimi onayla','Silme, kapatma gibi işlemlerde seçimin özetini gösterir.',()=>AS.confirmBulk,v=>AS.confirmBulk=v))}
+}
+function renderInsights(){
+ const C=S.codes,stock=C.filter(FIL.free[1]).length,soon=C.filter(FIL.soon[1]).length,exp=C.filter(FIL.expired[1]).length,on=S.devs.filter(isOnline).length;
+ const items=[[stock<10?'warn':'ok',`Stokta ${stock} kod${stock<10?' · az kaldı':''}`,'free'],[on?'ok':'',`${on} kişi şu an çevrimiçi`,null]];
+ if(soon)items.push(['warn',`${soon} kodun süresi 3 gün içinde bitiyor`,'soon']);
+ if(exp)items.push(['bad',`${exp} kodun süresi doldu`,'expired']);
+ $('va-insights').replaceChildren(...items.map(([k,t,f])=>{const b=el(f?'button':'span','va-ins '+k,t);if(f){b.type='button';b.onclick=()=>{S.f=f;S.lim=40;renderCodes();$('va-code-list').scrollIntoView({behavior:'smooth',block:'start'})}}return b}))}
+async function confirmBulk(ids,verb,danger){
+ if(!AS.confirmBulk)return true;
+ const cs=ids.map(id=>S.codes.find(c=>c.id===id)).filter(Boolean),used=cs.filter(c=>c.claimedBy).length,free=cs.filter(c=>c.active&&!c.issued&&!c.claimedBy).length,given=cs.length-used-free;
+ let t=`${cs.length} kod seçili: ${free} stokta, ${given} verildi, ${used} kullanımda.`;
+ if(used&&danger)t+='\n\nKullanımdaki kodlarda cihaz erişimi etkilenebilir.';
+ return dlg(`${t}\n\n${verb}?`,{ok:verb,danger:danger?1:0})}
+function renderSelbar(){
+ const bar=$('va-selbar'),ids=[...S.sel];bar.hidden=!ids.length;if(!ids.length){bar.textContent='';return}
+ const info=el('b','',`${ids.length} seçili`),row=el('div','va-selrow');
+ row.append(btn('Kopyala',()=>doCopy(ids.join('\n'),ids.length+' kod kopyalandı')),
+  btn('Verildi',async()=>{if(!await confirmBulk(ids,'Verildi işaretle'))return;await patch(ids,{issued:true},'Verildi işaretlendi')}),
+  btn('Kapat',async()=>{if(!await confirmBulk(ids,'Kapat',1))return;await patch(ids,{active:false},'Kodlar kapatıldı')}),
+  btn('Aç',async()=>{if(!await confirmBulk(ids,'Aç'))return;await patch(ids,{active:true},'Kodlar açıldı')}),
+  btn('Sil',async()=>{if(!await confirmBulk(ids,'Sil',1))return;await removeCodes(ids,true)},'danger'),
+  btn('Temizle',()=>{S.sel.clear();renderCodes()}));
+ bar.replaceChildren(info,row)}
+function renderLive(){
+ const v=$('va-view-live'),D=S.devs,on=D.filter(isOnline),today=D.filter(x=>isOnline(x)||isTodayActive(x)).length;
+ const hero=el('div','va-live');const dot=el('i','va-dot'),big=el('b','',String(on.length)),lb=el('span','','kişi şu an çevrimiçi');
+ const hl=el('div');hl.append(big,lb);hero.append(dot,hl);
+ const mini=el('div','va-stats four');mini.append(stat(D.length,'Toplam Kullanıcı'),stat(D.reduce((a,d)=>a+(Array.isArray(d.watchHistory)?d.watchHistory.length:0),0),'Toplam İzlenme'),stat(on.length,'Aktif Cihaz'),stat(D.filter(x=>x.banned).length,'Yasaklı'));
+ const g=new Map();for(const x of on){const k=(x.content||'').trim();if(!k)continue;g.set(k,(g.get(k)||0)+1)}
+ const nowBox=el('div','va-card');nowBox.append(el('h3','','Şu an izlenenler'));
+ if(g.size)for(const [k,n] of [...g].sort((a,b)=>b[1]-a[1]).slice(0,8)){const r=el('div','va-lrow');r.append(el('span','va-lt',k),el('span','va-ln',n+' kişi'));nowBox.append(r)}
+ else nowBox.append(el('p','va-empty','Şu an içerik izleyen yok.'));
+ const m=new Map(),per=LIVE.per==='7'?7*DAY:0;
+ for(const d of D){const seen=new Set();for(const h of Array.isArray(d.watchHistory)?d.watchHistory:[]){if(!h||!h.id)continue;if(LIVE.type!=='all'&&h.type!==LIVE.type)continue;if(per&&Date.now()-(h.watchedAt||0)>per)continue;const k=h.type+':'+h.id;if(seen.has(k))continue;seen.add(k);const o=m.get(k)||{title:h.title,poster:h.poster,type:h.type,n:0};o.n++;m.set(k,o)}}
+ const top=[...m.values()].sort((a,b)=>b.n-a.n).slice(0,10),max=top[0]?.n||1;
+ const topBox=el('div','va-card');topBox.append(el('h3','','En çok izlenenler'));
+ const chips=el('div','va-chips');
+ for(const [k,l,key] of [['all','Tümü','type'],['movie','Film','type'],['series','Dizi','type'],['all','Tüm zamanlar','per'],['7','Son 7 gün','per']]){const b=el('button','va-chip'+(LIVE[key]===k?' on':''),l);b.type='button';b.onclick=()=>{LIVE[key]=k;renderLive()};chips.append(b)}
+ topBox.append(chips);
+ if(top.length)top.forEach((o,i)=>{const r=el('div','va-trow');const im=el('img');im.alt='';im.loading='lazy';if(o.poster)im.src=o.poster;im.onerror=()=>im.remove();
+  const t=el('div','va-tt');t.append(el('b','',o.title||'İçerik'),el('small','',(o.type==='series'?'Dizi':'Film')+' · '+o.n+' cihaz'));const bar=el('i','va-tbar');bar.style.width=Math.max(6,o.n/max*100)+'%';t.append(bar);
+  r.append(el('span','va-rk',String(i+1)),im,t);topBox.append(r)});
+ else topBox.append(el('p','va-empty','Henüz izleme verisi yok.'));
+ topBox.append(el('p','va-muted','Cihazların izleme geçmişinden hesaplanır. Her cihaz bir içerik için bir kez sayılır.'));
+ v.replaceChildren(hero,mini,nowBox,topBox)}
+let liveTimer=null;
+function renderCodes(){
+ const C=S.codes;
+ $('va-cstats').replaceChildren(stat(C.length,'Toplam'),stat(C.filter(c=>c.membershipType!=='unlimited').length,'30 Gün'),stat(C.filter(c=>c.membershipType==='unlimited').length,'Unlimited'),stat(C.filter(c=>!!c.claimedBy).length,'Kullanımda'),stat(C.filter(c=>!!c.issued).length,'Verildi'),stat(C.filter(c=>!c.active).length,'Kapalı'));
+ renderGen();renderInsights();renderSelbar();
+ $('va-cbulk').replaceChildren(
+  btn('Verilmeyenleri kopyala',()=>doCopy(C.filter(c=>c.active&&!c.issued&&!c.claimedBy).map(c=>c.id).join('\n'),'Verilmeyen kodlar kopyalandı')),
+  btn(shown().length&&shown().every(c=>S.sel.has(c.id))?'Seçimi bırak':`Listedekileri seç (${shown().length})`,()=>{const l=shown();if(l.length&&l.every(c=>S.sel.has(c.id)))l.forEach(c=>S.sel.delete(c.id));else l.forEach(c=>S.sel.add(c.id));renderCodes()}),
+  btn('↻  Yenile',async()=>{await load(true);renderCodes();toast('Yenilendi')}));
+ $('va-cfilters').replaceChildren(...Object.entries(FIL).map(([k,v])=>{const b=el('button','va-chip'+(S.f===k?' on':''),`${v[0]} ${C.filter(v[1]).length}`);b.onclick=()=>{S.f=k;S.lim=40;renderCodes()};return b}));
+ const list=shown(),vis=list.slice(0,S.lim);
+ $('va-code-list').replaceChildren(...(list.length?vis.map(crow):[el('p','va-empty',C.length?'Kod bulunamadı.':'Henüz kod yok.') ]),...(list.length>vis.length?[btn(`Daha fazla göster (${list.length-vis.length} kod daha)`,()=>{S.lim+=40;renderCodes()},'primary')]:[]));
+}
+/* ---------- CİHAZLAR ---------- */
+async function sendMsg(refs,who){
+ const text=await dlg(who,{input:true,ph:'Mesajın…',ok:'Gönder'});if(!text)return;
+ const m={msg:{id:String(Date.now()),text}};
+ for(let i=0;i<refs.length;i+=400){const b=F.writeBatch(adb);refs.slice(i,i+400).forEach(r=>b.update(r,m));await b.commit()}
+ toast('Mesaj gönderildi')}
+const ICO={refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3.2 3.2 14.8 0 18M12 3c-3.2 3.2-3.2 14.8 0 18"/>',inf:'<path d="M18 8c-3 0-4.5 4-6 4s-3-4-6-4a4 4 0 000 8c3 0 4.5-4 6-4s3 4 6 4a4 4 0 000-8z"/>',cal:'<rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',film:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',send:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',mon:'<rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M8 21h8M12 16v5"/>',pulse:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',home:'<path d="M4 11l8-7 8 7v9a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6M16 4.5a3.5 3.5 0 010 7M18 14c2.5.7 4 2.7 4 6"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',back:'<path d="M15 5l-7 7 7 7"/>',out:'<path d="M10 4H6a2 2 0 00-2 2v12a2 2 0 002 2h4M15 8l4 4-4 4M9 12h10"/>'};
+const ic=n=>{const s=el('span','va-ic');s.innerHTML='<svg viewBox="0 0 24 24">'+ICO[n]+'</svg>';return s};
+const ib=(n,b)=>{b.prepend(ic(n));return b};
+function dcard(x){
+ const r=el('div','va-dcard'),m=el('div','va-dmain'),top=el('div','va-ctop');
+ const profileLabel=(x.profileName||'Profilim').trim();
+ const profileAvatar=x.profileAvatar||'👤';
+ const deviceTitle=el('div','va-device-title');
+ const avatarChip=el('span','va-device-avatar');
+ if(/^(https:\/\/|data:image\/)/i.test(profileAvatar)){const ai=el('img');ai.src=profileAvatar;ai.alt='';ai.loading='lazy';avatarChip.append(ai)}else avatarChip.textContent=profileAvatar;
+ deviceTitle.append(avatarChip,el('b','va-device-name',`${osName(x)} · ${profileLabel}`));
+ const [presenceText,presenceClass]=presenceLabel(x);
+ const deleteLog=el('button','va-log-delete');deleteLog.append(ic('trash'));deleteLog.type='button';deleteLog.title='Log kaydını sil';deleteLog.setAttribute('aria-label','Log kaydını sil');
+ deleteLog.onclick=async()=>{if(x.banned){toast('Yasaklı cihaz kaydını silmeden önce yasağı kaldırmalısın.',true);return}if(!await dlg(`${profileLabel} · ${osName(x)} kaydı silinsin mi?`,{ok:'Evet, sil',danger:1}))return;await deleteDoc(x.ref);S.devs=S.devs.filter(d=>d!==x);renderDevices();toast('Log kaydı silindi')};
+ top.append(deviceTitle,pill(presenceText,presenceClass),deleteLog);
+ const ln=(k,v)=>{const p=el('p','va-dline');p.append(el('b','',k+': '),document.createTextNode(v));return p};
+ const last=ms(x.lastSeen);
+ const acts=el('div','va-cacts open');
+ acts.append(ib('copy',btn('Kodu kopyala',()=>doCopy(x.code||'','Kod kopyalandı'),'primary')),
+  ib('ban',btn(x.banned?'Yasağı kaldır':'Yasakla',async()=>{
+   if(x.banned){await updateDoc(x.ref,{banned:false,banReason:'',bannedAt:null});Object.assign(x,{banned:false,banReason:'',bannedAt:null});renderDevices();toast('Yasak kaldırıldı');return}
+   const note=await dlg(`${osName(x)} ${x.id.slice(0,5)} yasaklansın mı?\nYasak sebebi / not (isteğe bağlı, sonradan hatırlamak için):`,{input:true,optional:true,ph:'Örn: kodu başkasına paylaştı',ok:'Yasakla',danger:1});
+   if(note===null)return;
+   const bd={banned:true,banReason:note.slice(0,500),bannedAt:Date.now()};await updateDoc(x.ref,bd);Object.assign(x,bd);renderDevices();toast('Cihaz yasaklandı')},x.banned?'good':'danger')),
+  ...(x.banned?[ib('chat',btn('Notu düzenle',async()=>{
+   const note=await dlg('Yasak sebebi / not:',{input:true,optional:true,edit:true,value:x.banReason||'',ph:'Neden yasaklı?',ok:'Kaydet'});
+   if(note===null)return;
+   await updateDoc(x.ref,{banReason:note.slice(0,500)});x.banReason=note.slice(0,500);renderDevices();toast('Not kaydedildi')}))]:[]),
+  ib('send',btn('Mesaj gönder',()=>sendMsg([x.ref],'Bu cihaza gönderilecek mesaj:'))));
+ const info=(k,v,n)=>{const d=el('div','vx-i');d.append(ic(n),el('small','',k),el('b','',v));return d};
+ const hist=(Array.isArray(x.watchHistory)?x.watchHistory.slice(0,5).map(h=>h.title+(h.type==='series'?` (S${h.season||1} B${h.episode||1})`:'')).join(' · '):'')||'-';
+ const mem=(x.membershipType==='unlimited'?'Unlimited':x.membershipType==='legacy'?'Eski üyelik':'30 günlük')+(x.expiresAt?' · '+new Date(expiryMs(x.expiresAt)).toLocaleDateString('tr-TR'):'');
+ const cl=el('div','vx-col'),cr=el('div','vx-col'),grid=el('div','vx-grid'),code=el('div','vx-code');
+ cl.append(info('Model',x.model||'-','phone'),info('IP',(x.ipLog||[]).join(', ')||x.ip||'-','globe'),info('Üyelik',mem,'inf'));
+ cr.append(info('Son görülme',last?`${ago(x.lastSeen)} (${new Date(last).toLocaleString('tr-TR')})`:'-','cal'),info('Son aktivite',x.content||'-','bolt'),info('İzleme geçmişi',hist,'film'));
+ grid.append(cl,cr);code.append(ic('key'),el('span','','Kod: '+(x.code||'-')));
+ const banBox=x.banned?(()=>{const d=el('div','va-bannote'),t=el('div','va-bannote-t');t.append(el('b','','Yasak sebebi'));if(x.bannedAt)t.append(el('small','',new Date(Number(x.bannedAt)).toLocaleString('tr-TR')));d.append(t,el('p',x.banReason?'':'va-bannote-empty',x.banReason||'Not yazılmamış'));return d})():null;
+ const art=(x.watchHistory||[]).find(h=>h&&/^https:\/\/[^"\\]+$/.test(h.poster||''));if(art)r.style.setProperty('--art',`url("${art.poster}")`);
+ m.append(top,code,...(banBox?[banBox]:[]),...(x.rejectedCode?[ln('⚠ Reddedilen giriş',x.rejectedCode)]:[]),grid,acts);
+ r.append(m);return r}
+function renderDevices(){
+ const D=S.devs,q=S.dq.toLowerCase(),list=D.filter(x=>(S.dmode!=='banned'||x.banned)&&(!q||[osName(x),x.id,x.code,x.content,x.profileName,x.deviceName,x.banReason].join(' ').toLowerCase().includes(q)));
+ $('va-view-admin').querySelector('h2').textContent=S.dmode==='banned'?'Yasaklı cihazlar':'Cihazlar';
+ $('va-dstats').classList.add('four');
+ $('va-dstats').replaceChildren(stat(D.length,'Cihaz'),stat(D.filter(isOnline).length,'Şu an aktif'),stat(D.filter(isTodayActive).length,'Bugün aktifti'),stat(D.filter(x=>!x.banned&&!isOnline(x)&&!isTodayActive(x)).length,'Çevrimdışı'));
+ $('va-dtools').replaceChildren(btn('Yenile',async()=>{await load(true);renderDevices();toast('Yenilendi')},'primary'));
+ const dvis=list.slice(0,S.dlim);
+ $('va-devices').replaceChildren(...(list.length?dvis.map(dcard):[el('p','va-empty',D.length?'Eşleşen cihaz yok.':S.dmode==='banned'?'Yasaklı cihaz yok.':'Henüz kayıtlı cihaz yok.')]),...(list.length>dvis.length?[btn(`Daha fazla göster (${list.length-dvis.length} cihaz daha)`,()=>{S.dlim+=30;renderDevices()},'primary')]:[]));
+}
+
+async function dispatchPushNotification(title,body){
+ let token='';try{token=localStorage.getItem('vyraGhToken')||''}catch{}
+ if(!token){token=await dlg('GitHub Fine-grained token (depo için Actions: Read and write izni):',{input:true,ph:'github_pat_…',ok:'Kaydet'});if(!token)return;try{localStorage.setItem('vyraGhToken',token.trim())}catch{}token=token.trim()}
+ const response=await fetch('https://api.github.com/repos/bettercallkivanc/VYRA/actions/workflows/push.yml/dispatches',{method:'POST',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},body:JSON.stringify({ref:'main',inputs:{title,body}})});
+ if(response.status===204){toast('Bildirim iş akışı başlatıldı. GitHub Actions üzerinden ilerlemeyi görebilirsin.');return}
+ let detail='';try{detail=(await response.json()).message||''}catch{}
+ if(response.status===401||response.status===403){try{localStorage.removeItem('vyraGhToken')}catch{}throw new Error('GitHub yetkisi reddedildi, kayıtlı anahtar silindi. Yeni anahtarla tekrar dene (Actions: Read and write izni gerekir). '+detail)}
+ if(response.status===404)throw new Error('push.yml bulunamadı. Dosyanın main dalında .github/workflows/push.yml konumunda olduğunu kontrol et.');
+ throw new Error('GitHub Actions tetiklenemedi ('+response.status+'). '+detail);
+}
+function renderMsgs(){
+ const v=$('va-view-msgs'),D=S.devs;
+ const all=el('div','va-card');all.append(el('h3','','Herkese mesaj'),el('p','va-muted',`${D.length} kayıtlı cihaza gider.`),ib('send',btn('Herkese mesaj gönder',()=>sendMsg(D.map(x=>x.ref),`${D.length} kayıtlı cihaza gönderilecek mesaj:`),'primary')));
+ const one=el('div','va-card');one.append(el('h3','','Tek cihaza mesaj'));
+ const q=document.createElement('input');q.type='search';q.className='va-search';q.placeholder='Cihaz, profil adı veya kod ara…';q.autocomplete='off';q.spellcheck=false;q.value=S.mq;
+ const box=el('div');
+ const draw=()=>{const k=S.mq.toLowerCase(),L=D.filter(x=>!k||[osName(x),x.profileName,x.code,x.id].join(' ').toLowerCase().includes(k)),vis=L.slice(0,30);
+  box.replaceChildren(...vis.map(x=>{const r=el('div','va-lrow');r.append(el('span','va-lt',`${osName(x)} · ${(x.profileName||'Profilim').trim()} · ${ago(x.lastSeen)}`),ib('send',btn('Gönder',()=>sendMsg([x.ref],'Bu cihaza gönderilecek mesaj:'))));return r}));
+  if(L.length>vis.length)box.append(el('p','va-muted',`${L.length-vis.length} cihaz daha var, aramayı daralt.`));
+  if(!L.length)box.append(el('p','va-empty',D.length?'Eşleşen cihaz yok.':'Henüz kayıtlı cihaz yok.'))};
+ q.oninput=()=>{S.mq=q.value.trim();draw()};
+ one.append(q,box);draw();
+ v.replaceChildren(all,one)}
+/* ---------- SEKME / GİRİŞ ---------- */
+let tabSeq=0,curTab='live';
+const tab=async n=>{
+ const seq=++tabSeq;curTab=n;S.dlim=30;$('va-card').scrollTop=0;$('va-admin-panel').classList.remove('va-nav-hide');
+ const V={codes:'codes',admin:'admin',bans:'admin',live:'live',app:'app',msgs:'msgs'};S.dmode=n==='bans'?'banned':'all';
+ for(const t of Object.keys(V))$('va-tab-'+t).classList.toggle('on',t===n);
+ for(const v of ['codes','admin','live','app','msgs'])$('va-view-'+v).hidden=v!==V[n];
+ clearInterval(liveTimer);if(n==='live')liveTimer=setInterval(async()=>{if(document.hidden||auth.hidden||$('va-view-live').hidden)return;try{await load(true);renderLive()}catch{}},600000);
+ try{await load(n==='app');if(seq!==tabSeq)return;n==='codes'?renderCodes():n==='live'?renderLive():n==='app'?await renderApp():n==='msgs'?renderMsgs():renderDevices()}catch(e){toast(err(e),true)}};
+for(const [id,n] of [['live','home'],['admin','users'],['bans','ban'],['msgs','chat'],['codes','mon'],['app','gear']])$('va-tab-'+id).prepend(ic(n));
+$('va-admin-close').prepend(ic('back'));$('va-admin-exit').prepend(ic('out'));
+$('va-admin-refresh').append(ic('refresh'));
+$('va-admin-refresh').onclick=async()=>{const b=$('va-admin-refresh');if(b.disabled)return;b.disabled=true;b.classList.add('spin');try{S.at=0;await tab(curTab);toast('Yenilendi')}finally{b.disabled=false;b.classList.remove('spin')}};
+$('va-tab-bans').onclick=()=>tab('bans');$('va-tab-msgs').onclick=()=>tab('msgs');
+$('va-tab-codes').onclick=()=>tab('codes');$('va-tab-admin').onclick=()=>tab('admin');$('va-tab-live').onclick=()=>tab('live');$('va-tab-app').onclick=()=>tab('app');
+const debounce=(f,ms=160)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms)}};
+$('va-cq').oninput=debounce(e=>{S.q=e.target.value.trim().toUpperCase();S.lim=40;renderCodes()});
+$('va-dq').oninput=debounce(e=>{S.dq=e.target.value.trim();S.dlim=30;renderDevices()});
+/* alt gezinme çubuğu: aşağı kaydırırken çekilir, yukarı kaydırınca geri gelir */
+{const card=$('va-card'),pan=$('va-admin-panel');let ly=0,tk=false;
+ card.addEventListener('scroll',()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{tk=false;const y=card.scrollTop,d=y-ly,end=card.scrollHeight-card.clientHeight-y<40;
+  if(y<24||end||d<-6)pan.classList.remove('va-nav-hide');else if(d>10)pan.classList.add('va-nav-hide');ly=y})},{passive:true})}
+const leave=()=>{clearInterval(liveTimer);if(LS.vcode&&!LS.vban)auth.hidden=true;else show('login')};
+const openAdmin=async()=>{
+ auth.hidden=false;try{await boss.authStateReady()}catch{}
+ if(boss.currentUser){$('va-who').textContent=boss.currentUser.email||'';show('admin-panel');tab('live')}
+ else{show('admin-login');asay('')}};
+$('va-admin-open').onclick=openAdmin;
+$('va-back').onclick=leave;$('va-admin-close').onclick=leave;
+const loginErr=e=>{const c=(e&&e.code)||'';return c==='auth/network-request-failed'?'İnternet bağlantısı yok.':c==='auth/too-many-requests'?'Çok fazla deneme yapıldı. Birkaç dakika bekleyip tekrar dene.':c==='auth/invalid-email'?'E-posta adresi geçersiz.':c==='auth/user-disabled'?'Bu yönetici hesabı devre dışı.':'E-posta veya şifre yanlış.'};
+$('va-admin-submit').onclick=async()=>{const bt=$('va-admin-submit'),mail=$('va-admin-mail').value.trim(),pw=$('va-admin-pass').value;
+ if(!mail||!pw)return asay('E-posta ve şifreyi gir.');if(bt.disabled)return;bt.disabled=true;asay('Giriş yapılıyor…');
+ try{await U.signInWithEmailAndPassword(boss,mail,pw);$('va-admin-pass').value='';asay('');$('va-who').textContent=boss.currentUser?.email||'';show('admin-panel');tab('live')}
+ catch(e){asay(loginErr(e))}finally{bt.disabled=false}};
+$('va-admin-mail').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('va-admin-pass').focus()}};
+$('va-admin-pass').onkeydown=e=>{if(e.key==='Enter')$('va-admin-submit').click()};
+$('va-admin-exit').onclick=async()=>{await U.signOut(boss);S.codes=[];S.devs=[];S.sel.clear();S.at=0;leave()};
+
+/* ---------- UYGULAMA YÖNETİMİ: istemci (bakım modu, duyuru bandı, sürüm uyarısı) ---------- */
+{const BUILD_=BUILD;let CFG={},mDlg=null,uDlg=null,uLater=false,mTaps=[];
+ const adminBusy=()=>!auth.hidden&&adminOpen();
+ const refCfg=()=>doc(db,'config','app');
+ function applyMaint(){
+  const m=CFG.maintenance,on=!!(m&&m.on&&(!m.until||m.until>Date.now()))&&!boss.currentUser;
+  if(!on){if(mDlg&&mDlg.open)mDlg.close();return}
+  if(adminBusy())return;
+  if(!mDlg){mDlg=document.createElement('dialog');mDlg.id='vyra-maint';mDlg.addEventListener('cancel',e=>e.preventDefault());
+   const lg=document.getElementById('logo');
+   mDlg.innerHTML='<div class="vm-in"><div class="vm-mark" role="img" aria-label="VYRA"></div><h2>Bakımdayız</h2><p class="vm-msg"></p><p class="vm-eta"></p><button type="button" class="vm-retry">Tekrar dene</button></div>';
+   if(window.VYRA_CROC){const im=document.createElement('img');im.src=window.VYRA_CROC;im.alt='VYRA';mDlg.querySelector('.vm-mark').append(im)}else mDlg.querySelector('.vm-mark').textContent='VYRA';
+   mDlg.querySelector('.vm-retry').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Kontrol ediliyor…';try{const sn=await getDoc(refCfg());CFG=sn.exists()?sn.data():{}}catch{}applyAll();b.disabled=false;b.textContent='Tekrar dene'};
+   /* Gizli geçit: yönetici için logoya 5 kez bas */
+   mDlg.querySelector('.vm-mark').addEventListener('click',()=>{const t=Date.now();mTaps=mTaps.filter(x=>t-x<2500);mTaps.push(t);if(mTaps.length>=5){mTaps=[];mDlg.close();openAdmin()}});
+   document.body.append(mDlg)}
+  mDlg.querySelector('.vm-msg').textContent=m.msg||'Kısa bir bakım yapıyoruz. Birazdan tekrar buradayız.';
+  mDlg.querySelector('.vm-eta').textContent=m.until?'Tahmini bitiş: '+new Date(m.until).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'';
+  if(!mDlg.open){document.querySelectorAll('video').forEach(v=>{try{v.pause()}catch{}});document.querySelectorAll('dialog[open]').forEach(x=>{if(x!==mDlg)x.close()});mDlg.showModal()}}
+ function applyBanner(){
+  const b=CFG.banner,box=$('vyra-banner');if(b&&b.text)window.vyraNote?.(b.id,b.text);if(!box)return;
+  const live=!!(b&&b.text&&(!b.until||b.until>Date.now())&&LS.vbn!==String(b.id));
+  if(!live){box.hidden=true;box.dataset.id='';return}
+  if(box.dataset.id===String(b.id)&&!box.hidden)return;
+  box.dataset.id=String(b.id);box.className='vb-'+(b.tone==='warn'?'warn':'info');
+  const x=el('button','vb-x','✕');x.type='button';x.setAttribute('aria-label','Duyuruyu kapat');x.onclick=()=>{LS.vbn=String(b.id);box.hidden=true};
+  box.replaceChildren(el('i','vb-dot'),el('span','vb-t',b.text),x);box.hidden=false}
+ function applyUpdate(){return; /* uyarı kaldırıldı: güncelleme Ayarlar'da ve açılışta otomatik */
+  const u=CFG.update,need=!!(u&&Number(u.minBuild)>BUILD_);
+  if(!need){if(uDlg&&uDlg.open)uDlg.close();return}
+  if(adminBusy()||(mDlg&&mDlg.open)||(uLater&&!u.force))return;
+  if(!uDlg){uDlg=document.createElement('dialog');uDlg.id='vyra-upd';uDlg.addEventListener('cancel',e=>{if(CFG.update&&CFG.update.force)e.preventDefault()});
+   uDlg.innerHTML='<div class="vu-in"><h3>Yeni sürüm hazır</h3><p class="vu-msg"></p><div class="vu-a"><button type="button" class="vu-go">Yenile</button><button type="button" class="vu-later">Sonra</button></div></div>';
+   uDlg.querySelector('.vu-go').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Yenileniyor…';
+    try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch{}
+    try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch{}
+    location.reload()};
+   uDlg.querySelector('.vu-later').onclick=()=>{uLater=true;uDlg.close()};
+   document.body.append(uDlg)}
+  uDlg.querySelector('.vu-msg').textContent=u.msg||'VYRA güncellendi. En iyi deneyim için uygulamayı yenile.';
+  uDlg.querySelector('.vu-later').hidden=!!u.force;
+  if(!uDlg.open){const playing=[...document.querySelectorAll('video')].some(v=>!v.paused&&!v.ended);if(!u.force&&playing)return;uDlg.showModal()}}
+ const applyAll=()=>{try{applyMaint();applyBanner();applyUpdate()}catch(e){console.warn('config',e)}};
+ let stop=null;const start=()=>{if(stop)return;try{stop=onSnapshot(refCfg(),sn=>{CFG=sn.exists()?sn.data():{};applyAll()},()=>{})}catch{}};
+ U.onAuthStateChanged(me,u=>{if(u)start()});U.onAuthStateChanged(boss,()=>applyAll());
+ setInterval(applyAll,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyAll()})}
+/* Yönetici oturumu açıksa uygulamanın üstünde "Yönetim" kısayolu: çıkıp girmeye gerek kalmaz */
+{const pill=document.createElement('button');pill.id='vyra-admin-pill';pill.type='button';pill.hidden=true;pill.textContent='Yönetim';pill.setAttribute('aria-label','Yönetici paneline geç');pill.onclick=()=>openAdmin();document.body.append(pill);
+ try{U.onAuthStateChanged(boss,u=>{pill.hidden=!u})}catch{}}
+/* Üye girişi yapılmış olsa bile panele ulaşmak için: logoya 5 kez hızlı bas, ya da adresin sonuna #admin ekle */
+let taps=[];
+document.addEventListener('click',e=>{if(!e.target.closest('header .logo'))return;const t=Date.now();taps=taps.filter(x=>t-x<2500);taps.push(t);if(taps.length>=5){taps=[];openAdmin()}},true);
+const hashAdmin=()=>{if(/^#admin$/i.test(location.hash)){history.replaceState(null,'',location.pathname+location.search);openAdmin()}};
+addEventListener('hashchange',hashAdmin);hashAdmin();
+// Profil, mevcut anonim cihaz hesabına ve aktivasyon koduna bağlıdır.
+let profileAvatars=[{name:'',src:''}];const loadAvatars=async()=>{if(profileAvatars.length<2)try{profileAvatars=(await import('./avatars.js')).default}catch{}};
+const avatarRender=(node,value)=>{node.textContent='';if(/^(https:\/\/|data:image\/)/i.test(value||'')){const im=el('img');im.src=value;im.alt='';im.loading='lazy';im.onerror=()=>{node.textContent='👤'};node.append(im)}else node.textContent=value||'👤'};
+window.vyraOpenProfile=async()=>{
+ if(!ref){toast('Önce üyelik kodunla giriş yapmalısın.',true);return}
+ await loadAvatars();let data={profileName:'Profilim',profileAvatar:profileAvatars[0].src};
+ try{const snap=await getDoc(ref);if(snap.exists())data={...data,...snap.data()}}catch(e){toast(err(e),true);return}
+ document.getElementById('vyra-profile-layer')?.remove();
+ const profileBtn=$('profileBtn');if(profileBtn){avatarRender(profileBtn,data.profileAvatar);profileBtn.classList.add('profile-avatar');profileBtn.setAttribute('aria-label',(data.profileName||'Profilim')+' profili');}
+ const layer=el('div');layer.id='vyra-profile-layer';
+ const card=el('div');card.id='vyra-profile-card';
+ const head=el('div','vp-head');head.append(el('h2','','Profilim'));
+ const close=el('button','vp-close','×');close.type='button';close.setAttribute('aria-label','Kapat');close.onclick=()=>layer.remove();head.append(close);
+ const current=el('div','vp-current'),big=el('div','vp-big'),meta=el('div');avatarRender(big,data.profileAvatar||profileAvatars[0].src);meta.append(el('b','',data.profileName||'Profilim'),window.vyraMembership?.type==='unlimited'&&window.vyraUE?window.vyraUE():el('small','',window.vyraMembership?.type==='legacy'?'Aktif üyelik':window.vyraMembership?.type==='unlimited'?'Unlimited Edition':'30 günlük üyelik'));current.append(big,meta);
+ const nameLabel=el('label','','Profil adı'),name=el('input');name.maxLength=24;name.value=data.profileName||'Profilim';name.placeholder='Profil adını yaz';name.autocomplete='nickname';name.disabled=!!localStorage.vyraNameLock;nameLabel.textContent=name.disabled?'Profil adı · değiştirme hakkı kullanıldı':'Profil adı · yalnızca bir kez değiştirilebilir';
+ const avatarLabel=el('label','','Netflix avatarını seç');const grid=el('div','vp-avatars');let chosen=data.profileAvatar||profileAvatars[0].src;
+ const drawAvatars=()=>{grid.textContent='';for(const a of profileAvatars){const b=el('button','vp-avatar'+(a.src===chosen?' selected':''));b.type='button';b.setAttribute('aria-label',a.name);const im=el('img');im.src=a.src;im.alt=a.name;im.loading='lazy';im.onerror=()=>{b.textContent='👤'};b.append(im);b.onclick=()=>{chosen=a.src;avatarRender(big,chosen);drawAvatars()};grid.append(b)}};drawAvatars();
+ const historyTitle=el('h3','vp-history-title','İzlemeye Devam Et');
+ const historyBox=el('div','vp-history');
+ let history=[];try{history=await window.vyraWatchHistory()||[]}catch{}
+ if(history.length){for(const item of history.slice(0,12)){const row=el('div','vp-history-item'),poster=el('img','vp-history-poster');poster.alt='';poster.loading='lazy';poster.src=item.poster||'';poster.onerror=()=>poster.remove();const info=el('div','vp-history-info'),nameText=el('b','',item.title||'İçerik');const sub=item.type==='series'?`Dizi · ${Number(item.season)||1}. sezon ${Number(item.episode)||1}. bölüm`:'Film';info.append(nameText,el('small','',sub));const resume=el('button','vp-history-play','▶');resume.type='button';resume.setAttribute('aria-label',(item.title||'İçerik')+' devam et');resume.onclick=()=>{layer.remove();window.openBinge?.({id:item.id,type:item.type,title:item.title,poster:item.poster},item.season,item.episode)};row.append(poster,info,resume);historyBox.append(row)}}else historyBox.append(el('p','vp-history-empty','Henüz izleme geçmişin yok. Bir film veya dizi açtığında burada görünür.'));
+ const note=el('p','vp-note','Profil adı, avatarın ve son açtığın içerikler bu üyelik cihazına kaydedilir. Oynatma konumunu oynatıcı hatırlar.');
+ const actions=el('div','vp-actions'),cancel=el('button','','Kapat'),save=el('button','vp-save','Kaydet');cancel.type=save.type='button';cancel.onclick=()=>layer.remove();
+ save.onclick=async()=>{const profileName=name.value.trim()||'Profilim';if(profileName.length>24){toast('Profil adı en fazla 24 karakter olabilir.',true);return}save.disabled=true;save.textContent='Kaydediliyor…';try{await updateDoc(ref,{profileName,profileAvatar:chosen,lastSeen:now()});if(profileName!==(data.profileName||'Profilim'))localStorage.vyraNameLock='1';data.profileName=profileName;data.profileAvatar=chosen;avatarRender(big,chosen);meta.querySelector('b').textContent=profileName;const pb=$('profileBtn');if(pb){avatarRender(pb,chosen);pb.classList.add('profile-avatar');pb.setAttribute('aria-label',profileName+' profili')}toast('Profil kaydedildi.');keepProfile();layer.remove()}catch(e){toast(err(e)+' Profil alanları için Firestore cihaz güncelleme kuralına izin vermeli.',true);save.disabled=false;save.textContent='Tekrar dene'}};
+ actions.append(cancel,save);card.append(head,current,nameLabel,name,avatarLabel,grid,note,actions);layer.append(card);layer.addEventListener('click',e=>{if(e.target===layer)layer.remove()});document.body.append(layer);
+};
+$('profileBtn')?.addEventListener('click',()=>window.vyraOpenProfile?.());
+/* Kayıtlı profil her açılışta üst butona geri yüklenir: önce cihazdaki kopya, sonra Firestore */
+const showProfile=p=>{const b=$('profileBtn');if(!b||!p?.profileAvatar)return;avatarRender(b,p.profileAvatar);b.classList.add('profile-avatar');b.setAttribute('aria-label',(p.profileName||'Profilim')+' profili')};
+try{showProfile(JSON.parse(localStorage.getItem('vyra-profile')))}catch{}
+const keepProfile=async()=>{if(!ref)return;try{const x=(await getDoc(ref)).data();if(!x?.profileAvatar)return;showProfile(x);localStorage.setItem('vyra-profile',JSON.stringify({profileName:x.profileName,profileAvatar:x.profileAvatar}))}catch{}};
+addEventListener('vyra-member-ready',keepProfile);
+if(LS.vcode)enter(LS.vcode);
+})();
