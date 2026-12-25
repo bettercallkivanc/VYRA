@@ -1,6 +1,6 @@
 /* VYRA service worker: önce önbellek, yoksa ağ.
    Yüklenen dosyalar bir sonraki açılışta kendiliğinden gelir. Yeni bir dosya eklenirse SHELL listesine de yaz. */
-const CACHE='vyra-shell-v3';
+const CACHE='vyra-shell-v4';
 const SHELL=['./index.html','./app.css','./ayarlar.js','./avatars.js','./uyelik.js','./oynatici.js','./katalog.js','./assets/03608fc096.png','./assets/23903c1637.gif','./assets/b74402f74c.png','./assets/ba07b6960e.png'];
 self.addEventListener('install',e=>{
   self.skipWaiting();
@@ -40,12 +40,12 @@ self.addEventListener('fetch',e=>{
 });
 
 /* ---------- PUSH BİLDİRİM (uygulama kapalıyken de gelir) ---------- */
-const ICON='./icon-192.png'; /* uygulama ikonunun yolu; yoksa tarayıcı varsayılanı kullanır */
+const ICON='./assets/ba07b6960e.png'; /* uygulama ikonunun yolu; yoksa tarayıcı varsayılanı kullanır */
 self.addEventListener('push',e=>{
   let p={};
   try{p=e.data?e.data.json():{}}catch{try{p={title:'VYRA',body:e.data.text()}}catch{}}
   const d=Object.assign({},p.notification||{},p.data||{});
-  const o={body:d.body||'',icon:d.icon||ICON,badge:d.badge||ICON,data:{url:d.url||'./'}};
+  const o={body:d.body||'',icon:ICON,badge:ICON,data:{url:d.url||'./'}};
   if(d.tag){o.tag=d.tag;o.renotify=true}
   e.waitUntil((async()=>{
     /* uygulama ekrandaysa içeride kart göster; iPhone her push'ta sistem bildirimi ister */

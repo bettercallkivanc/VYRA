@@ -68,15 +68,53 @@ const enablePushButton=(why)=>{
  }};
  document.body.append(b);if(why)say(why);return b;
 };
+/* Bildirim sesi ve yanıp sönen nokta. iPhone sesi ilk dokunuştan sonra açar. */
+let ac=null,chimeWait=false,chimeAt=0;
+const vyraChime=()=>{if(!ac||ac.state!=='running'){chimeWait=true;return}if(Date.now()-chimeAt<1500)return;chimeAt=Date.now();chimeWait=false;
+ [[880,0],[1318.5,.11]].forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.14,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.45);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.5)})};
+const unlockAudio=()=>{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=ac||new C();if(ac.state!=='running')ac.resume().then(()=>{if(chimeWait)vyraChime()}).catch(()=>{});else if(chimeWait)vyraChime()};
+['touchend','click'].forEach(t=>document.addEventListener(t,unlockAudio,{capture:true,passive:true}));
+let lastNote=localStorage.getItem('vyraNoteSeen')||'';
+setInterval(()=>{let l=[];try{l=JSON.parse(localStorage.getItem('vyraNotes'))||[]}catch{}const fresh=l.filter(n=>!n.read),i=document.querySelector('#vnBtn i');if(i)i.hidden=!fresh.length;const key=fresh.map(n=>n.id).join();if(key&&key!==lastNote){if(fresh.some(n=>!lastNote.split(',').includes(String(n.id))))vyraChime();lastNote=key;localStorage.setItem('vyraNoteSeen',key)}},2000);
+document.head.append(Object.assign(document.createElement('style'),{textContent:`
+#vnBtn i:not([hidden]){animation:vnBlink 1.1s ease-in-out infinite}
+@keyframes vnBlink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,255,255,.7)}50%{opacity:.35;box-shadow:0 0 0 6px rgba(255,255,255,0)}}
+.vp-add{display:grid;place-items:center;aspect-ratio:1;border:1.5px dashed #777;border-radius:14px;background:#111;color:#fff;font:300 34px/1 system-ui}
+#vc{position:fixed;inset:0;z-index:2147483647;background:#000;color:#fff;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 18px);font-family:-apple-system,system-ui,sans-serif}
+#vc h2{margin:0;font-size:17px;font-weight:600}
+#vc canvas{width:min(88vw,380px,52vh);aspect-ratio:1;border-radius:22%;touch-action:none;background:#111;box-shadow:0 0 0 1px #333}
+#vc .t{width:min(88vw,380px);display:flex;gap:14px;align-items:center}
+#vc input{flex:1;accent-color:#fff}
+#vc button{min-height:48px;border:0;border-radius:14px;padding:0 18px;background:#1c1c1e;color:#fff;font:600 16px system-ui}
+#vc .t .ok{flex:1;background:#fff;color:#000}`}));
+
+/* Galeriden fotoğraf: sürükle, iki parmakla yakınlaştır, döndür */
+const cropPhoto=(file,done)=>{const url=URL.createObjectURL(file),img=new Image();
+ img.onerror=()=>{URL.revokeObjectURL(url);toast('Bu fotoğraf açılamadı.',true)};
+ img.onload=()=>{const S=720,box=el('div'),cv=el('canvas'),x=cv.getContext('2d'),zoom=el('input'),pts=new Map();box.id='vc';cv.width=cv.height=S;zoom.type='range';zoom.min=1;zoom.max=4;zoom.step=.01;zoom.value=1;zoom.setAttribute('aria-label','Yakınlaştır');
+  let z=1,px=0,py=0,r=0;
+  const draw=()=>{const side=r%2,w=side?img.height:img.width,h=side?img.width:img.height,k=S/Math.min(w,h)*z,mx=(w*k-S)/2,my=(h*k-S)/2;px=Math.max(-mx,Math.min(mx,px));py=Math.max(-my,Math.min(my,py));x.setTransform(1,0,0,1,0,0);x.fillStyle='#000';x.fillRect(0,0,S,S);x.translate(S/2+px,S/2+py);x.rotate(r*Math.PI/2);x.scale(k,k);x.drawImage(img,-img.width/2,-img.height/2);zoom.value=z};
+  const setZ=v=>{const n=Math.max(1,Math.min(4,v));px*=n/z;py*=n/z;z=n;draw()};
+  zoom.oninput=()=>setZ(+zoom.value);
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY])};
+  cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;const q=[...pts].find(([id])=>id!==e.pointerId)?.[1],f=S/cv.clientWidth;pts.set(e.pointerId,[e.clientX,e.clientY]);
+   if(q){const a=Math.hypot(o[0]-q[0],o[1]-q[1]),b=Math.hypot(e.clientX-q[0],e.clientY-q[1]);if(a)setZ(z*b/a)}else{px+=(e.clientX-o[0])*f;py+=(e.clientY-o[1])*f;draw()}};
+  cv.onpointerup=cv.onpointercancel=e=>pts.delete(e.pointerId);
+  const btn=(t,fn,c)=>{const b=el('button',c||'',t);b.type='button';b.onclick=fn;return b},end=()=>{URL.revokeObjectURL(url);box.remove()};
+  const tools=el('div','t'),foot=el('div','t');tools.append(zoom,btn('Döndür',()=>{r=(r+1)%4;px=py=0;draw()}));
+  foot.append(btn('Vazgeç',end),btn('Fotoğrafı kullan',()=>{const o=el('canvas');o.width=o.height=256;o.getContext('2d').drawImage(cv,0,0,256,256);end();done(o.toDataURL('image/jpeg',.85))},'ok'));
+  box.append(el('h2','','Fotoğrafı ayarla'),cv,tools,foot);document.body.append(box);draw()};
+ img.src=url};
+
 /* Uygulama açıkken gelen bildirim: sistem bildirimi yerine uygulama içi Obsidian kartı */
 let notifyTimer=0;
 const inAppNotify=(title,body)=>{
  let n=document.getElementById('vyra-notify');if(n)n.remove();clearTimeout(notifyTimer);
  n=document.createElement('div');n.id='vyra-notify';n.setAttribute('role','alert');
- const ic=document.createElement('div');ic.className='ntf-ic';const im=document.createElement('img');im.src='./icon-192.png';im.alt='';im.onerror=()=>im.remove();ic.append(im);
+ const ic=document.createElement('div');ic.className='ntf-ic';const im=document.createElement('img');im.src=window.VYRA_CROC||'./assets/ba07b6960e.png';im.alt='';im.onerror=()=>im.remove();ic.append(im);
  const tx=document.createElement('div');tx.className='ntf-tx';
- const top=document.createElement('div');top.className='ntf-top';const a=document.createElement('span');a.textContent='VYRA';const c=document.createElement('span');c.textContent='şimdi';top.append(a,c);
- const tt=document.createElement('b');tt.textContent=title||'VYRA';tx.append(top,tt);
+ const top=document.createElement('div');top.className='ntf-top';const a=document.createElement('span');const c=document.createElement('span');c.textContent='şimdi';top.append(a,c);
+ const tt=document.createElement('b');tt.textContent=title||'';tx.append(top);if(title&&title!=='VYRA')tx.append(tt);vyraChime();
  if(body){const p=document.createElement('p');p.textContent=body;tx.append(p)}
  n.append(ic,tx);
  const close=()=>{clearTimeout(notifyTimer);n.classList.add('out');setTimeout(()=>n.remove(),380)};
@@ -690,8 +728,12 @@ window.vyraOpenProfile=async()=>{
  const close=el('button','vp-close','×');close.type='button';close.setAttribute('aria-label','Kapat');close.onclick=()=>layer.remove();head.append(close);
  const current=el('div','vp-current'),big=el('div','vp-big'),meta=el('div');avatarRender(big,data.profileAvatar||profileAvatars[0].src);meta.append(el('b','',data.profileName||'Profilim'),window.vyraMembership?.type==='unlimited'&&window.vyraUE?window.vyraUE():el('small','',window.vyraMembership?.type==='legacy'?'Aktif üyelik':window.vyraMembership?.type==='unlimited'?'Unlimited Edition':'30 günlük üyelik'));current.append(big,meta);
  const nameLabel=el('label','','Profil adı'),name=el('input');name.maxLength=24;name.value=data.profileName||'Profilim';name.placeholder='Profil adını yaz';name.autocomplete='nickname';name.disabled=!!localStorage.vyraNameLock;nameLabel.textContent=name.disabled?'Profil adı · değiştirme hakkı kullanıldı':'Profil adı · yalnızca bir kez değiştirilebilir';
- const avatarLabel=el('label','','Netflix avatarını seç');const grid=el('div','vp-avatars');let chosen=data.profileAvatar||profileAvatars[0].src;
- const drawAvatars=()=>{grid.textContent='';for(const a of profileAvatars){const b=el('button','vp-avatar'+(a.src===chosen?' selected':''));b.type='button';b.setAttribute('aria-label',a.name);const im=el('img');im.src=a.src;im.alt=a.name;im.loading='lazy';im.onerror=()=>{b.textContent='👤'};b.append(im);b.onclick=()=>{chosen=a.src;avatarRender(big,chosen);drawAvatars()};grid.append(b)}};drawAvatars();
+ const avatarLabel=el('label','','Profil fotoğrafı seç');const grid=el('div','vp-avatars');let chosen=data.profileAvatar||profileAvatars[0].src;
+ let own=chosen.startsWith('data:')?chosen:localStorage.getItem('vyra-photo')||'';
+ const drawAvatars=()=>{grid.textContent='';for(const a of own?[...profileAvatars,{name:'Fotoğrafım',src:own}]:profileAvatars){const b=el('button','vp-avatar'+(a.src===chosen?' selected':''));b.type='button';b.setAttribute('aria-label',a.name);const im=el('img');im.src=a.src;im.alt=a.name;im.loading='lazy';im.onerror=()=>{b.textContent='👤'};b.append(im);b.onclick=()=>{chosen=a.src;avatarRender(big,chosen);drawAvatars()};grid.append(b)}
+  const add=el('button','vp-add','+'),pick=el('input');add.type='button';add.setAttribute('aria-label','Galeriden fotoğraf ekle');pick.type='file';pick.accept='image/*';
+  pick.onchange=()=>{const f=pick.files[0];if(f)cropPhoto(f,src=>{own=chosen=src;try{localStorage.setItem('vyra-photo',src)}catch{}avatarRender(big,chosen);drawAvatars()})};
+  add.onclick=()=>pick.click();grid.append(add)};drawAvatars();
  const historyTitle=el('h3','vp-history-title','İzlemeye Devam Et');
  const historyBox=el('div','vp-history');
  let history=[];try{history=await window.vyraWatchHistory()||[]}catch{}
