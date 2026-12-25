@@ -105,7 +105,7 @@ o.onerror=()=>fail('Kütüphane açılamadı. Verilerin silinmedi.');o.onblocked
 const slow=setTimeout(()=>fail('Açılış uzun sürüyor.'),8000);
 o.onsuccess=async()=>{if(document.readyState==='loading')await new Promise(r=>document.addEventListener('DOMContentLoaded',r));db=o.result;db.onversionchange=()=>db.close();ensurePersist();addEventListener('pointerdown',ensurePersist,{once:true,passive:true});try{await draw();await document.querySelector('#home .feature>img')?.decode().catch(()=>{})}catch{return fail('Kütüphane okunamadı. Verilerin silinmedi.')}
 clearTimeout(slow);{const p=$('splash'),X=window.vyraXmas;let to;const go=()=>{clearTimeout(to);p.classList.add('out');setTimeout(()=>p.remove(),500)};to=setTimeout(go,Math.max(0,(X?X.min:600)-(performance.now()-t0)));if(X)X.cut=go}};
-const tabs={home:'home',discover:'discover',library:'offline',live:'online',settings:'settings'};
+const tabs={home:'home',discover:'discover',library:'offline',downloads:'downloads',live:'online',settings:'settings'};
 async function show0(t){for(const k in tabs)$(tabs[k]).hidden=k!==t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));scrollTo(0,0);
 if(t==='discover')(window.vxFindOpen||find)();if(t==='settings'){const n=await req(store('meta').count()),e=await navigator.storage?.estimate?.();$('about').textContent=n+' video bu cihazda kayıtlı.'+(e?' Kullanılan alan: '+(e.usage/1e9).toFixed(2)+' GB.':'')}}
 async function show(t){
