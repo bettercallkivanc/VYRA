@@ -136,22 +136,8 @@ a.append(btn(going(x)?'Devam et':'İzle',()=>play(x),'on'),fav,btn('Kapat',()=>s
 s.append(el('h2','',x.name),el('p','meta',info(x)),el('p','desc','Cihazında kayıtlı, internet olmadan izlenir.'),a);
 if(eps?.length>1){s.append(el('h2','','Bölümler'));const l=el('div','acts');l.append(...eps.map(e=>btn(e.name,()=>detail(e,eps))));s.append(l)}
 if(!s.open)s.showModal()}
-async function home(){const all=await req(store('meta').getAll()),h=$('home');window.vyraTint=null;
-const recent=[...all].sort((a,b)=>(b.added||parseInt(b.id))-(a.added||parseInt(a.id))),seen=all.filter(x=>x.seen).sort((a,b)=>b.seen-a.seen),cont=[...seen,...all.filter(x=>!x.seen)].filter(going);
-const x=cont[0]||recent.find(r=>r.poster)||recent[0],card=el('article',x?'feature':'starter'),box=el('div','body'),a=el('div','acts');h.textContent='';
-if(x){if(x.poster){const i=pic(x);i.loading='eager';i.onload=()=>{const c=document.createElement('canvas').getContext('2d');c.drawImage(i,0,0,1,1);const[r,g,b]=c.getImageData(0,0,1,1).data,m=Math.max(r,g,b,1);window.vyraTint=[r/m,g/m,b/m]};card.append(i)}
-box.append(el('h4','',series(x)||x.name),el('p','meta',(series(x)?x.name.slice(series(x).length).trim()+'   ':'')+info(x)));if(x.desc)box.append(el('p','desc',x.desc));
-a.append(btn(going(x)?'Devam et':'İzle',()=>play(x),'on'),btn('Detaylar',()=>detail(x)))}
-else{box.append(el('h4','','Kendi sinemana hoş geldin'),el('p','desc','Cihazındaki filmleri ve dizileri ekle.'));a.append(btn('Medya ekle',()=>{show('library');$('add').click()},'on'))}
-box.append(a);if(!x)box.append(el('p','meta','Videolar yalnızca bu cihazda saklanır ve internetsiz oynatılır.'));card.append(box);h.append(card);
-const key=i=>series(i)||i.id,used=new Set(x?[key(x)]:[]);
-const rail=(t,list,{again,cls='',grouped=true}={})=>{const local=new Set(),l=list.filter(i=>{const k=key(i);if(local.has(k)||(!again&&used.has(k)))return false;local.add(k);return true}).slice(0,30);if(!l.length)return;
-const r=el('div','row '+cls);for(const i of l){used.add(key(i));const n=grouped&&series(i),c=tile(i,()=>detail(i,null,!!n),n||i.name);c.append(el('p','meta',cls?[series(i)?i.name.slice(series(i).length).trim():'',i.dur?Math.ceil((i.dur-i.pos)/60)+' dk kaldı':''].join('  '):info(i)));if(cls)cwTools(c,i);r.append(c)}h.append(el('h2','',t),r)};
-rail('İzlemeye devam et',cont,{cls:'wide',grouped:false,again:true});rail('Yeni eklenenler',recent.slice(0,12));rail('Filmler',all.filter(i=>!series(i)));
-rail('Diziler',all.filter(series),{again:true});rail('Favoriler',all.filter(i=>i.fav),{again:true,grouped:false});rail('Son izlenenler',seen)}
 async function find(){const q=$('find').value.toLocaleLowerCase('tr'),all=await req(store('meta').getAll()),m=all.filter(x=>x.name.toLocaleLowerCase('tr').includes(q));$('found').textContent='';$('found').append(...m.map(x=>tile(x,()=>detail(x))));if(!m.length)$('found').append((all.length||!window.vyraEmptyAdd?el('p','empty',all.length?'Bu adla bir video yok.':'Aramak için önce Kütüphane’den video ekle.'):window.vyraEmptyAdd('Aramak için önce Kütüphane’den video ekle.')))}
 $('find').oninput=find;
-const lib=draw;draw=async()=>{await lib();await home()};
 {const hd=document.querySelector('header'),am=document.querySelector('.ambient');let q=0;addEventListener('scroll',()=>{q||=requestAnimationFrame(()=>{q=0;hd.classList.toggle('scrolled',scrollY>20);am.style.opacity=Math.max(.3,1-scrollY/600)})},{passive:true})}
 
 let speed=1,idle;

@@ -241,7 +241,7 @@ window.vyraUnlimitedWelcome=(done,o)=>{
  return ov;
 };
 </script>
-<script>{const BUILD=52;window.VYRA_BUILD=BUILD}</script>
+<script>{const BUILD=53;window.VYRA_BUILD=BUILD}</script>
 <script type="module" src="./uyelik.js"></script>
 <div class="ambient" aria-hidden="true"></div>
 <div id="splash"><div class="mark"><img alt="VYRA"><i></i></div></div>
@@ -352,7 +352,7 @@ async function drawWatching(){
  const msg=(t,b,f)=>{const d=el('div','wempty');d.append(el('p','empty',t));if(b){const k=el('button','',b);k.type='button';k.onclick=f;d.append(k)}W.append(d)};
  const saved=await window.vySaved?.('Listem');if(my!==wTurn)return;
  const head=t=>{const sh=el('div','sh');sh.append(el('h3','',t));W.append(sh)};
- const items=window.vyUniq?.(list)||[],fin=window.vyUniq?.((list||[]).filter(window.vyFin||(()=>false)))||[],cont=items.filter(x=>!fin.includes(x)&&going(x));
+ const items=window.vyUniq?.(list)||[],fin=window.vyUniq?.((list||[]).filter(window.vyFin||(()=>false)))||[],cont=[...items.filter(x=>!fin.includes(x)&&going(x)),...(await window.vyNext?.(list||[])||[])].sort((a,b)=>num(b.watchedAt)-num(a.watchedAt));if(my!==wTurn)return;
  if(cont.length)W.append(contRail(cont));else{head('Devam Ettiklerim');if(list===undefined){delete W.dataset.ok;msg('İzleme geçmişi şu an okunamadı.','Yeniden dene',drawWatching)}else msg(list===null?'Devam ettiklerini görmek için üyelik koduyla giriş yapmalısın.':'Yarım kalan bir şey yok.')}
  if(saved)W.append(saved);else{head('Listem');msg('Listen boş. Kaydettiklerin burada görünür.','Keşfet’e git',()=>show('discover'))}
  if(fin.length){head('İzlediklerim');const car=el('div','crail');for(const x of fin){const c=el('div','cx'),q=el('button','cp'),i=poster(x);q.type='button';q.setAttribute('aria-label',(x.title||'İçerik')+' tekrar izle');q.onclick=()=>open({...x,position:0});q.append(i);c.append(q,el('b','',x.title||'İçerik'),el('small','',[sub(x),ago(x.watchedAt)].filter(Boolean).join(', ')));car.append(c)}W.append(car)}else{head('İzlediklerim');msg('Bitirdiğin film ve bölümler burada görünür.')}
@@ -494,39 +494,13 @@ const w=[...body.querySelectorAll('button')].find(k=>/listem/i.test(k.textConten
 <script>
 (function(){
   if(!('serviceWorker' in navigator))return;
-  let reloading=false;
-  const busy=()=>[...document.querySelectorAll('video')].some(v=>!v.paused&&!v.ended)||!!document.querySelector('dialog[open]');
-  const reloadWhenIdle=assetsOnly=>{
-    if(!assetsOnly&&window.vyraPrompt){window.vyraPrompt();return}
-    if(reloading)return;
-    if(busy()){setTimeout(()=>reloadWhenIdle(assetsOnly),15000);return}
-    reloading=true;location.reload();
-  };
-  const hadController=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController)reloadWhenIdle()});
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{
-      const check=()=>reg.update().catch(()=>{});
-      document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+      /* sürüm kontrolü tek yerden: vyraPrompt */
+      const check=()=>{if(document.hidden||!navigator.onLine)return;reg.update().catch(()=>{});window.vyraPrompt&&window.vyraPrompt()};
+      document.addEventListener('visibilitychange',check);
       window.addEventListener('online',check);
-      setInterval(check,30*60*1000);
-      /* Sayfa kendisi de güncel mi bak: sw.js değişmese bile index.html değiştiyse yenile */
-      const FILES=['./index.html','./app.css','./ayarlar.js','./avatars.js','./uyelik.js','./oynatici.js','./katalog.js'];
-      const tag=r=>r&&((r.headers.get('etag')||'').replace(/^W\//,'')||r.headers.get('last-modified'));
-      let busy=false;
-      const compare=async()=>{if(busy||!navigator.onLine)return;busy=true;try{
-        const c=await caches.open('vyra-shell-v3');
-        const changed=await Promise.all(FILES.map(async f=>{const [old,now]=await Promise.all([c.match(f),fetch(f,{method:'HEAD',cache:'no-store'})]);return now.ok&&(!old||(!!tag(now)&&tag(old)!==tag(now)))}));
-        if(changed.some(Boolean)){await c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})));
-          /* yalnızca yan dosyalar değiştiyse de yenile; aynı sürüm için bir kez (döngü olmasın) */
-          let assetsOnly=!changed[0];
-          if(assetsOnly){const sig=(await Promise.all(FILES.map(async f=>tag(await c.match(f))))).join('|');
-            if(sessionStorage.getItem('vyra-assets')===sig)return;sessionStorage.setItem('vyra-assets',sig)}
-          reloadWhenIdle(assetsOnly)}
-      }catch{}finally{busy=false}};
-      navigator.serviceWorker.ready.then(()=>setTimeout(compare,3000));
-      document.addEventListener('visibilitychange',()=>{if(!document.hidden)compare()});
-      setInterval(compare,10*60*1000);
+      setInterval(check,10*60*1000);
     }).catch(err=>console.warn('VYRA service worker:',err));
   });
 })();
@@ -559,7 +533,7 @@ addEventListener('keydown',e=>{
 </script>
 
 <script type="application/json" id="vyra-notes">
-{"title": "Akış", "items": [["Anında Açılış.", "Dokun, sahne açılsın. VYRA artık seni daha az bekletiyor."], ["Yağ Gibi Akış.", "Kaydırmalar daha yumuşak. Sanki parmağının ucunda."], ["Daha Hafif.", "Arka planda yük olan ne varsa sadeleşti. Sevdiğin her şey yerli yerinde."], ["Kendini Yeniler.", "Yeni sürüm sessizce hazırlanır, uygun anda sahneye çıkar."], ["Bağlantı Gitse Bile.", "Daha önce açtığın VYRA, internet yokken de seni karşılar."], ["Sana Göre.", "Otomatik modu seç, VYRA cihazını tanısın ve kendini ayarlasın."]]}
+{"title": "Kesintisiz", "items": [["Anında Karşında.", "Son gördüğün ana sayfa hemen açılır, yenilikler arkada gelir."], ["Sıradaki Hazır.", "Biten bölümün ardından yenisi Devam Et'te bekler."], ["Yeni Bölüm.", "Kaydettiğin dizide yeni bölüm varsa posterinde görürsün."], ["Daha Sade.", "Tek ana sayfa, tek güncelleme."]]}
 </script>
 <script>
 /* GitHub'daki index.html, açık olandan yeniyse bunu dosyanın Last-Modified tarihinden anlar */
@@ -616,9 +590,8 @@ const screen=(notes,build,update)=>{
  if(dlg)return;
  let n=notes;if(!n)try{n=JSON.parse(document.getElementById('vyra-notes').textContent)}catch{n={items:[]}}
  dlg=mk('dialog');dlg.id='vyra-upd';
- const body=mk('div','vu-body'),list=mk('ul'),foot=mk('div','vu-foot'),go=mk('button','',update?'Şimdi güncelle':'Devam et'),info=mk('p');
- (n.items||[]).forEach(([h,d])=>{const li=mk('li');li.append(mk('b','',h),mk('span','',d));list.append(li)});
- body.append(mk('small','','VYRA sürüm '+build),mk('h2','',n.title||'Yenilikler'),list);
+ const body=mk('div','vu-body'),foot=mk('div','vu-foot'),go=mk('button','',update?'Şimdi güncelle':'Devam et'),info=mk('p');
+ body.append(mk('small','','VYRA sürüm '+build),mk('h2','',n.title||'Yenilikler'));
  info.textContent=update?'Devam etmek için güncellemen gerekiyor.':'';
  go.type='button';
  go.onclick=async()=>{
@@ -794,7 +767,7 @@ html.calm .vx-sk *,html.calm .vx-sk-hero{animation:none}
 (()=>{
 /* ---- Her güncellemede yalnızca burayı düzenle (ve BUILD sayısını artır) ----
    Ekran her sürümde YALNIZCA BİR KEZ çıkar: sürüm numarası kaydedilir, aynı sürümde tekrar açılınca görünmez. */
-const NOTES={"name": "Akış", "tag": "Daha hızlı. Daha hafif. Yine sen.", "date": "24 Aralık 2026", "items": [{"i": "bolt", "t": "Anında Açılış.", "d": "Dokun, sahne açılsın. VYRA artık seni daha az bekletiyor."}, {"i": "drop", "t": "Yağ Gibi Akış.", "d": "Kaydırmalar daha yumuşak. Sanki parmağının ucunda."}, {"i": "focus", "t": "Daha Hafif.", "d": "Arka planda yük olan ne varsa sadeleşti. Sevdiğin her şey yerli yerinde."}, {"i": "spark", "t": "Kendini Yeniler.", "d": "Yeni sürüm sessizce hazırlanır, uygun anda sahneye çıkar."}, {"i": "glass", "t": "Bağlantı Gitse Bile.", "d": "Daha önce açtığın VYRA, internet yokken de seni karşılar."}, {"i": "spark", "t": "Sana Göre.", "d": "Otomatik modu seç, VYRA cihazını tanısın ve kendini ayarlasın."}]};
+const NOTES={"name": "Kesintisiz", "tag": "Kaldığın yer, seni bekliyor.", "date": "25 Aralık 2026", "items": [{"i": "bolt", "t": "Anında Karşında.", "d": "Son gördüğün ana sayfa hemen açılır, yenilikler arkada gelir."}, {"i": "drop", "t": "Sıradaki Hazır.", "d": "Biten bölümün ardından yenisi Devam Et'te bekler."}, {"i": "spark", "t": "Yeni Bölüm.", "d": "Kaydettiğin dizide yeni bölüm varsa posterinde görürsün."}, {"i": "focus", "t": "Daha Sade.", "d": "Tek ana sayfa, tek güncelleme."}]};
 const P={
  drop:'<path d="M12 3.5c3.6 4.2 6 7 6 10.2a6 6 0 11-12 0c0-3.2 2.4-6 6-10.2z"/>',
  bolt:'<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
@@ -805,7 +778,7 @@ const P={
 };
 const svg=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||P.focus)+'</svg>';
 /* Notlar sürümü: yalnızca yeni güncelleme notu yazdığında değiştir (BUILD'den bağımsız; küçük düzeltmelerde not ekranı tekrar çıkmaz). */
-const SEEN='vyra-notes-seen',ver=()=>'51';
+const SEEN='vyra-notes-seen',ver=()=>'53';
 const seen=()=>{try{const v=localStorage.getItem(SEEN);if(v!==null)return v}catch{}try{return sessionStorage.getItem(SEEN)}catch{return null}};
 const mark=()=>{const v=ver();if(!v)return;try{localStorage.setItem(SEEN,v)}catch{}try{sessionStorage.setItem(SEEN,v)}catch{}};
 const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
