@@ -11256,6 +11256,9 @@ html .ue.ue i {
     grid-column:4;
     border-radius:22px 0 0 22px!important;
   }
+  html body nav button[data-tab=downloads] {
+    display:none!important;
+  }
   html body nav button[data-tab=settings] {
     grid-column:5;
     border-radius:0 22px 22px 0!important;
@@ -11398,3 +11401,6 @@ html.calm .hcard, html.calm .stage * { animation:none !important }
   html .cap,html .hb,html header>button[data-tab=discover]{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#ffffff1f}
   html .ambient::after{mix-blend-mode:normal;opacity:.03}
 }
+
+/* İzleme sayfasındaki İndirilenler kısayolu */
+#offline>.dl-go{display:block!important;width:100%;margin:18px 0}
