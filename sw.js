@@ -1,6 +1,6 @@
-/* VYRA service worker: önce önbellek, yoksa ağ.
+/* VYRA service worker: sayfa ve görsellerde önce önbellek; kod dosyalarında (.js, .css) önce ağ, yavaşsa ya da yoksa önbellek.
    Yüklenen dosyalar bir sonraki açılışta kendiliğinden gelir. Yeni bir dosya eklenirse SHELL listesine de yaz. */
-const CACHE='vyra-shell-v5';
+const CACHE='vyra-shell-v8';
 const SHELL=['./index.html','./app.css','./ayarlar.js','./avatars.js','./uyelik.js','./oynatici.js','./katalog.js','./assets/03608fc096.png','./assets/23903c1637.gif','./assets/b74402f74c.png','./assets/ba07b6960e.png'];
 self.addEventListener('install',e=>{
   self.skipWaiting();
@@ -27,6 +27,14 @@ self.addEventListener('fetch',e=>{
     const home=new URL('./',self.registration.scope).pathname;
     const key=r.mode==='navigate'&&(u.pathname===home||u.pathname===home+'index.html')?'./index.html':r;
     const fresh=r.cache==='no-store'||r.cache==='reload';
+    /* kod dosyaları: her açılışta sunucuya sor ki yeni sürüm kendiliğinden gelsin; 3 sn içinde gelmezse önbellek */
+    if(!fresh&&/\.(js|css)$/.test(u.pathname)){
+      const hit=await c.match(r);
+      const net=fetch(r,{cache:'no-cache'}).then(res=>{if(res.status===200&&!res.redirected)c.put(r,res.clone()).catch(()=>{});return res});
+      if(!hit)return net;
+      e.waitUntil(net.catch(()=>{}));
+      return Promise.race([net.then(res=>res.ok?res:hit.clone(),()=>hit.clone()),new Promise(done=>setTimeout(()=>done(hit.clone()),3000))]);
+    }
     if(!fresh){const hit=await c.match(key);if(hit)return hit}
     try{
       const res=await fetch(r);

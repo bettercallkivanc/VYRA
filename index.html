@@ -241,7 +241,7 @@ window.vyraUnlimitedWelcome=(done,o)=>{
  return ov;
 };
 </script>
-<script>{const BUILD=53;window.VYRA_BUILD=BUILD}</script>
+<script>{const BUILD=54;window.VYRA_BUILD=BUILD}</script>
 <script type="module" src="./uyelik.js"></script>
 <div class="ambient" aria-hidden="true"></div>
 <div id="splash"><div class="mark"><img alt="VYRA"><i></i></div></div>
@@ -533,7 +533,7 @@ addEventListener('keydown',e=>{
 </script>
 
 <script type="application/json" id="vyra-notes">
-{"title": "Kesintisiz", "items": [["Anında Karşında.", "Son gördüğün ana sayfa hemen açılır, yenilikler arkada gelir."], ["Sıradaki Hazır.", "Biten bölümün ardından yenisi Devam Et'te bekler."], ["Yeni Bölüm.", "Kaydettiğin dizide yeni bölüm varsa posterinde görürsün."], ["Daha Sade.", "Tek ana sayfa, tek güncelleme."]]}
+{"title": "Vitrin", "items": [["Çerçeveni Seç.", "Profil fotoğrafına kendi tarzını ekle."], ["En Aktifler.", "Sıralamaya katıl, yerini gör."], ["Hep Güncel.", "Yenilikler artık daha güvenli şekilde cihazına gelir."]]}
 </script>
 <script>
 /* GitHub'daki index.html, açık olandan yeniyse bunu dosyanın Last-Modified tarihinden anlar */
@@ -578,6 +578,7 @@ window.vyraApplyUpdate=async()=>{
  try{const regs=(await navigator.serviceWorker?.getRegistrations?.())||[];await Promise.all(regs.map(r=>r.unregister()))}catch{}
  try{await Promise.all((await caches.keys()).map(k=>caches.delete(k)))}catch{}
  try{await fetch('./index.html',{cache:'reload'})}catch{}
+ try{await Promise.allSettled(['uyelik.js','katalog.js','oynatici.js','ayarlar.js','avatars.js','app.css'].map(f=>fetch('./'+f,{cache:'reload'})))}catch{}
  try{await fetch(location.pathname,{cache:'reload'})}catch{}
  location.reload();
  return true;
