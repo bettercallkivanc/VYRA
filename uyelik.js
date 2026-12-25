@@ -275,6 +275,42 @@ if(play)window.openBinge=(item,s,e)=>{
  if(!ref)return;
  if(cloudHist)open();else{const t=activeWatchEntry={...entry,opening:true};loadCloud().catch(()=>{}).then(()=>{if(activeWatchEntry===t)open()})}
 };
+/* Çerçeveler. Süre yalnızca video gerçekten akarken sayılır; ileri sarmak süre kazandırmaz. */
+const RK='vyra-rewards',SPIDER=/yepyeni (bir )?g[uü]n|brand new day/i,MIN=1800;
+const readR=()=>{try{return JSON.parse(localStorage.getItem(RK))||{}}catch{return{}}},writeR=r=>{try{localStorage.setItem(RK,JSON.stringify(r))}catch{}};
+let tick=null,rewardPush=0;
+const saveRewards=()=>{if(ref)updateDoc(ref,{rewards:readR()}).catch(()=>{})};
+const countWatch=(kind,pos)=>{const a=activeWatchEntry;if(!a)return;if(kind==='pause'){tick=null;saveRewards();return}
+ if(kind!=='time'&&kind!=='ended')return;const r=readR(),id=a.type+'-'+a.id,it=r[id]||{s:0,end:false,t:a.title};
+ if(kind==='ended')it.end=true;else if(Number.isFinite(pos)){const now=Date.now(),wall=tick&&tick.id===id?(now-tick.at)/1000:0,moved=wall?pos-tick.pos:0;
+  if(wall>0&&wall<15&&moved>0&&moved<=wall*2.2+1.5)it.s+=Math.min(wall,moved);tick={id,pos,at:now};if(a.duration>0&&pos/a.duration>=.9)it.end=true}
+ r[id]=it;writeR(r);if(Date.now()-rewardPush>600000){rewardPush=Date.now();saveRewards()}};
+window.addEventListener('message',e=>{const f=document.getElementById('bingeFrame');if(f&&e.source===f.contentWindow&&e.data?.source==='bingeapi_player')countWatch(e.data.event,Number(e.data.info))});
+const doneList=()=>Object.values(readR()).filter(x=>x.end&&x.s>=MIN);
+const newYear=()=>{const d=new Date();return d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=7)};
+const svg=b=>`url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none'>"+b+'</svg>')}")`;
+const ring=(c,w=5,x='')=>`<rect x='3' y='3' width='94' height='94' rx='22' stroke='${c}' stroke-width='${w}' ${x}/>`;
+const dots=(list,c,s)=>list.map(([x,y])=>`<circle cx='${x}' cy='${y}' r='${s}' fill='${c}'/>`).join('');
+const grad=(a,b)=>`<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop stop-color='${a}'/><stop offset='.5' stop-color='${b}'/><stop offset='1' stop-color='${a}'/></linearGradient></defs>`+ring('url(#g)',6);
+const flake=(x,y)=>`<path transform='translate(${x} ${y})' d='M0-8V8M-7-4 7 4M-7 4 7-4' stroke='#fff' stroke-width='2' stroke-linecap='round'/>`;
+const FRAMES=[
+ ['kar','Kar tanesi','Yılbaşına özel',svg(ring('#bfe4ff',4)+flake(14,14)+flake(86,84)+dots([[82,10],[93,26],[10,80],[24,93]],'#fff',2.2)),()=>newYear()],
+ ['isik','Yılbaşı ışıkları','Yılbaşına özel',svg(ring('#1f6b45',4)+dots([[30,4],[96,50],[30,96]],'#ff4d4d',4)+dots([[50,4],[96,70],[4,50]],'#ffd34d',4)+dots([[70,4],[70,96],[4,30]],'#4db8ff',4)),()=>newYear()],
+ ['uye','Üye','VYRA üyelerine',svg(grad('#8e8e93','#fff')),()=>true],
+ ['sinirsiz','Sınırsız','Sınırsız üyelere özel',svg(grad('#a87b22','#ffe9a3')+`<path d='M38 14 40 2l6 6 4-8 4 8 6-6 2 12z' fill='#ffe08a'/>`),()=>window.vyraMembership?.type==='unlimited'],
+ ['ag','Ağ','Son Spider-Man filmini bitir (en az 30 dk)',svg(ring('#d7262e',6)+ring('#2456d6',2,"transform='translate(5 5) scale(.9)'")+`<path d='M3 3l24 24M3 18Q12 12 18 3M3 27Q19 19 27 3M97 97 73 73M97 82Q88 88 82 97M97 73Q81 81 73 97' stroke='#fff' stroke-width='1.3'/>`),()=>doneList().some(x=>SPIDER.test(x.t))],
+ ['uc','Bronz','3 yapım bitir (her biri en az 30 dk)',svg(grad('#7a4a24','#e3a06a')),()=>doneList().length>=3,3],
+ ['bes','Ateş','5 yapım bitir (her biri en az 30 dk)',svg(grad('#ff3d00','#ffc400')+dots([[50,3],[3,50],[97,50],[50,97]],'#fff',2.5)),()=>doneList().length>=5,5]];
+const applyFrame=(node,id)=>{if(!node)return;const f=FRAMES.find(x=>x[0]===id);node.classList.toggle('vf',!!f);if(f)node.style.setProperty('--vf',f[3]);else node.style.removeProperty('--vf')};
+document.head.append(Object.assign(document.createElement('style'),{textContent:`
+.vf{position:relative}.vf::after{content:'';position:absolute;inset:0;background:var(--vf) center/100% 100% no-repeat;pointer-events:none;z-index:2}
+.vf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.vf-item{background:none;border:0;padding:0;color:#fff;font:500 11px/1.3 system-ui;text-align:center}
+.vf-item i{display:block;aspect-ratio:1;border-radius:22%;background:#1c1c1e center/cover;margin-bottom:6px}
+.vf-item.on{font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.vf-item.lock i{opacity:.35}.vf-item small{display:block;color:#8e8e93;font-size:9.5px}`}));
+requestAnimationFrame(()=>applyFrame(document.getElementById('profileBtn'),localStorage.getItem('vyra-frame')));
+
 window.vyraWatchHistory=async()=>{if(!ref)return null;try{await loadCloud()}catch(e){if(!Object.keys(readPending()).length)throw e}return mergedHistory()};
 window.vyraClearWatchHistory=async()=>{if(!ref)return false;await updateDoc(ref,{watchHistory:[]});cloudHist=[];inflight={};activeWatchEntry=null;writePending({});return true};
 window.addEventListener('message',event=>{
@@ -734,14 +770,20 @@ window.vyraOpenProfile=async()=>{
   const add=el('button','vp-add','+'),pick=el('input');add.type='button';add.setAttribute('aria-label','Galeriden fotoğraf ekle');pick.type='file';pick.accept='image/*';
   pick.onchange=()=>{const f=pick.files[0];if(f)cropPhoto(f,src=>{own=chosen=src;try{localStorage.setItem('vyra-photo',src)}catch{}avatarRender(big,chosen);drawAvatars()})};
   add.onclick=()=>pick.click();grid.append(add)};drawAvatars();
+ if(data.rewards){const r=readR();for(const [k,v] of Object.entries(data.rewards))if(!r[k]||v.s>r[k].s)r[k]={...v,end:v.end||r[k]?.end};writeR(r)}
+ let frame=localStorage.getItem('vyra-frame')||data.profileFrame||'';applyFrame(big,frame);
+ const frameLabel=el('label','','Çerçeve'),frames=el('div','vf-grid');
+ const drawFrames=()=>{frames.textContent='';for(const [id,title,how,art,open,need] of [['','Yok','',null,()=>true],...FRAMES]){const ok=open()||id===frame,b=el('button','vf-item'+(id===frame?' on':'')+(ok?'':' lock')),pic=el('i');b.type='button';if(chosen.startsWith('data:')||chosen.startsWith('http'))pic.style.backgroundImage=`url("${chosen}")`;if(art){pic.classList.add('vf');pic.style.setProperty('--vf',art)}
+  b.append(pic,document.createTextNode(title));if(!ok)b.append(el('small','',need?`${Math.min(doneList().length,need)}/${need} bitti`:'Kilitli'));
+  b.onclick=()=>{if(!ok){toast(how,true);return}frame=id;applyFrame(big,id);drawFrames()};frames.append(b)}};drawFrames();
  const historyTitle=el('h3','vp-history-title','İzlemeye Devam Et');
  const historyBox=el('div','vp-history');
  let history=[];try{history=await window.vyraWatchHistory()||[]}catch{}
  if(history.length){for(const item of history.slice(0,12)){const row=el('div','vp-history-item'),poster=el('img','vp-history-poster');poster.alt='';poster.loading='lazy';poster.src=item.poster||'';poster.onerror=()=>poster.remove();const info=el('div','vp-history-info'),nameText=el('b','',item.title||'İçerik');const sub=item.type==='series'?`Dizi · ${Number(item.season)||1}. sezon ${Number(item.episode)||1}. bölüm`:'Film';info.append(nameText,el('small','',sub));const resume=el('button','vp-history-play','▶');resume.type='button';resume.setAttribute('aria-label',(item.title||'İçerik')+' devam et');resume.onclick=()=>{layer.remove();window.openBinge?.({id:item.id,type:item.type,title:item.title,poster:item.poster},item.season,item.episode)};row.append(poster,info,resume);historyBox.append(row)}}else historyBox.append(el('p','vp-history-empty','Henüz izleme geçmişin yok. Bir film veya dizi açtığında burada görünür.'));
  const note=el('p','vp-note','Profil adı, avatarın ve son açtığın içerikler bu üyelik cihazına kaydedilir. Oynatma konumunu oynatıcı hatırlar.');
  const actions=el('div','vp-actions'),cancel=el('button','','Kapat'),save=el('button','vp-save','Kaydet');cancel.type=save.type='button';cancel.onclick=()=>layer.remove();
- save.onclick=async()=>{const profileName=name.value.trim()||'Profilim';if(profileName.length>24){toast('Profil adı en fazla 24 karakter olabilir.',true);return}save.disabled=true;save.textContent='Kaydediliyor…';try{await updateDoc(ref,{profileName,profileAvatar:chosen,lastSeen:now()});if(profileName!==(data.profileName||'Profilim'))localStorage.vyraNameLock='1';data.profileName=profileName;data.profileAvatar=chosen;avatarRender(big,chosen);meta.querySelector('b').textContent=profileName;const pb=$('profileBtn');if(pb){avatarRender(pb,chosen);pb.classList.add('profile-avatar');pb.setAttribute('aria-label',profileName+' profili')}toast('Profil kaydedildi.');keepProfile();layer.remove()}catch(e){toast(err(e)+' Profil alanları için Firestore cihaz güncelleme kuralına izin vermeli.',true);save.disabled=false;save.textContent='Tekrar dene'}};
- actions.append(cancel,save);card.append(head,current,nameLabel,name,avatarLabel,grid,note,actions);layer.append(card);layer.addEventListener('click',e=>{if(e.target===layer)layer.remove()});document.body.append(layer);
+ save.onclick=async()=>{const profileName=name.value.trim()||'Profilim';if(profileName.length>24){toast('Profil adı en fazla 24 karakter olabilir.',true);return}save.disabled=true;save.textContent='Kaydediliyor…';try{await updateDoc(ref,{profileName,profileAvatar:chosen,lastSeen:now()});if(profileName!==(data.profileName||'Profilim'))localStorage.vyraNameLock='1';data.profileName=profileName;data.profileAvatar=chosen;data.profileFrame=frame;localStorage.setItem('vyra-frame',frame);applyFrame($('profileBtn'),frame);updateDoc(ref,{profileFrame:frame}).catch(()=>{});avatarRender(big,chosen);meta.querySelector('b').textContent=profileName;const pb=$('profileBtn');if(pb){avatarRender(pb,chosen);pb.classList.add('profile-avatar');pb.setAttribute('aria-label',profileName+' profili')}toast('Profil kaydedildi.');keepProfile();layer.remove()}catch(e){toast(err(e)+' Profil alanları için Firestore cihaz güncelleme kuralına izin vermeli.',true);save.disabled=false;save.textContent='Tekrar dene'}};
+ actions.append(cancel,save);card.append(head,current,nameLabel,name,avatarLabel,grid,frameLabel,frames,note,actions);layer.append(card);layer.addEventListener('click',e=>{if(e.target===layer)layer.remove()});document.body.append(layer);
 };
 $('profileBtn')?.addEventListener('click',()=>window.vyraOpenProfile?.());
 /* Kayıtlı profil her açılışta üst butona geri yüklenir: önce cihazdaki kopya, sonra Firestore */
