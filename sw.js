@@ -47,7 +47,14 @@ self.addEventListener('push',e=>{
   const d=Object.assign({},p.notification||{},p.data||{});
   const o={body:d.body||'',icon:d.icon||ICON,badge:d.badge||ICON,data:{url:d.url||'./'}};
   if(d.tag){o.tag=d.tag;o.renotify=true}
-  e.waitUntil(self.registration.showNotification(d.title||'VYRA',o));
+  e.waitUntil((async()=>{
+    /* uygulama ekrandaysa içeride kart göster; iPhone her push'ta sistem bildirimi ister */
+    if(!/iPhone|iPad|Macintosh/.test(navigator.userAgent)){
+      const open=(await self.clients.matchAll({type:'window',includeUncontrolled:true})).filter(c=>c.visibilityState==='visible'&&c.url.startsWith(self.registration.scope));
+      if(open.length){open.forEach(c=>c.postMessage({vyraPush:{title:d.title||'VYRA',body:d.body||''}}));return}
+    }
+    await self.registration.showNotification(d.title||'VYRA',o);
+  })());
 });
 self.addEventListener('notificationclick',e=>{
   e.notification.close();

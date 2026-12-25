@@ -92,7 +92,7 @@
    <button id="va-enter" class="va-primary" type="button">Giriş yap</button>
    <p id="va-message" role="status" aria-live="polite"></p>
    <img id="va-ban-gif" loading="lazy" hidden alt="You're banned" decoding="async" src="assets/23903c1637.gif">
-   <p class="va-muted va-note">Giriş yapınca cihaz türün, kodun, son görülme zamanın ve son açtığın içerik yöneticiye kaydedilir.</p>
+   <p class="va-muted va-note">Giriş yapınca cihaz türün ve modelin, IP adresin, kodun, son görülme zamanın ve izleme geçmişin yöneticiye kaydedilir.</p>
    <button id="va-admin-open" class="va-link va-admin-link" type="button">Admin girişi</button>
   </section>
   <section id="va-welcome" hidden>
@@ -216,7 +216,7 @@ window.vyraUnlimitedWelcome=(done,o)=>{
  const infWrap=mk('div','unl-infwrap');infWrap.append(svg);
  const title=mk('h1','unl-title');const word=std?'ÜYELİK AKTİF':'UNLIMITED';title.setAttribute('aria-label',word);
  [...word].forEach((ch,i)=>{const s=mk('span','l',ch===' '?' ':ch);s.style.setProperty('--i',i);s.setAttribute('aria-hidden','true');title.append(s)});
- const tags=mk('div','unl-tags');(o.tags||['Sınırsız erişim','Tüm içerikler','Tek cihaz']).forEach(t=>tags.append(mk('span','',t)));
+ const tags=mk('div','unl-tags');(o.tags||['Sınırsız erişim','Tüm içerikler','Telefon + bilgisayar']).forEach(t=>tags.append(mk('span','',t)));
  stage.append(mk('p','unl-kicker','V Y R A'),infWrap,title,mk('p','unl-edition',o.edition||'Edition'),tags,mk('p','unl-hint','Devam etmek için dokun'));
  ov.append(stage);document.body.append(ov);
  /* birkaç yavaş yükselen altın toz */
@@ -241,7 +241,7 @@ window.vyraUnlimitedWelcome=(done,o)=>{
  return ov;
 };
 </script>
-<script>{const BUILD=51;window.VYRA_BUILD=BUILD}</script>
+<script>{const BUILD=52;window.VYRA_BUILD=BUILD}</script>
 <script type="module" src="./uyelik.js"></script>
 <div class="ambient" aria-hidden="true"></div>
 <div id="splash"><div class="mark"><img alt="VYRA"><i></i></div></div>
@@ -251,26 +251,7 @@ window.vyraUnlimitedWelcome=(done,o)=>{
  const p=document.getElementById('splash');if(!p)return;
  const d=new Date(),m=d.getMonth(),day=d.getDate(),pref=localStorage.vyraXmas;
  const season=(m===11&&day>=15)||(m===0&&day<=6);
- const xon=!(pref==='0'||!(pref==='1'||season));window.vyraXmasOn=xon;return;
- const today=d.toDateString();let full=false;try{full=localStorage.vyraXmasDay!==today;localStorage.vyraXmasDay=today}catch{}
- const calm=localStorage.vyraCalm==='1'||matchMedia('(prefers-reduced-motion:reduce)').matches;
- const year=m===0?d.getFullYear():d.getFullYear()+1;
- window.vyraXmas={min:full?2800:1500};
- p.classList.add('xmas');
- const mark=p.querySelector('.mark');
- mark.insertAdjacentHTML('beforeend','<svg class="xhat" viewBox="0 0 100 84" aria-hidden="true"><defs><linearGradient id="xhg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0222e"/><stop offset="1" stop-color="#b30d17"/></linearGradient></defs><path d="M10 66C13 32 40 9 70 14C66 28 74 46 92 62Z" fill="url(#xhg)"/><rect x="2" y="58" width="94" height="17" rx="8.5" fill="#f7f7f4"/><circle cx="71" cy="14" r="9.5" fill="#f7f7f4"/></svg>');
- if(full)mark.insertAdjacentHTML('afterend','<div class="xyear" aria-hidden="true">'+year+'</div>');
- if(!calm){
-  const cv=document.createElement('canvas');cv.className='xsnow';p.prepend(cv);const c=cv.getContext('2d');
-  const dpr=Math.min(2,devicePixelRatio||1),lite=document.documentElement.classList.contains('lite');let W=0,H=0;
-  const fit=()=>{W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr};fit();addEventListener('resize',fit);
-  const n=lite?24:56,fl=[];for(let i=0;i<n;i++)fl.push({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.4,v:.5+Math.random()*1.1,s:Math.random()*6,a:.35+Math.random()*.55});
-  const tick=()=>{if(!p.isConnected){removeEventListener('resize',fit);return}requestAnimationFrame(tick);
-   c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);c.fillStyle='#fff';
-   for(const f of fl){f.y+=f.v*(.6+f.r/3);f.s+=.015;f.x+=Math.sin(f.s)*.4;if(f.y>H+6){f.y=-6;f.x=Math.random()*W}
-    c.globalAlpha=f.a;c.beginPath();c.arc(f.x,f.y,f.r,0,6.283);c.fill()}c.globalAlpha=1};
-  tick()}
- p.addEventListener('click',()=>{window.vyraXmas.cut&&window.vyraXmas.cut()});
+ const xon=!(pref==='0'||!(pref==='1'||season));window.vyraXmasOn=xon;
 }catch(e){}})();
 </script>
 
@@ -393,8 +374,8 @@ document.documentElement.style.setProperty('--lm',`url("${img.src}")`)}}
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
 const rails=()=>[...H.querySelectorAll('.crail')].map(r=>({r,h:r.previousElementSibling,name:r.previousElementSibling?.querySelector('h3')?.firstChild?.textContent.trim()}));
 const flt=()=>{for(const{r,h}of rails()){let n=0;for(const c of r.children){const ok=!mode||c.querySelector('.tag')?.textContent===mode;c.hidden=!ok;c.style.display=ok?'':'none';if(ok)n++}r.style.display=h.style.display=n?'':'none'}};
-async function watch(r){try{const list=await C.all('watch');for(const c of r.children){const w=list.find(i=>i.title===c.querySelector('b')?.textContent);if(!w)continue;const img=c.querySelector('img');if(w.backdrop&&img)img.src=w.backdrop;
-const l=await C.get('links',w.k),m=l&&await req(store('meta').get(l.mid));if(m?.dur&&m.pos>5&&!c.querySelector('.wprog')){const p=mk('i','wprog');p.style.setProperty('--p',Math.round(m.pos/m.dur*100)+'%');c.querySelector('.cp').append(p);const sm=c.querySelector('small');if(sm)sm.textContent=Math.ceil((m.dur-m.pos)/60)+' dk kaldı'}}}catch{}}
+async function watch(r){try{const list=await window.vyraCat.all('watch');for(const c of r.children){const w=list.find(i=>i.title===c.querySelector('b')?.textContent);if(!w)continue;const img=c.querySelector('img');if(w.backdrop&&img)img.src=w.backdrop;
+const l=await window.vyraCat.get('links',w.k),m=l&&await req(store('meta').get(l.mid));if(m?.dur&&m.pos>5&&!c.querySelector('.wprog')){const p=mk('i','wprog');p.style.setProperty('--p',Math.round(m.pos/m.dur*100)+'%');c.querySelector('.cp').append(p);const sm=c.querySelector('small');if(sm)sm.textContent=Math.ceil((m.dur-m.pos)/60)+' dk kaldı'}}}catch{}}
 function deco(){const w=rails().find(a=>a.name==='Kaydettiklerim');if(w&&!w.r.classList.contains('wlist')){w.r.classList.add('wlist');watch(w.r)}}
 new MutationObserver(deco).observe(H,{childList:true});deco()}
 </script>
@@ -452,11 +433,6 @@ const w=[...body.querySelectorAll('button')].find(k=>/listem/i.test(k.textConten
     clearTimeout(introTimer);introRun++;intro.hidden=true;intro.classList.remove('out');
     frame.src='about:blank';playerTime=0;playerDuration=0;playerPlaying=false;playerReady=false;updatePlayerControls();
     if(dlg.open)dlg.close();
-  };
-  const saveWatchHistory=(item,season,episode)=>{
-    if(!ref||!item)return;
-    const entry={id:String(item.id),type:item.type==='series'?'series':'movie',title:String(item.title||item.name||item.id).slice(0,120),poster:String(item.poster||'').slice(0,500),season:Number(season)||1,episode:Number(episode)||1,watchedAt:Date.now()};
-    getDoc(ref).then(snap=>{const old=Array.isArray(snap.data()?.watchHistory)?snap.data().watchHistory:[];const history=[entry,...old.filter(x=>!(String(x.id)===entry.id&&x.type===entry.type&&Number(x.season||1)===entry.season&&Number(x.episode||1)===entry.episode))].slice(0,20);return updateDoc(ref,{content:entry.title+(entry.type==='series'?` (S${entry.season} B${entry.episode})`:''),watchHistory:history,lastSeen:now()})}).then(()=>{const home=document.getElementById('home');if(home)delete home.dataset.ok}).catch(()=>{});
   };
   const sendPlayer=(command,value)=>{if(!frame.contentWindow)return;frame.contentWindow.postMessage({source:'bingeapi_player_command',command,...(value===undefined?{}:{value})},'*')};
   const updatePlayerControls=()=>{const b=document.getElementById('bpToggle');if(!b)return;b.textContent=playerPlaying?'Ⅱ':'▶';b.title=playerPlaying?'Duraklat':'Oynat';b.setAttribute('aria-label',b.title);b.disabled=!playerReady};
