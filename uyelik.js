@@ -180,32 +180,46 @@ async function logDevice(r){
  let isHuman=false;
  function human(done){if(isHuman)return done();
   const d=document.createElement('div');d.id='vy-bot';
-  d.innerHTML=`<style>#vy-bot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:20px;background:#030405e6;backdrop-filter:blur(14px);font:14px/1.5 system-ui;color:#f4f5f7;text-align:center}
-#vy-bot .c{width:min(100%,360px);box-sizing:border-box;padding:28px 24px;border-radius:28px;background:linear-gradient(160deg,#17191d,#0a0b0d);border:1px solid #ffffff14;box-shadow:0 30px 80px #000c,0 0 60px #22c55e1f}
-#vy-bot .s{width:56px;height:56px;margin:0 auto 14px;border-radius:18px;display:grid;place-items:center;background:#22c55e1a;border:1px solid #22c55e55;font-size:28px}
-#vy-bot h3{margin:0 0 4px;font-size:20px}#vy-bot p{margin:0 0 22px;color:#9aa0aa}
-#vy-bot .t{position:relative;height:60px;border-radius:30px;background:#000;border:1px solid #ffffff14;touch-action:none}
-#vy-bot .f{position:absolute;inset:4px auto 4px 4px;width:52px;border-radius:26px;background:linear-gradient(90deg,#22c55e10,#22c55e66)}
-#vy-bot .g,#vy-bot .k{position:absolute;top:4px;width:52px;height:52px;box-sizing:border-box;border-radius:50%}#vy-bot .g{border:2px dashed #4ade80}
-#vy-bot .k{left:4px;padding:0;border:0;background:linear-gradient(145deg,#4ade80,#15803d);box-shadow:0 6px 18px #22c55e66;font-size:28px;cursor:grab;touch-action:none}
-#vy-bot .x{margin-top:18px;border:0;background:none;color:#9aa0aa;font:600 14px system-ui;cursor:pointer}</style>
-<div class="c" role="dialog" aria-label="Robot değilim doğrulaması"><div class="s">🛡️</div><h3>Robot değilim</h3><p aria-live="polite">Timsahı sürükleyip halkaya oturt.</p><div class="t"><div class="f"></div><div class="g"></div><button type="button" class="k" aria-label="Timsah: ok tuşlarıyla taşı, Enter ile onayla">🐊</button></div><button type="button" class="x">Vazgeç</button></div>`;
+  d.innerHTML=`<style>#vy-bot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 50% 30%,#0d2a18f2,#010201fa 70%);font:14px/1.45 -apple-system,system-ui,sans-serif;color:#f2f5f3;-webkit-user-select:none;user-select:none}
+#vy-bot .c{width:min(100%,380px);box-sizing:border-box;padding:18px;border-radius:30px;background:#0b0d0cf0;border:1px solid #ffffff17;box-shadow:0 40px 100px #000,inset 0 1px #ffffff12;animation:vyin .45s cubic-bezier(.2,.9,.3,1.2)}
+#vy-bot .h{display:flex;align-items:center;gap:10px;margin-bottom:14px;text-align:left}#vy-bot .h div{flex:1}#vy-bot b{display:block;font-size:18px;letter-spacing:-.02em}#vy-bot small{color:#8b948e;font-size:13px}
+#vy-bot .i{all:unset;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#ffffff10;cursor:pointer;font-size:17px}
+#vy-bot canvas{display:block;width:100%;height:auto;border-radius:20px}
+#vy-bot .t{position:relative;height:58px;margin-top:14px;border-radius:18px;background:#000;border:1px solid #ffffff12;overflow:hidden;display:grid;place-items:center;color:#7d867f}
+#vy-bot .f{position:absolute;left:0;top:0;bottom:0;width:60px;background:linear-gradient(90deg,#14532d,#22c55e88)}
+#vy-bot .k{all:unset;position:absolute;left:4px;top:4px;width:56px;height:50px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(160deg,#fff,#cfe9d8);color:#062b14;font:800 24px system-ui;cursor:grab;touch-action:none;box-shadow:0 4px 20px #22c55e77}
+#vy-bot .k:focus-visible,#vy-bot .i:focus-visible{outline:2px solid #4ade80}#vy-bot .v{margin-top:12px;text-align:center;font-size:11px;letter-spacing:.18em;color:#4d5750}
+#vy-bot .bad{animation:vysh .4s}#vy-bot .ok .f{width:100%!important}@keyframes vyin{from{opacity:0;transform:translateY(24px) scale(.95)}}@keyframes vysh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+@media(prefers-reduced-motion:reduce){#vy-bot *{animation:none!important}}</style>
+<div class="c" role="dialog" aria-label="Robot değilim doğrulaması"><div class="h"><div><b>Robot değilim</b><small aria-live="polite">Eksik parçayı yerine oturt</small></div><button type="button" class="i r" aria-label="Yeni yapboz">↻</button><button type="button" class="i x" aria-label="Kapat">✕</button></div>
+<canvas width="640" height="360"></canvas><div class="t"><span>Sağa kaydır</span><div class="f"></div><button type="button" class="k" aria-label="Parçayı ok tuşlarıyla taşı, Enter ile onayla">››</button></div><div class="v">VYRA GÜVENLİK</div></div>`;
   (auth.hidden?document.body:auth).append(d);
-  const $q=c=>d.querySelector(c),k=$q('.k'),p=$q('p'),goal=.45+Math.random()*.5;let v=0,drag=false,start=0,from=0,moves=0,locked=false;
-  const span=()=>$q('.t').clientWidth-60,set=n=>{v=Math.min(1,Math.max(0,n));k.style.left=4+v*span()+'px';$q('.f').style.width=52+v*span()+'px'};
-  $q('.g').style.left=4+goal*span()+'px';
-  const check=byKey=>{if((byKey||moves>3)&&Math.abs(v-goal)*span()<=10){locked=isHuman=true;k.textContent='✓';p.textContent='Doğrulandı';setTimeout(()=>{d.remove();done()},600)}else{set(0);p.textContent='Olmadı, bir daha dene.'}moves=0};
-  k.onpointerdown=e=>{if(locked)return;drag=true;start=e.clientX;from=v;k.setPointerCapture(e.pointerId)};
-  k.onpointermove=e=>{if(drag){moves++;set(from+(e.clientX-start)/span())}};
+  const $q=c=>d.querySelector(c),cv=$q('canvas'),g=cv.getContext('2d'),k=$q('.k'),msg=$q('small'),bg=document.createElement('canvas'),b=bg.getContext('2d'),logo=document.querySelector('#va-login img')||$('logo');
+  bg.width=640;bg.height=360;let gx,gy,v=0,drag=false,sx=0,from=0,moves=0,locked=false;const S=92;
+  const piece=(c,x,y)=>{c.beginPath();c.moveTo(x,y);c.lineTo(x+30,y);c.arc(x+46,y,16,Math.PI,0);c.lineTo(x+S,y);c.lineTo(x+S,y+30);c.arc(x+S,y+46,16,-Math.PI/2,Math.PI/2);c.lineTo(x+S,y+S);c.lineTo(x,y+S);c.closePath()};
+  const scene=()=>{let l=b.createLinearGradient(0,0,0,360);l.addColorStop(0,'#123d24');l.addColorStop(1,'#020503');b.fillStyle=l;b.fillRect(0,0,640,360);
+    for(let i=0;i<9;i++){b.fillStyle='#86efac0d';b.beginPath();b.moveTo(320,-40);const x=Math.random()*760-60;b.lineTo(x,360);b.lineTo(x+50,360);b.fill()}
+    for(let i=0;i<90;i++){b.fillStyle=`rgba(134,239,172,${Math.random()*.6})`;b.beginPath();b.arc(Math.random()*640,Math.random()*360,Math.random()*2.4,0,7);b.fill()}
+    b.strokeStyle='#4ade8033';b.lineWidth=2;for(let r=40;r<380;r+=34){b.beginPath();b.ellipse(320,330,r,r*.2,0,0,7);b.stroke()}
+    if(logo.complete&&logo.naturalWidth){const w=430,h=w*logo.naturalHeight/logo.naturalWidth;b.shadowColor='#22c55e';b.shadowBlur=40;b.drawImage(logo,105,180-h/2,w,h);b.shadowBlur=0}
+    else{b.fillStyle='#bbf7d0';b.font='900 italic 130px system-ui';b.textAlign='center';b.fillText('VYRA',320,225)}};
+  const paint=()=>{g.drawImage(bg,0,0);if(!locked){piece(g,gx,gy);g.fillStyle='#000c';g.fill();g.strokeStyle='#ffffff66';g.lineWidth=2;g.stroke();
+      const x=16+v*500;g.save();g.shadowColor='#000';g.shadowBlur=24;piece(g,x,gy);g.fillStyle='#000';g.fill();g.restore();g.save();piece(g,x,gy);g.clip();g.drawImage(bg,x-gx,0);g.restore();piece(g,x,gy);g.strokeStyle='#eafff1';g.lineWidth=3;g.stroke()}};
+  const span=()=>$q('.t').clientWidth-66,set=n=>{v=Math.min(1,Math.max(0,n));k.style.left=4+v*span()+'px';$q('.f').style.width=60+v*span()+'px';$q('.t span').style.opacity=1-v*3;paint()};
+  const fresh=()=>{gx=250+Math.random()*260;gy=60+Math.random()*190;scene();set(0)};
+  const check=byKey=>{if((byKey||moves>3)&&Math.abs(16+v*500-gx)<=11){locked=isHuman=true;paint();$q('.t').classList.add('ok');k.textContent='✓';msg.textContent='Doğrulandı';msg.style.color='#4ade80';setTimeout(()=>{d.remove();done()},800)}
+    else{const c=$q('.c');c.style.animation='none';c.classList.remove('bad');void c.offsetWidth;c.style.animation='';c.classList.add('bad');msg.textContent='Tam oturmadı, tekrar dene';set(0)}moves=0};
+  k.onpointerdown=e=>{if(locked)return;drag=true;sx=e.clientX;from=v;k.setPointerCapture(e.pointerId)};
+  k.onpointermove=e=>{if(drag){moves++;set(from+(e.clientX-sx)/span())}};
   k.onpointerup=k.onpointercancel=()=>{if(drag){drag=false;check(false)}};
-  k.onkeydown=e=>{if(locked)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();set(v+(e.key==='ArrowRight'?.02:-.02))}else if(e.key==='Enter'){e.preventDefault();check(true)}};
-  $q('.x').onclick=()=>d.remove()}
+  k.onkeydown=e=>{if(locked)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();set(v+(e.key==='ArrowRight'?.01:-.01))}else if(e.key==='Enter'){e.preventDefault();check(true)}};
+  $q('.r').onclick=()=>{if(!locked)fresh()};$q('.x').onclick=()=>d.remove();fresh()}
  async function qrShow(){let un,timer,done=false;const box=qrInline('Telefonunda VYRA → Ayarlar → “QR okut” ile bu kodu tara',()=>{done=true;un?.();clearTimeout(timer)});
   try{await lib('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js','qrcode');await me.authStateReady();if(!me.currentUser)await U.signInAnonymously(me);
    const keys=await crypto.subtle.generateKey({...RSA,modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},false,['encrypt','decrypt']);
-   const id=crypto.randomUUID(),r=doc(db,'qrLogins',id),q=qrcode(0,'M');q.addData('vyraqr:'+id+':'+b64(await crypto.subtle.exportKey('spki',keys.publicKey)));q.make();
+   const id=crypto.randomUUID(),q=qrcode(0,'M');q.addData('vyraqr:'+id+':'+b64(await crypto.subtle.exportKey('spki',keys.publicKey)));q.make();
    if(done)return;box.body.replaceChildren(qrArt(q));
-   un=onSnapshot(r,async sn=>{const c=sn.data()?.data;if(!c||done)return;const code=new TextDecoder().decode(await crypto.subtle.decrypt(RSA,keys.privateKey,unb(c)));box.close();deleteDoc(r).catch(()=>{});enter(code)},e=>{console.warn(e);box.h.textContent='QR bağlantısı kurulamadı ('+(e.code||e.message)+')'});
+   un=onSnapshot(F.query(collection(db,'siralama'),F.where('qrId','==',id)),async sn=>{const c=sn.docs[0]?.data().qrData;if(!c||done)return;const code=new TextDecoder().decode(await crypto.subtle.decrypt(RSA,keys.privateKey,unb(c)));box.close();enter(code)},e=>{console.warn(e);box.h.textContent='QR bağlantısı kurulamadı ('+(e.code||e.message)+')'});
    timer=setTimeout(()=>{done=true;un();box.body.textContent='';box.h.textContent='Süre doldu. Kapatıp yeniden dene.'},120000)
   }catch(e){console.warn(e);box.h.textContent='QR oluşturulamadı.'}}
  async function qrScan(){let stream,off=false;const box=qrBox('Bilgisayardaki QR kodu göster',()=>{off=true;stream?.getTracks().forEach(t=>t.stop())});
@@ -215,7 +229,9 @@ async function logDevice(r){
    const tick=async()=>{if(off)return;if(v.videoWidth){c.width=v.videoWidth;c.height=v.videoHeight;const g=c.getContext('2d');g.drawImage(v,0,0);
      const m=/^vyraqr:([\w-]{36}):([A-Za-z0-9+/=]+)$/.exec(jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height)?.data||'');
      if(m){box.close();if(!confirm('Bu cihaz senin üyeliğinle giriş yapacak. QR kodu sana başkası gönderdiyse İptal’e bas. Onaylıyor musun?'))return;
-      try{const key=await crypto.subtle.importKey('spki',unb(m[2]),RSA,false,['encrypt']);await setDoc(doc(db,'qrLogins',m[1]),{data:b64(await crypto.subtle.encrypt(RSA,key,new TextEncoder().encode(LS.vcode)))});toast('Giriş onaylandı')}catch(e){console.warn(e);toast('Onay gönderilemedi',true)}return}}
+      try{const key=await crypto.subtle.importKey('spki',unb(m[2]),RSA,false,['encrypt']);await me.authStateReady();const r=doc(db,'siralama',me.currentUser.uid),had=(await getDoc(r)).exists();
+       await setDoc(r,{qrId:m[1],qrData:b64(await crypto.subtle.encrypt(RSA,key,new TextEncoder().encode(LS.vcode)))},{merge:true});
+       setTimeout(()=>(had?updateDoc(r,{qrId:F.deleteField(),qrData:F.deleteField()}):deleteDoc(r)).catch(()=>{}),15000);toast('Giriş onaylandı')}catch(e){console.warn(e);toast('Onay gönderilemedi',true)}return}}
     setTimeout(tick,250)};tick()
   }catch(e){console.warn(e);box.h.textContent='Kamera açılamadı. Kamera iznini kontrol et.'}}
  {const make=(t,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=fn;b.style.cssText='border:1px solid #444;border-radius:14px;padding:12px 20px;background:#1b1c22;color:#fff;font:600 15px system-ui';return b};
