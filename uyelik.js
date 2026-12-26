@@ -164,11 +164,16 @@ async function logDevice(r){
   d.style.cssText='position:fixed;inset:0;z-index:10080;background:#050507;color:#fff;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;font:500 16px system-ui';
   h.textContent=title;x.textContent='Kapat';x.type='button';x.style.cssText='border:0;border-radius:14px;padding:12px 28px;font:600 15px system-ui';
   const close=()=>{stop();d.remove()};x.onclick=close;d.append(h,body,x);document.body.append(d);return{body,h,close}}
- async function qrShow(){let un,timer,done=false;const box=qrBox('Telefonunda VYRA → Ayarlar → “QR okut” ile bu kodu tara',()=>{done=true;un?.();clearTimeout(timer)});
+ function qrInline(title,stop){const hide=[$('va-code'),$('va-enter'),$('va-qr')],d=document.createElement('div'),x=document.createElement('button'),h=document.createElement('p'),body=document.createElement('div');
+  d.style.cssText='position:relative;display:grid;justify-items:center;gap:12px;padding:40px 0 8px;text-align:center';
+  x.type='button';x.textContent='✕';x.setAttribute('aria-label','İptal');x.style.cssText='position:absolute;top:0;right:0;width:36px;height:36px;border:0;border-radius:50%;background:#ffffff26;color:#fff;font:600 16px system-ui';
+  h.textContent=title;h.style.cssText='margin:0;font-size:13px';d.append(x,body,h);$('va-code').before(d);hide.forEach(e=>e.style.setProperty('display','none','important'));
+  const close=()=>{stop();d.remove();hide.forEach(e=>e.style.removeProperty('display'))};x.onclick=close;return{body,h,close}}
+ async function qrShow(){let un,timer,done=false;const box=qrInline('Telefonunda VYRA → Ayarlar → “QR okut” ile bu kodu tara',()=>{done=true;un?.();clearTimeout(timer)});
   try{await lib('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js','qrcode');await me.authStateReady();if(!me.currentUser)await U.signInAnonymously(me);
    const keys=await crypto.subtle.generateKey({...RSA,modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},false,['encrypt','decrypt']);
    const id=crypto.randomUUID(),r=doc(db,'qrLogins',id),q=qrcode(0,'L');q.addData('vyraqr:'+id+':'+b64(await crypto.subtle.exportKey('spki',keys.publicKey)));q.make();
-   if(done)return;box.body.innerHTML=q.createImgTag(4,12);box.body.firstChild.style.cssText='width:min(80vw,340px);height:auto;image-rendering:pixelated';
+   if(done)return;box.body.innerHTML=q.createImgTag(4,12);box.body.firstChild.style.cssText='width:220px;max-width:100%;border-radius:12px;height:auto;image-rendering:pixelated';
    un=onSnapshot(r,async sn=>{const c=sn.data()?.data;if(!c||done)return;const code=new TextDecoder().decode(await crypto.subtle.decrypt(RSA,keys.privateKey,unb(c)));box.close();deleteDoc(r).catch(()=>{});enter(code)},()=>{box.h.textContent='QR bağlantısı kurulamadı.'});
    timer=setTimeout(()=>{done=true;un();box.body.textContent='';box.h.textContent='Süre doldu. Kapatıp yeniden dene.'},120000)
   }catch(e){console.warn(e);box.h.textContent='QR oluşturulamadı.'}}
@@ -183,7 +188,7 @@ async function logDevice(r){
     setTimeout(tick,250)};tick()
   }catch(e){console.warn(e);box.h.textContent='Kamera açılamadı. Kamera iznini kontrol et.'}}
  {const make=(t,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=fn;b.style.cssText='border:1px solid #444;border-radius:14px;padding:12px 20px;background:#1b1c22;color:#fff;font:600 15px system-ui';return b};
-  $('va-code').after(make('QR ile giriş yap',qrShow));
+  const link=make('▣ QR ile giriş',qrShow);link.id='va-qr';link.style.cssText='display:block;margin:12px auto 0;border:0;background:none;padding:8px 14px;color:#fff;font:700 15px system-ui';$('va-enter').after(link);
   const scan=make('▣ QR okut',qrScan);scan.style.cssText+=';position:fixed;left:16px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:50';scan.hidden=true;document.body.append(scan);
   setInterval(()=>{const t=document.querySelector('nav [data-tab].on');scan.hidden=!(LS.vcode&&$('va-code').offsetParent===null&&t&&/ayar|setting/i.test(t.dataset.tab+t.getAttribute('aria-label')))},600)}
  async function enter(code){
