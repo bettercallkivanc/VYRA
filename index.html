@@ -1,5 +1,9 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="./app.css">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="./app.css"><script>/* Android/Samsung kurulu uygulama: üst güvenli alan 0 gelirse boşluğu elle ver */
+(()=>{if(!/Android/i.test(navigator.userAgent))return;const r=document.documentElement,app=matchMedia('(display-mode: standalone),(display-mode: fullscreen)');
+const fix=()=>{const p=document.createElement('i');p.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';r.append(p);const inset=parseFloat(getComputedStyle(p).paddingTop)||0;p.remove();
+if(app.matches&&inset<1&&innerHeight>innerWidth)r.style.setProperty('--sat','36px');else r.style.removeProperty('--sat')};
+fix();addEventListener('resize',fix)})();</script>
 <link rel="preconnect" href="https://image.tmdb.org" crossorigin><link rel="preconnect" href="https://api.themoviedb.org" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://www.gstatic.com">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.5.0/firebase-messaging.js"><link rel="manifest" href="./manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -241,7 +245,7 @@ window.vyraUnlimitedWelcome=(done,o)=>{
  return ov;
 };
 </script>
-<script>{const BUILD=55;window.VYRA_BUILD=BUILD}</script>
+<script>{const BUILD=56;window.VYRA_BUILD=BUILD}</script>
 <script type="module" src="./uyelik.js"></script>
 <div class="ambient" aria-hidden="true"></div>
 <div id="splash"><div class="mark"><img alt="VYRA"><i></i></div></div>
@@ -541,9 +545,7 @@ addEventListener('keydown',e=>{
 })();
 </script>
 
-<script type="application/json" id="vyra-notes">
-{"title": "Vitrin", "items": [["Çerçeveni Seç.", "Profil fotoğrafına kendi tarzını ekle."], ["En Aktifler.", "Sıralamaya katıl, yerini gör."], ["Hep Güncel.", "Yenilikler artık daha güvenli şekilde cihazına gelir."]]}
-</script>
+<script type="application/json" id="vyra-notes">{"name": "Kimliğin", "tag": "Profilin artık sana özel.", "date": "26 Aralık 2026", "items": [{"i": "spark", "t": "Canlı Çerçeveler.", "d": "Ateş, neon, kozmos ve daha fazlası; her biri farklı."}, {"i": "bolt", "t": "Yeni Başarımlar.", "d": "İzledikçe açılan ödüller, ön izleme ve ilerleme çubuğuyla."}, {"i": "drop", "t": "Profil Kurulumu.", "d": "Adını, fotoğrafını ve çerçeveni birkaç adımda seç."}, {"i": "focus", "t": "Android Düzeltmesi.", "d": "Üst butonlar artık durum çubuğunun altında kalmıyor."}]}</script>
 <script>
 /* GitHub'daki index.html, açık olandan yeniyse bunu dosyanın Last-Modified tarihinden anlar */
 {
@@ -777,7 +779,7 @@ html.calm .vx-sk *,html.calm .vx-sk-hero{animation:none}
 (()=>{
 /* ---- Her güncellemede yalnızca burayı düzenle (ve BUILD sayısını artır) ----
    Ekran her sürümde YALNIZCA BİR KEZ çıkar: sürüm numarası kaydedilir, aynı sürümde tekrar açılınca görünmez. */
-const NOTES={"name": "Kesintisiz", "tag": "Kaldığın yer, seni bekliyor.", "date": "25 Aralık 2026", "items": [{"i": "bolt", "t": "Anında Karşında.", "d": "Son gördüğün ana sayfa hemen açılır, yenilikler arkada gelir."}, {"i": "drop", "t": "Sıradaki Hazır.", "d": "Biten bölümün ardından yenisi Devam Et'te bekler."}, {"i": "spark", "t": "Yeni Bölüm.", "d": "Kaydettiğin dizide yeni bölüm varsa posterinde görürsün."}, {"i": "focus", "t": "Daha Sade.", "d": "Tek ana sayfa, tek güncelleme."}]};
+const NOTES={"name": "Kimliğin", "tag": "Profilin artık sana özel.", "date": "26 Aralık 2026", "items": [{"i": "spark", "t": "Canlı Çerçeveler.", "d": "Ateş, neon, kozmos ve daha fazlası; her biri farklı."}, {"i": "bolt", "t": "Yeni Başarımlar.", "d": "İzledikçe açılan ödüller, ön izleme ve ilerleme çubuğuyla."}, {"i": "drop", "t": "Profil Kurulumu.", "d": "Adını, fotoğrafını ve çerçeveni birkaç adımda seç."}, {"i": "focus", "t": "Android Düzeltmesi.", "d": "Üst butonlar artık durum çubuğunun altında kalmıyor."}]};
 const P={
  drop:'<path d="M12 3.5c3.6 4.2 6 7 6 10.2a6 6 0 11-12 0c0-3.2 2.4-6 6-10.2z"/>',
  bolt:'<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
@@ -788,7 +790,7 @@ const P={
 };
 const svg=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||P.focus)+'</svg>';
 /* Notlar sürümü: yalnızca yeni güncelleme notu yazdığında değiştir (BUILD'den bağımsız; küçük düzeltmelerde not ekranı tekrar çıkmaz). */
-const SEEN='vyra-notes-seen',ver=()=>'53';
+const SEEN='vyra-notes-seen',ver=()=>'54';
 const seen=()=>{try{const v=localStorage.getItem(SEEN);if(v!==null)return v}catch{}try{return sessionStorage.getItem(SEEN)}catch{return null}};
 const mark=()=>{const v=ver();if(!v)return;try{localStorage.setItem(SEEN,v)}catch{}try{sessionStorage.setItem(SEEN,v)}catch{}};
 const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};

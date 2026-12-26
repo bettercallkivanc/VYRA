@@ -1,3 +1,4 @@
+:root{--sat:env(safe-area-inset-top,0px)}
 /* ===== Bölüm 1 ===== */
 
 
@@ -16,7 +17,7 @@
   --r3:22px;
   --t:.2s;
   --t2:.45s;
-  --top:env(safe-area-inset-top,0px);
+  --top:var(--sat);
   --bottom:env(safe-area-inset-bottom,0px);
   --bar:56px;
   --bl:max(12px,env(safe-area-inset-left,0px));
@@ -4065,7 +4066,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar {
     overflow-x:hidden!important;
     border:0!important;
     border-radius:0!important;
-    padding:calc(12px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom))!important;
+    padding:calc(12px + var(--sat)) 12px calc(16px + env(safe-area-inset-bottom))!important;
   }
   #vyra-auth #va-admin-panel:not([hidden]) {
     display:flex!important;
@@ -4551,7 +4552,7 @@ html.calm #splash .xhat,html.calm #splash .xyear {
 #vnBox {
   width:min(92vw,400px);
   max-height:70dvh;
-  margin:calc(env(safe-area-inset-top) + 68px) 12px auto auto;
+  margin:calc(var(--sat) + 68px) 12px auto auto;
   padding:18px;
   color:#fff;
   background:#0b0a10e0;
@@ -4911,7 +4912,7 @@ html.calm #splash .xhat,html.calm #splash .xyear {
   gap:14px;
   align-items:center;
   justify-content:center;
-  padding:calc(env(safe-area-inset-top) + 66px) 14px 6px;
+  padding:calc(var(--sat) + 66px) 14px 6px;
 }
 #kesfet .kv {
   position:relative;
@@ -5092,7 +5093,7 @@ html.calm #splash .xhat,html.calm #splash .xyear {
   align-items:center;
   justify-content:space-between;
   gap:12px;
-  padding:calc(env(safe-area-inset-top) + 10px) 14px 0;
+  padding:calc(var(--sat) + 10px) 14px 0;
   pointer-events:none;
 }
 #kesfet .ktop>* {
@@ -5163,7 +5164,7 @@ html.calm #splash .xhat,html.calm #splash .xyear {
 #kesfet .khint {
   position:absolute;
   left:50%;
-  top:calc(env(safe-area-inset-top) + 66px);
+  top:calc(var(--sat) + 66px);
   z-index:7;
   transform:translateX(-50%);
   display:flex;
@@ -5474,7 +5475,7 @@ html.calm #splash .xhat,html.calm #splash .xyear {
   max-height:none;
   margin:0;
   border:0;
-  padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px);
+  padding:calc(var(--sat) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px);
   background:#000;
   color:#fff;
 }
@@ -5570,7 +5571,7 @@ html.calm #splash .xhat,html.calm #splash .xyear {
   max-width:none;
   max-height:none;
   margin:0;
-  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  padding:var(--sat) 0 env(safe-area-inset-bottom);
   border:0;
   border-radius:0;
   background:radial-gradient(120% 70% at 50% 0%,#363636 0%,#100e18 48%,#050508 100%);
@@ -5916,7 +5917,7 @@ html.lite .ambient::after {
   z-index:2147483600;
   display:flex;
   justify-content:center;
-  padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 0;
+  padding:calc(var(--sat) + 8px) 10px 0;
   pointer-events:none;
 }
 .vmsg {
@@ -6862,7 +6863,7 @@ body:has(#home[hidden]) #vyra-banner {
   margin:auto;
   width:calc(100% - 24px);
   max-width:520px;
-  height:min(760px,calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  height:min(760px,calc(100dvh - 24px - var(--sat) - env(safe-area-inset-bottom)));
   max-height:none;
   padding:0;
   overflow:hidden;
@@ -6955,7 +6956,7 @@ body:has(#home[hidden]) #vyra-banner {
 }
 @media(max-width:860px),(pointer:coarse) and (max-width:1100px) {
   #vyra-auth #va-admin-panel:not([hidden]) {
-    min-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    min-height:calc(100dvh - 28px - var(--sat) - env(safe-area-inset-bottom));
   }
   #vyra-auth #va-admin-panel>.va-tabs {
     margin-top:auto;
@@ -7327,7 +7328,7 @@ body:has(#home[hidden]) #vyra-banner {
   background:#000;
   color:#fff;
   overflow-y:auto;
-  padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 24px);
+  padding:var(--sat) 16px calc(env(safe-area-inset-bottom) + 24px);
 }
 .allh {
   position:sticky;
@@ -7415,7 +7416,7 @@ body:has(#home[hidden]) #vyra-banner {
 
 /* ===== Bölüm 14: vyra-core ===== */
 :root {
-  --sa-t:env(safe-area-inset-top,0px);
+  --sa-t:var(--sat);
   --sa-r:env(safe-area-inset-right,0px);
   --sa-b:env(safe-area-inset-bottom,0px);
   --sa-l:env(safe-area-inset-left,0px);
@@ -7876,7 +7877,7 @@ html :is(button,a[href],summary,select,[role=button],[tabindex]:not([tabindex="-
 }
 #vsum .bars {
   position:absolute;
-  top:calc(12px + env(safe-area-inset-top));
+  top:calc(12px + var(--sat));
   left:16px;
   right:16px;
   display:flex;
@@ -7898,7 +7899,7 @@ html :is(button,a[href],summary,select,[role=button],[tabindex]:not([tabindex="-
 }
 #vsum .x {
   position:absolute;
-  top:calc(24px + env(safe-area-inset-top));
+  top:calc(24px + var(--sat));
   right:18px;
   background:#fff2;
   border:0;
@@ -8233,7 +8234,7 @@ dialog[open] {
   perspective:800px;
   display:flex;
   justify-content:center;
-  padding:calc(env(safe-area-inset-top,0px) + 58px) 0 34px;
+  padding:calc(var(--sat) + 58px) 0 34px;
   touch-action:pan-y;
 }
 .p3c {
@@ -8291,7 +8292,7 @@ dialog[open] {
   position:relative;
   --pw:min(70vw,300px);
   --tw:calc(min(100vw,600px) - 28px);
-  --top:calc(env(safe-area-inset-top,0px) + 58px);
+  --top:calc(var(--sat) + 58px);
 }
 .p3c {
   flex:none;
@@ -8521,7 +8522,7 @@ dialog[open] {
   content:"";
   position:fixed;
   inset:0 0 auto;
-  height:env(safe-area-inset-top,0px);
+  height:var(--sat);
   background:var(--bg);
   z-index:100;
   pointer-events:none;
@@ -8561,7 +8562,7 @@ html.vx-locked body>*:not(#vyra-auth):not(#vyra-maint):not(#vyra-upd):not(.unl):
   overscroll-behavior:none;
   touch-action:pan-y;
   align-content:safe center;
-  padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+  padding:calc(24px + var(--sat)) 20px calc(24px + env(safe-area-inset-bottom));
 }
 #vyra-auth #va-card:not(.wide) {
   width:100%;
@@ -9250,7 +9251,7 @@ dialog#cat,dialog#sheet,dialog#page {
   display:none;
   position:absolute;
   right:12px;
-  top:calc(10px + env(safe-area-inset-top));
+  top:calc(10px + var(--sat));
   z-index:5;
   min-height:34px;
   padding:0 14px;
@@ -9654,7 +9655,7 @@ dialog#sheet {
 #vyra-profile-card {
   width:min(calc(100% - 32px),520px);
   max-width:520px;
-  margin:calc(env(safe-area-inset-top,0px) + 18px) auto calc(env(safe-area-inset-bottom,0px) + 28px);
+  margin:calc(var(--sat) + 18px) auto calc(env(safe-area-inset-bottom,0px) + 28px);
   padding:22px 22px 26px;
   border-radius:36px;
   background:var(--ob-glass);
@@ -10558,7 +10559,7 @@ body:has(#player:not([hidden])) #vyra-push-enable,body:has(dialog[open]) #vyra-p
   position:fixed;
   z-index:2147483646;
   left:50%;
-  top:calc(env(safe-area-inset-top,0px) + 10px);
+  top:calc(var(--sat) + 10px);
   translate:-50% 0;
   width:min(calc(100vw - 20px),420px);
   box-sizing:border-box;

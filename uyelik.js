@@ -310,16 +310,35 @@ const doneList=()=>Object.values(readR()).filter(x=>x.end&&x.s>=MIN);
 const newYear=()=>{const d=new Date();return d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=7)};
 const svg=b=>`url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>"+b+'</svg>')}")`;
 const orbit=(n,shape,off=0)=>Array.from({length:n},(_,i)=>`<g transform='rotate(${off+i*360/n} 50 50) translate(50 5)'>${shape(i)}</g>`).join('');
-const dot=(c,r)=>`<circle r='${r}' fill='${c}'/>`,gem=c=>`<path d='M0-4.5 3 0 0 4.5-3 0Z' fill='${c}'/>`;
-const DECO={
- kar:orbit(6,i=>i%2?dot('#fff',1.4):"<path d='M0-4V4M-3.5-2 3.5 2M-3.5 2 3.5-2' stroke='#e6f6ff' stroke-width='1.2' stroke-linecap='round'/>"),
- isik:orbit(12,i=>dot(['#ff5a6a','#ffd66b','#5cc8ff','#6dffb0'][i%4],2.6)),
- uye:orbit(2,()=>dot('#fff',2.2)),
- sinirsiz:orbit(4,()=>gem('#ffe7a0'))+orbit(4,()=>dot('#fff3c8',1.1),45),
- ag:orbit(10,()=>"<path d='M0-3V6M-4 1Q0 5 4 1' stroke='#fff' stroke-width='.8' fill='none'/>"),
- uc:orbit(3,()=>gem('#f0b27a')),
- bes:orbit(9,i=>`<path d='M0 4C-4 1-2-2 0-${i%2?7:4}C1-2 4 0 0 4Z' fill='${i%2?'#ff6a2b':'#ffc83d'}'/>`),
- admin:"<path d='M37 11 35 0l8 5 7-7 7 7 8-5-2 11Z' fill='#efe9ff' stroke='#8b6cff' stroke-width='1.2'/>"};
+const C=(r,c,w,x='',k='')=>`<circle cx='50' cy='50' r='${r}' fill='none' stroke='${c}' stroke-width='${w}' ${x}>${k}</circle>`;
+const an=(n,v,d,x='')=>`<animate attributeName='${n}' values='${v}' dur='${d}s' repeatCount='indefinite' ${x}/>`;
+const tr=(t,v,d)=>`<animateTransform attributeName='transform' type='${t}' values='${v}' dur='${d}s' repeatCount='indefinite'/>`;
+const spin=(d,b,to=360)=>`<g>${b}${tr('rotate',`0 50 50;${to} 50 50`,d)}</g>`;
+const around=(n,fn,off=0)=>Array.from({length:n},(_,i)=>`<g transform='rotate(${off+i*360/n} 50 50)'>${fn(i)}</g>`).join('');
+const P=(d,f,x='',k='')=>`<path d='${d}' fill='${f}' ${x}>${k}</path>`;
+const leaves=(c,c2)=>C(37,c2,2)+[-1,1].map(m=>Array.from({length:8},(_,i)=>`<g transform='rotate(${180+m*(22+i*17)} 50 50)'><ellipse cx='50' cy='8.5' rx='2.6' ry='6' fill='${c}' transform='rotate(${m*55} 50 8.5)'>${an('fill',`${c};#fff;${c}`,3,`begin='${i*.18}s'`)}</ellipse></g>`).join('')).join('');
+const star=(x,y,r,c,b=0)=>P(`M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z`,c,'',an('opacity','0;1;0',1.8,`begin='${b}s'`));
+const ART={
+ uye:C(37,'#8d8d99',2.4)+C(40,'#ffffff30',.6)+spin(3,C(37,'#fff',2.6,"stroke-dasharray='30 203' stroke-linecap='round'")),
+ sinirsiz:C(38,'#c99b32',4.5)+C(41.5,'#fff0b8',.7)+C(35.8,'#fff0b8',.7)+spin(4,C(38,'#fff8dc',4.5,"stroke-dasharray='16 223'"))+P('M36 15 33 1l10 7 7-9 7 9 10-7-3 14Z','#ffd65c',"stroke='#8a6418' stroke-width='1'")+star(12,26,6,'#fff3c0')+star(89,70,7,'#fff3c0',.8)+star(20,86,5,'#fff3c0',1.3),
+ uc:C(39,'#8a5530',7)+C(39,'#e8a66c',7,"stroke-dasharray='13 2.3'")+C(39,'#4a2814',1)+around(8,()=>"<circle cx='50' cy='11' r='1.8' fill='#ffe0c2' stroke='#4a2814' stroke-width='.6'/>"),
+ bes:around(14,i=>`<g>${P('M50 17C38 11 46 6 49 -1C49 6 61 10 50 17Z','#ff3b00','',an('d',"M50 17C38 11 46 6 49 -1C49 6 61 10 50 17Z;M50 17C40 11 56 9 53 3C54 9 60 12 50 17Z;M50 17C38 11 46 6 49 -1C49 6 61 10 50 17Z",.5+i%4*.13))}${P('M50 17C44 13 48 10 50 5C51 10 56 13 50 17Z','#ffd23d')}</g>`)+C(37,'#ffb000',3.5,'',an('stroke','#ffb000;#ff4d00;#ffb000',.8)),
+ ilk:C(37,'#35c48d',3)+C(41,'#c8ffe8',1,"stroke-dasharray='1 6'")+"<circle cx='79' cy='79' r='9' fill='#14513a' stroke='#c8ffe8' stroke-width='1.4'/>"+P('M74 79l4 4 7-8','none',"stroke='#fff' stroke-width='2.4'"),
+ on:leaves('#c3cad8','#8b93a3'),
+ yb:leaves('#ffcc33','#b8860b')+P('M50 81l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z','#ffe680',"stroke='#7a5600'"),
+ elli:around(12,i=>P(i%2?'M46 15 50 4 54 15Z':'M44 15 50 -1 56 15Z','#17122b',"stroke='#b9a4ff' stroke-width='.8'",an('fill','#17122b;#6d46ff;#17122b',2.4,`begin='${i*.2}s'`)))+C(37,'#0a0a10',4)+C(38.8,'#b9a4ff',.9),
+ s1:C(37,'#2f8bff',3.5)+[0,.7,1.4].map(b=>C(37,'#8cc8ff',1.5,'',an('r','37;49',2.1,`begin='${b}s'`)+an('opacity','1;0',2.1,`begin='${b}s'`))).join(''),
+ s10:C(37,'#4a36b0',3)+P('M20 4A17 17 0 1 0 38 27A14 14 0 0 1 20 4Z','#ffe9a8',"stroke='#120c33'")+star(82,14,7,'#fff')+star(93,50,4,'#c7b8ff',.6)+star(78,88,6,'#fff',1.1)+star(10,66,4,'#c7b8ff',1.5),
+ s25:C(40,'#06363a',8)+C(40,'#b6fff4',.8,"stroke-dasharray='5 5'")+spin(1.8,C(40,'#00e0e0',5,"stroke-dasharray='55 197' stroke-linecap='round' opacity='.6'")+"<circle cx='50' cy='91' r='3' fill='#fff'/>",-360),
+ s50:[[37,'#ff2bd6',"70 12 100 8"],[43,'#35f0ff',"20 10 160 14"]].map(([r,c,d])=>C(r,c,5,`opacity='.25' stroke-dasharray='${d}'`)+C(r,c,2.2,`stroke-dasharray='${d}'`,an('opacity','1;1;.2;1;.4;1;1',2.6))).join(''),
+ s100:[0,60,120].map((a,i)=>`<g transform='rotate(${a} 50 50)'><ellipse cx='50' cy='50' rx='48' ry='19' fill='none' stroke='#8d6bff' stroke-width='.8' opacity='.8'/><circle r='${3.4-i*.6}' fill='${['#ff8ad8','#7de2ff','#ffd66b'][i]}'><animateMotion dur='${3+i}s' repeatCount='indefinite' path='M2 50a48 19 0 1 0 96 0a48 19 0 1 0-96 0'/></circle></g>`).join('')+C(37,'#5b2cff',2.5),
+ film:spin(12,C(41,'#14080c',11)+C(41,'#fff',4,"stroke-dasharray='4 5.73'"))+C(35.8,'#ff4d6d',1.6)+C(47,'#ff4d6d',1),
+ dizi:Array.from({length:12},(_,i)=>C(40,'#b7ff6a',5,`stroke-dasharray='17 234.3' stroke-dashoffset='${-i*20.94}'`,an('opacity','1;.15;.15;1',2.4,`begin='${i*.2}s'`))).join('')+C(36.5,'#166534',2),
+ kesif:C(39,'#6b2a00',7)+around(36,i=>`<path d='M50 8v${i%3?2:4}' stroke='#ffe0b0' stroke-width='.7'/>`)+P('M46 12 50 -1 54 12Z','#ff5a36')+P('M46 88 50 101 54 88Z','#ffe0b0')+spin(7,"<circle cx='89' cy='50' r='3.5' fill='#fff' stroke='#c2570c' stroke-width='1.5'/>"),
+ ag:C(37,'#d7262e',4)+around(12,()=>P('M50 13V1M50 4Q56 9 62 6M50 9Q55 13 60 11','none',"stroke='#fff' stroke-width='.7'"))+`<g><path d='M80 14v60' stroke='#fff' stroke-width='.6'/><circle cx='80' cy='77' r='4.5' fill='#d7262e'/>${around(1,()=>P('M75 73l-5-3M75 77h-6M75 80l-5 4M85 73l5-3M85 77h6M85 80l5 4','none',"stroke='#fff' stroke-width='1'"))}${tr('translate','0 -14;0 6;0 -14',3)}</g>`,
+ kar:C(37,'#b8e4ff',4)+P('M22 76l3 16 4-11 4 18 5-13 5 15 7-18 7 18 5-15 5 13 4-18 4 11 3-16Z','#e6f6ff',"stroke='#5aa9e6' stroke-width='.6'")+[12,30,52,70,88].map((x,i)=>`<circle cx='${x}' r='${1.4+i%2}' fill='#fff'>${an('cy','0;100',2.5+i*.5)}${an('opacity','1;0',2.5+i*.5)}</circle>`).join(''),
+ isik:C(39,'#1d6b45',2)+C(42,'#35b06f',1,"stroke-dasharray='14 8'")+around(12,i=>`<rect x='48.5' y='8' width='3' height='3' fill='#999'/><ellipse cx='50' cy='6' rx='3.2' ry='4.6' fill='${['#ff4d5e','#ffd34d','#4db8ff','#5dff9e'][i%4]}'>${an('opacity','1;.2;1',1,`begin='${i%2*.5}s'`)}</ellipse>`),
+ admin:[1,-1].map(m=>`<g transform='translate(50 0) scale(${m} 1) translate(-50 0)'>${[0,1,2,3].map(i=>P(`M17 ${44+i*9}Q${1+i*2} ${36+i*9} ${i*3} ${17+i*13}Q${8+i*2} ${34+i*10} 19 ${37+i*9}Z`,'#efe9ff',"stroke='#8b6cff' stroke-width='.8'")).join('')}</g>`).join('')+C(37.5,'#7c5cff',4)+spin(2,C(37.5,'#6fe3ff',4,"stroke-dasharray='40 78'"))+P('M35 15 32 1l11 7 7-10 7 10 11-7-3 14Z','#ffe27a',"stroke='#8a6418'")+"<rect x='31' y='82' width='38' height='13' rx='6.5' fill='#0d0a1c' stroke='#b9a4ff'/><text x='50' y='91.5' text-anchor='middle' font-family='system-ui' font-weight='800' font-size='8' letter-spacing='1' fill='#fff'>ADMIN</text>"};
 const FRAMES=[
  ['uye','Üye','VYRA üyelerine',['#5c5c66','#ffffff','#2a2a30'],()=>true,0,'Koleksiyon'],
  ['sinirsiz','Sınırsız','Sınırsız üyelere özel',['#8a6418','#fff0b8','#c99b32'],()=>window.vyraMembership?.type==='unlimited',0,'Koleksiyon'],
@@ -344,22 +363,21 @@ for(const [id,title,how,colors,need,val,base] of [
  ['film','Sinefil','10 film bitir',['#8b0f2a','#ff9aae','#3d0512'],10,()=>kind('movie'),'sinirsiz'],
  ['dizi','Dizi Kurdu','5 farklı dizi bitir',['#166534','#b7ff6a','#052e16'],5,()=>kind('series'),'ag'],
  ['kesif','Kâşif','15 farklı yapım keşfet (en az 10 dk)',['#c2570c','#ffe0b0','#6b2a00'],15,tried,'uc']]){
- DECO[id]=DECO[base];FRAMES.push([id,title,how,colors,()=>val()>=need,need,'İzleyerek kazan',val])}
+ FRAMES.push([id,title,how,colors,()=>val()>=need,need,'İzleyerek kazan',val])}
 for(const f of FRAMES)if(f[5]&&!f[7])f[7]=()=>doneList().length;
 let pvN=0;const preview=(id,src)=>{const f=FRAMES.find(x=>x[0]===id),n='pv'+(++pvN),box=el('span','pv'),spin=(d,to)=>`<animateTransform attributeName='transform' type='rotate' from='0 50 50' to='${to} 50 50' dur='${d}s' repeatCount='indefinite'/>`;
- box.innerHTML=`<svg viewBox='-4 -4 108 108'><defs><linearGradient id='${n}g' x2='1' y2='1'>${(f?f[3]:['#333','#555','#333']).map((c,i)=>`<stop offset='${i/2}' stop-color='${c}'/>`).join('')}</linearGradient><clipPath id='${n}c'><circle cx='50' cy='50' r='35'/></clipPath></defs><circle cx='50' cy='50' r='35' fill='#202028'/><image x='15' y='15' width='70' height='70' preserveAspectRatio='xMidYMid slice' clip-path='url(#${n}c)'/><circle cx='50' cy='50' r='40' fill='none' stroke='url(#${n}g)' stroke-width='${f?6:1.5}'>${f?spin(5,360):''}</circle>${f?`<g>${DECO[id]}${id==='admin'?'':spin(16,-360)}</g>`:''}</svg>`;
+ box.innerHTML=`<svg viewBox='0 0 100 100'><clipPath id='${n}c'><circle cx='50' cy='50' r='35.7'/></clipPath><circle cx='50' cy='50' r='35.7' fill='#202028'/><image x='14.3' y='14.3' width='71.4' height='71.4' preserveAspectRatio='xMidYMid slice' clip-path='url(#${n}c)'/>${f?ART[id]:''}</svg>`;
  if(/^(data:image\/|https:)/i.test(src||''))box.querySelector('image').setAttribute('href',src);return box};
 const markAdmin=()=>{const uid=me.currentUser?.uid;if(uid&&boss.currentUser)F.setDoc(F.doc(adb,'adminler',uid),{at:now()}).catch(()=>{})};
 const applyFrame=(node,id,admin=!!boss.currentUser)=>{if(!node)return;const f=FRAMES.find(x=>x[0]===id&&(id!=='admin'||admin));node.classList.toggle('vf',!!f);node.classList.toggle('vf-admin',!!f&&id==='admin');
- ['--c1','--c2','--c3'].forEach((k,i)=>f?node.style.setProperty(k,f[3][i]):node.style.removeProperty(k));if(f)node.style.setProperty('--deco',svg(DECO[id]));else node.style.removeProperty('--deco')};
+ ['--c1','--c2','--c3'].forEach((k,i)=>f?node.style.setProperty(k,f[3][i]):node.style.removeProperty(k));if(f)node.style.setProperty('--deco',svg(ART[id]));else node.style.removeProperty('--deco')};
 document.head.append(Object.assign(document.createElement('style'),{textContent:`
-.vf{position:relative;overflow:visible!important;isolation:isolate;--w:3px}.vf>img{border-radius:50%!important}
-.vf::before,.vf::after{content:''!important;display:block!important;position:absolute;border-radius:50%;pointer-events:none;z-index:2}
-.vf::after{inset:-9%;background:conic-gradient(var(--c1),var(--c2),var(--c3),var(--c1),var(--c2),var(--c3),var(--c1));-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - var(--w) - 1px),#000 calc(100% - var(--w)));mask:radial-gradient(farthest-side,#0000 calc(100% - var(--w) - 1px),#000 calc(100% - var(--w)));animation:vfSpin 5s linear infinite}
-.vf::before{inset:-17%;background:var(--deco) center/100% 100% no-repeat;filter:drop-shadow(0 0 4px var(--c2));animation:vfSpin 16s linear infinite reverse}
-.vf-admin::after{animation-duration:2.4s}.vf-admin::before{animation:vfFloat 2.4s ease-in-out infinite}
-@keyframes vfSpin{to{transform:rotate(360deg)}}@keyframes vfFloat{50%{transform:translateY(-4%) scale(1.03)}}
-#vyra-profile-card .vp-big{margin:12px;border-radius:50%;--w:5px}
+.vf{position:relative;isolation:isolate}
+html body .vf.vf.vf{overflow:visible!important;border-radius:50%!important;border:0!important;padding:0!important;background:none!important;box-shadow:none!important}
+html body .vf.vf.vf>img{width:100%!important;height:100%!important;border-radius:50%!important;object-fit:cover;border:0!important;box-shadow:none!important}
+html body .vf.vf.vf::after{display:none!important}
+html body .vf.vf.vf::before{content:''!important;display:block!important;position:absolute!important;inset:-20%!important;transform:none!important;padding:0!important;border-radius:0!important;background:var(--deco) center/100% 100% no-repeat!important;box-shadow:none!important;filter:drop-shadow(0 0 3px var(--c1));pointer-events:none;z-index:2;animation:none!important}
+#vyra-profile-card .vp-big{margin:18px}
 .vp-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:14px 0;border-radius:16px;background:#050507;box-shadow:inset 0 1px 3px #000,0 1px 0 #ffffff14}
 .vp-tabs button{min-height:40px;border:0;border-radius:12px;background:none;color:#8e8e99;font:600 14px system-ui}
 .vp-tabs button[aria-selected=true]{color:#fff;background:linear-gradient(#2b2738,#17151f);box-shadow:inset 0 1px 0 #ffffff26,0 6px 14px #0009}
@@ -376,13 +394,7 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
 #vyra-profile-card .vp-avatar.selected{border-color:#a88dff;box-shadow:0 0 0 2px #a88dff,0 0 18px #7c5cff80;transform:translateY(-2px)}
 @media(prefers-reduced-motion:reduce){.vf::before,.vf::after{animation:none!important}}`}));
 U.onAuthStateChanged(boss,()=>{markAdmin();applyFrame(document.getElementById('profileBtn'),localStorage.getItem('vyra-frame'))});
-document.head.append(Object.assign(document.createElement('style'),{textContent:`
-@property --va{syntax:'<angle>';inherits:false;initial-value:0deg}
-.vf-admin{position:relative}
-.vf-admin::after{content:'';position:absolute;inset:0;border-radius:22%;padding:6%;pointer-events:none;z-index:2;background:conic-gradient(from var(--va),#2a2a30,#c9b6ff,#fff,#7de2ff,#2a2a30 55%,#c9b6ff,#fff,#2a2a30);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:vaSpin 3.2s linear infinite}
-.vf-admin:not(#profileBtn):not(.vr-pic)::before{content:'ADMIN';position:absolute;left:50%;bottom:2px;transform:translateX(-50%);z-index:3;padding:2px 7px;border-radius:99px;font:700 9px/1.3 system-ui;letter-spacing:.14em;color:#000;background:linear-gradient(100deg,#c9b6ff 20%,#fff 45%,#7de2ff 70%);background-size:220% 100%;animation:vaShine 2.4s linear infinite}
-@keyframes vaSpin{to{--va:360deg}}@keyframes vaShine{to{background-position:-220% 0}}
-@media(prefers-reduced-motion:reduce){.vf-admin::after,.vf-admin::before{animation:none!important}}`}));
+
 requestAnimationFrame(()=>applyFrame(document.getElementById('profileBtn'),localStorage.getItem('vyra-frame')));
 
 window.vyraWatchHistory=async()=>{if(!ref)return null;try{await loadCloud()}catch(e){if(!Object.keys(readPending()).length)throw e}return mergedHistory()};
@@ -785,7 +797,7 @@ $('va-admin-submit').onclick=async()=>{const bt=$('va-admin-submit'),mail=$('va-
  catch(e){asay(loginErr(e))}finally{bt.disabled=false}};
 $('va-admin-mail').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('va-admin-pass').focus()}};
 $('va-admin-pass').onkeydown=e=>{if(e.key==='Enter')$('va-admin-submit').click()};
-$('va-admin-exit').onclick=async()=>{await U.signOut(boss);S.codes=[];S.devs=[];S.sel.clear();S.at=0;leave()};
+$('va-admin-exit').onclick=async()=>{const u=me.currentUser?.uid;if(u)await F.deleteDoc(F.doc(adb,'adminler',u)).catch(()=>{});if(localStorage.getItem('vyra-frame')==='admin'){localStorage.removeItem('vyra-frame');applyFrame($('profileBtn'),'')}await U.signOut(boss);S.codes=[];S.devs=[];S.sel.clear();S.at=0;leave()};
 
 /* ---------- UYGULAMA YÖNETİMİ: istemci (bakım modu, duyuru bandı) ---------- */
 {let CFG={},mDlg=null,mTaps=[];
