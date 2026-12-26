@@ -77,7 +77,7 @@ const continueRail=items=>items?.length?window.vxContinue('İzlemeye Devam Et',i
 function errCard(retry){const d=el('div','cerr');d.append(el('h3','','Katalog yüklenemedi'),el('p','','Sunucuya ulaşılamıyor. Bağlantını kontrol edip yeniden dene. Daha önce yüklenen katalog kayıtları önbellekten gösterilebilir; yerel kütüphanen etkilenmez.'),btn('Yeniden dene',retry,'nr'));return d}
 const staleBar=()=>{if(!net.stale)return null;const d=el('div','lostb stale');d.append(el('b','','Çevrimdışı katalog'),el('small','',`Katalog güncellenemedi. ${fmtD(net.stale)} tarihli önbellek gösteriliyor.`));return d};
 /* Haftalık öne çıkan afiş: 2 Ocak 2027 gecesine kadar ilk sırada, sonra kendiliğinden kalkar */
-const PROMO={k:'series:249522',id:'249522',type:'series',title:'Beast Games',year:'2024',genres:['Reality'],rating:'',overview:'',poster:'./assets/beast-games.jpg',backdrop:'./assets/beast-games.jpg',promo:true};
+const PROMO={k:'series:249522',id:'249522',type:'series',title:'Beast Games',year:'2024',genres:['Reality'],rating:'',overview:'',poster:'./beast-games.jpg',backdrop:'./beast-games.jpg',promo:true};
 function addPromo(list){if(Date.now()>=Date.parse('2027-01-03T00:00:00+03:00'))return;const rest=list.filter(x=>x.k!==PROMO.k);list.length=0;list.push({...PROMO},...rest)}
 function heroSlider(list,tag='Bugün gündemde'){const f=document.createDocumentFragment(),track=el('div','hs'),dots=el('div','hdots');let cur=0,hold=Date.now();
 list.forEach((it,n)=>{const sl=el('div','hsl'),art=el('div','ha2'),pic=el('picture'),wide=el('source'),i=el('img'),b=el('div','hb2');

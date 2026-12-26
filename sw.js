@@ -1,13 +1,13 @@
 /* VYRA service worker: sayfa ve görsellerde önce önbellek; kod dosyalarında (.js, .css) önce ağ, yavaşsa ya da yoksa önbellek.
    Yüklenen dosyalar bir sonraki açılışta kendiliğinden gelir. Yeni bir dosya eklenirse SHELL listesine de yaz. */
-const CACHE='vyra-shell-v14';
-const SHELL=['./index.html','./app.css','./ayarlar.js','./avatars.js','./uyelik.js','./oynatici.js','./katalog.js','./vyra-indirme.js','./assets/beast-games.jpg','./assets/03608fc096.png','./assets/23903c1637.gif','./assets/b74402f74c.png','./assets/ba07b6960e.png'];
+const CACHE='vyra-shell-v16';
+const SHELL=['./index.html','./app.css','./ayarlar.js','./avatars.js','./uyelik.js','./oynatici.js','./katalog.js','./vyra-indirme.js','./beast-games.jpg','./assets/03608fc096.png','./assets/23903c1637.gif','./assets/b74402f74c.png','./assets/ba07b6960e.png'];
 self.addEventListener('install',e=>{
   self.skipWaiting();
   e.waitUntil((async()=>{
     const c=await caches.open(CACHE),req=f=>new Request(f,{cache:'reload'});
     /* temel dosyalar inmezse kurulum iptal olur, eski sürüm çalışmaya devam eder */
-    const core=SHELL.filter(f=>!f.startsWith('./assets/'));
+    const core=SHELL.filter(f=>!f.startsWith('./assets/')&&!f.endsWith('.jpg'));
     await c.addAll(core.map(req));
     await Promise.allSettled(SHELL.filter(f=>!core.includes(f)).map(f=>c.add(req(f))));
   })());
