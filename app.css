@@ -11444,3 +11444,27 @@ html.calm .hcard, html.calm .stage * { animation:none !important }
  html body dialog#cat,html body dialog#page{width:min(1180px,calc(100vw - var(--rail) - 48px));max-width:none!important}
  #settings{max-width:1100px}
 }
+/* ===== PC sinema ışıkları ===== */
+#pc-amb,#pc-spot{display:none}
+@media (min-width:1024px) and (pointer:fine){
+ #pc-amb,#pc-spot{display:block;position:fixed;inset:0;pointer-events:none;mix-blend-mode:screen;z-index:30;opacity:0;transition:opacity .6s}
+ #pc-amb{background:center/cover;filter:blur(110px) saturate(2.2);-webkit-mask:linear-gradient(90deg,#000,#0000 24%,#0000 76%,#000);mask:linear-gradient(90deg,#000,#0000 24%,#0000 76%,#000)}
+ #pc-spot{background:radial-gradient(520px at var(--mx,50%) var(--my,40%),#6d5cff30,#0000 70%)}
+ body.pc-lit #pc-amb{opacity:.38}
+ body.pc-lit #pc-spot{opacity:1}
+ .hm .hsl{overflow:hidden}
+ .hm .ha2 img{animation:pc-ken 18s ease-in-out infinite alternate}
+ .hm .hb2 h3{filter:drop-shadow(0 0 28px #8f7bff66)}
+ .hm .hb2 .ha button:first-child{background:#fff!important;color:#08080c!important;box-shadow:0 0 34px #ffffff66}
+ .hm .vrank{display:inline-block;padding:7px 14px;border-radius:99px;border:1px solid #ffffff3d;background:#ffffff17;backdrop-filter:blur(12px)}
+ html body nav{box-shadow:8px 0 40px -10px #6d5cff55!important}
+ html body nav button.on{background:linear-gradient(145deg,#7b5cff,#d6458f)!important;color:#fff!important;box-shadow:0 0 28px #9a55e0aa!important}
+ #home .sh h3{font-size:26px!important;letter-spacing:-.01em}
+ #home .sh h3::before{content:"";display:inline-block;width:5px;height:24px;margin-right:12px;vertical-align:-3px;border-radius:9px;background:linear-gradient(#7b5cff,#ff5c9a);box-shadow:0 0 16px #a25cff}
+ .cp[data-w]{position:relative;box-shadow:0 10px 30px -16px #000}
+ .cp[data-w]::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(115deg,#0000 35%,#ffffff45 50%,#0000 65%);translate:-110% 0;transition:translate .7s}
+ .cp[data-w]:hover::before{translate:110% 0}
+ .cp[data-w]:hover,.cp[data-w]:focus-visible{box-shadow:0 0 0 2px #fff,0 0 45px #8f6bffaa!important}
+}
+@keyframes pc-ken{to{transform:scale(1.09) translateX(-1%)}}
+@media (prefers-reduced-motion:reduce){.hm .ha2 img{animation:none}#pc-spot{display:none!important}.cp::before{transition:none!important}}

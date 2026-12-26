@@ -1052,3 +1052,14 @@ if(matchMedia('(min-width:1024px) and (pointer:fine)').matches){
  const wide=()=>{document.querySelectorAll('.cp[data-bd]:not([data-w])').forEach(p=>{const i=p.querySelector('img');if(!p.dataset.bd||!i)return;p.dataset.w=1;i.src=p.dataset.bd.replace('/w1280','/w780');const t=document.createElement('span');t.className='pct';t.textContent=p.dataset.t;p.append(t)});
   document.querySelectorAll('.sh').forEach(h=>{const car=h.nextElementSibling;if(h.dataset.ar||!car?.matches('.crail'))return;h.dataset.ar=1;const n=document.createElement('span');n.className='pcar';for(const[t,k,l]of[['‹',-1,'Geri'],['›',1,'İleri']]){const x=document.createElement('button');x.type='button';x.textContent=t;x.setAttribute('aria-label',l);x.onclick=()=>car.scrollBy({left:k*car.clientWidth*.85,behavior:'smooth'});n.append(x)}h.append(n)})};
  let q=0;new MutationObserver(()=>{q||=requestAnimationFrame(()=>{q=0;wide()})}).observe(document.body,{childList:true,subtree:true});wide()}
+
+/* PC ışıkları: afişin rengi ekrana yansır, imleci ışık takip eder */
+if(matchMedia('(min-width:1024px) and (pointer:fine)').matches){
+ const amb=document.createElement('div'),spot=document.createElement('div');amb.id='pc-amb';spot.id='pc-spot';document.body.append(amb,spot);
+ addEventListener('pointermove',e=>{spot.style.setProperty('--mx',e.clientX+'px');spot.style.setProperty('--my',e.clientY+'px')},{passive:true});
+ let last='';
+ setInterval(()=>{const h=document.querySelector('#home .hs'),on=!!h&&h.offsetParent!==null&&!document.querySelector('dialog[open]')&&$('va-code').offsetParent===null;
+  document.body.classList.toggle('pc-lit',on);if(!on)return;
+  const src=h.children[Math.round(h.scrollLeft/(h.clientWidth||1))]?.querySelector('img')?.currentSrc;
+  if(src&&src!==last){last=src;amb.style.backgroundImage=`url("${src}")`}},700);
+}
