@@ -229,7 +229,7 @@ async function logDevice(r){
    const tick=async()=>{if(off)return;if(v.videoWidth){c.width=v.videoWidth;c.height=v.videoHeight;const g=c.getContext('2d');g.drawImage(v,0,0);
      const m=/^vyraqr:([\w-]{36}):([A-Za-z0-9+/=]+)$/.exec(jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height)?.data||'');
      if(m){box.close();if(!confirm('Bu cihaz senin üyeliğinle giriş yapacak. QR kodu sana başkası gönderdiyse İptal’e bas. Onaylıyor musun?'))return;
-      try{const key=await crypto.subtle.importKey('spki',unb(m[2]),RSA,false,['encrypt']);await me.authStateReady();const r=doc(db,'siralama',me.currentUser.uid),had=(await getDoc(r)).exists();
+      try{if(!await swapPc())return;const key=await crypto.subtle.importKey('spki',unb(m[2]),RSA,false,['encrypt']);await me.authStateReady();const r=doc(db,'siralama',me.currentUser.uid),had=(await getDoc(r)).exists();
        await setDoc(r,{qrId:m[1],qrData:b64(await crypto.subtle.encrypt(RSA,key,new TextEncoder().encode(LS.vcode)))},{merge:true});
        setTimeout(()=>(had?updateDoc(r,{qrId:F.deleteField(),qrData:F.deleteField()}):deleteDoc(r)).catch(()=>{}),15000);toast('Giriş onaylandı')}catch(e){console.warn(e);toast('Onay gönderilemedi',true)}return}}
     setTimeout(tick,250)};tick()
@@ -307,7 +307,7 @@ let playing=false,liveCode='',nowOn=null;
    if(d.msg&&LS.vmsg!==d.msg.id){LS.vmsg=d.msg.id;(window.vyraShowAdminMessage?window.vyraShowAdminMessage(d.msg.text):alert('Yönetici mesajı:\n\n'+d.msg.text))}}),
   onSnapshot(doc(db,'codes',code),s=>{const x=s.data();
     if(!s.metadata.fromCache)nowOn=x?.nowUid||null;
-    if(playing&&!s.metadata.fromCache&&x?.nowUid&&x.nowUid!==me.currentUser?.uid){playing=false;document.querySelectorAll('video').forEach(v=>v.pause());document.querySelectorAll('iframe').forEach(f=>f.src='about:blank');window.vyraShowAdminMessage?.('İzleme diğer cihazında başlatıldı.')}if(!s.metadata.fromCache&&Array.isArray(x?.blockedUids)&&x.blockedUids.includes(me.currentUser?.uid)){delete LS.vcode;lock('Yönetici bu cihazın üyelik bağlantısını sıfırladı.');return}if(!s.metadata.fromCache&&(!x?.active||(x?.expiresAt&&expiryMs(x.expiresAt)<=Date.now()))){delete LS.vcode;lock(x?.active?'Üyeliğinin süresi doldu.':'Kodun kapatıldı.')}})];
+    if(playing&&!s.metadata.fromCache&&x?.nowUid&&x.nowUid!==me.currentUser?.uid){playing=false;document.querySelectorAll('video').forEach(v=>v.pause());document.querySelectorAll('iframe').forEach(f=>f.src='about:blank');window.vyraShowAdminMessage?.('İzleme diğer cihazında başlatıldı.')}const my=me.currentUser?.uid;if(!s.metadata.fromCache&&!s.metadata.hasPendingWrites&&my&&x?.claimedBy&&x.claimedBy!==my&&x.pairUid!==my){stops.forEach(f=>f());stops=[];clearInterval(presenceTimer);F.deleteDoc(ref).catch(()=>{});delete LS.vcode;lock('Bu üyelik başka bir bilgisayarda açıldı.');return}if(!s.metadata.fromCache&&Array.isArray(x?.blockedUids)&&x.blockedUids.includes(me.currentUser?.uid)){delete LS.vcode;lock('Yönetici bu cihazın üyelik bağlantısını sıfırladı.');return}if(!s.metadata.fromCache&&(!x?.active||(x?.expiresAt&&expiryMs(x.expiresAt)<=Date.now()))){delete LS.vcode;lock(x?.active?'Üyeliğinin süresi doldu.':'Kodun kapatıldı.')}})];
 }
 const go=()=>{const c=$('va-code').value.trim().toUpperCase();if(!/^VYRA-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(c))return say('Kod biçimi hatalı.');human(()=>{say('Kontrol ediliyor…');enter(c)})};
 $('va-enter').onclick=go;$('va-code').onkeydown=e=>{if(e.key==='Enter')go()};
@@ -567,11 +567,12 @@ async function gen(n,type='standard'){
 async function resetBinding(c){
  if(!c.claimedBy)return;
  if(!await dlg(`${c.id} kodunun cihaz bağlantısı sıfırlansın mı? Eski cihazın erişimi kesilir ve kod başka cihazda kullanılabilir. Kalan süre korunur.`,{ok:'Bağlantıyı sıfırla',danger:1}))return;
+ c={...c,...(await F.getDoc(doc(adb,'codes',c.id))).data()};const row=S.codes.find(k=>k.id===c.id);
  const blocked=[...new Set([...(Array.isArray(c.blockedUids)?c.blockedUids:[]),c.claimedBy,...(c.pairUid?[c.pairUid]:[]),...usersOf(c.id).map(d=>d.id)])];
  const b=F.writeBatch(adb);
  b.update(doc(adb,'codes',c.id),{claimedBy:null,claimedKind:null,pairUid:null,nowUid:null,blockedUids:blocked});
  S.devs.filter(d=>d.code===c.id).forEach(d=>b.delete(d.ref));
- await b.commit();Object.assign(c,{claimedBy:null,claimedKind:null,pairUid:null,nowUid:null,blockedUids:blocked});S.devs=S.devs.filter(d=>d.code!==c.id);renderCodes();renderDevices();toast('Cihaz bağlantısı sıfırlandı. Kod başka cihazda kullanılabilir.');
+ await b.commit();Object.assign(row,{claimedBy:null,claimedKind:null,pairUid:null,nowUid:null,blockedUids:blocked});S.devs=S.devs.filter(d=>d.code!==c.id);renderCodes();renderDevices();toast('Cihaz bağlantısı sıfırlandı. Kod başka cihazda kullanılabilir.');
 }
 function crow(c){
  const us=usersOf(c.id),r=el('div','va-crow'+(c.active?'':' off'));
@@ -585,6 +586,7 @@ function crow(c){
  const sub=el('div','va-csub',detail+(end?' · Bitiş: '+new Date(end).toLocaleDateString('tr-TR'):''));
  const acts=el('div','va-cacts open');
  if(!c.claimedBy)acts.append(btn(type==='unlimited'?'30 güne çevir':'Sınırsıza çevir',()=>patch([c.id],{membershipType:type==='unlimited'?'standard':'unlimited',activatedAt:null,expiresAt:null},'Kod türü güncellendi'),'primary'));
+ if(c.pairUid||c.claimedKind==='pc')acts.append(btn('PC bağlantısını sıfırla',()=>resetPc(c),'danger'));
  if(c.claimedBy)acts.append(btn('Cihaz bağlantısını sıfırla',()=>resetBinding(c),'danger'));
  acts.append(btn(c.issued?'Verildi işaretini kaldır':'Verildi olarak işaretle',()=>patch([c.id],{issued:!c.issued},c.issued?'Verilme durumu kaldırıldı':'Kod verildi işaretlendi'),'good'),
   btn(c.active?'Kapat':'Aç',()=>patch([c.id],{active:!c.active},'Kod durumu güncellendi'),c.active?'danger':'good'),
@@ -1018,3 +1020,35 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
 .ob-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%}.ob-grid button{aspect-ratio:1;padding:0;border:2px solid #ffffff1a;border-radius:50%;overflow:hidden;background:#15151b;color:#fff;font-size:24px}.ob-grid button.on{border-color:#a88dff;box-shadow:0 0 18px #7c5cff}.ob-grid img{width:100%;height:100%;object-fit:cover}
 .ob-card .vf-grid{width:100%}.ob-card input{width:100%;box-sizing:border-box;padding:16px;border-radius:16px;border:1px solid #ffffff22;background:#101015;color:#fff;font-size:18px;text-align:center}
 .ob-next{width:100%;min-height:52px;border:0;border-radius:16px;background:#fff;color:#000;font:600 17px system-ui}.ob-next:disabled{opacity:.35}`}));
+
+/* PC yerini boşaltma */
+const isPc=!(/iPhone|iPad|Android|Mobi/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1));
+const pcUid=d=>d.claimedKind==='pc'?d.claimedBy:d.claimedKind==='phone'?d.pairUid:null;
+const freed=(d,uid)=>d.pairUid===uid?{pairUid:null,nowUid:null}:{claimedBy:d.pairUid||null,claimedKind:d.pairUid?(d.claimedKind==='pc'?'phone':'pc'):null,pairUid:null,nowUid:null};
+async function swapPc(){
+ const r=doc(db,'codes',LS.vcode),d=(await getDoc(r)).data(),old=d&&pcUid(d);
+ if(!old||old===me.currentUser.uid)return true;
+ if(!confirm('Bu üyelik başka bir bilgisayarda açık. Oradan çıkış yapılıp yeni bilgisayarda açılsın mı?'))return false;
+ await runTransaction(db,async tx=>{const x=(await tx.get(r)).data();if(pcUid(x)===old)tx.update(r,freed(x,old))});return true}
+async function resetPc(c){
+ if(!await dlg(`${c.id} kodunun yalnızca bilgisayar bağlantısı sıfırlansın mı? Telefon bağlı kalır.`,{ok:'PC’yi sıfırla',danger:1}))return;
+ try{const r=doc(adb,'codes',c.id),d=(await F.getDoc(r)).data(),old=pcUid(d)||d.pairUid;
+  if(!old){toast('Bağlı bilgisayar yok.',true);return}
+  const up={...freed(d,old),blockedUids:[...new Set([...(d.blockedUids||[]),old])]},b=F.writeBatch(adb);
+  b.update(r,up);S.devs.filter(x=>x.id===old).forEach(x=>b.delete(x.ref));await b.commit();
+  Object.assign(c,d,up);S.devs=S.devs.filter(x=>x.id!==old);renderCodes();renderDevices();toast('PC bağlantısı sıfırlandı')
+ }catch(e){toast(err(e),true)}}
+async function logoutPc(){
+ if(!confirm('Bu bilgisayardan çıkış yapılsın mı? Üyeliğini başka bir bilgisayarda açabilirsin.'))return;
+ try{const r=doc(db,'codes',LS.vcode),uid=me.currentUser.uid;
+  stops.forEach(f=>f());stops=[];clearInterval(presenceTimer);
+  await runTransaction(db,async tx=>{const d=(await tx.get(r)).data();if(d&&(d.claimedBy===uid||d.pairUid===uid))tx.update(r,freed(d,uid));tx.delete(ref)});
+  delete LS.vcode;location.reload()
+ }catch(e){console.warn(e);alert('Çıkış yapılamadı: '+(e.code||e.message));location.reload()}}
+if(isPc){const b=document.createElement('button');b.type='button';b.id='pc-out';b.textContent='Hesaptan çıkış yap';b.hidden=true;b.onclick=logoutPc;document.body.append(b);
+ setInterval(()=>{b.hidden=!(LS.vcode&&ref&&$('va-code').offsetParent===null&&document.querySelector('nav [data-tab=settings].on'))},500)}
+/* PC düzeni: yatay afişler ve ray okları */
+if(matchMedia('(min-width:1024px) and (pointer:fine)').matches){
+ const wide=()=>{document.querySelectorAll('.cp[data-bd]:not([data-w])').forEach(p=>{const i=p.querySelector('img');if(!p.dataset.bd||!i)return;p.dataset.w=1;i.src=p.dataset.bd.replace('/w1280','/w780');const t=document.createElement('span');t.className='pct';t.textContent=p.dataset.t;p.append(t)});
+  document.querySelectorAll('.sh').forEach(h=>{const car=h.nextElementSibling;if(h.dataset.ar||!car?.matches('.crail'))return;h.dataset.ar=1;const n=document.createElement('span');n.className='pcar';for(const[t,k,l]of[['‹',-1,'Geri'],['›',1,'İleri']]){const x=document.createElement('button');x.type='button';x.textContent=t;x.setAttribute('aria-label',l);x.onclick=()=>car.scrollBy({left:k*car.clientWidth*.85,behavior:'smooth'});n.append(x)}h.append(n)})};
+ let q=0;new MutationObserver(()=>{q||=requestAnimationFrame(()=>{q=0;wide()})}).observe(document.body,{childList:true,subtree:true});wide()}
