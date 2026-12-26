@@ -163,7 +163,7 @@ async function logDevice(r){
  function qrBox(title,stop){const d=document.createElement('div'),h=document.createElement('p'),body=document.createElement('div'),x=document.createElement('button');
   d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#050507;color:#fff;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;font:500 16px system-ui';
   h.textContent=title;x.textContent='Kapat';x.type='button';x.style.cssText='border:0;border-radius:14px;padding:12px 28px;font:600 15px system-ui';
-  const close=()=>{stop();d.remove()};x.onclick=close;d.append(h,body,x);document.body.append(d);return{body,h,close}}
+  const close=()=>{stop();d.remove()};x.onclick=close;d.append(h,body,x);(auth.hidden?document.body:auth).append(d);return{body,h,close}}
  function qrInline(title,stop){const hide=[$('va-code'),$('va-enter'),$('va-qr')],d=document.createElement('div'),x=document.createElement('button'),h=document.createElement('p'),body=document.createElement('div');
   d.style.cssText='position:relative;display:grid;justify-items:center;gap:12px;padding:40px 0 8px;text-align:center';
   x.type='button';x.textContent='✕';x.setAttribute('aria-label','İptal');x.style.cssText='position:absolute;top:0;right:0;width:36px;height:36px;border:0;border-radius:50%;background:#ffffff26;color:#fff;font:600 16px system-ui';
