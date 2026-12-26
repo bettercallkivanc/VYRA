@@ -169,12 +169,23 @@ async function logDevice(r){
   x.type='button';x.textContent='✕';x.setAttribute('aria-label','İptal');x.style.cssText='position:absolute;top:0;right:0;width:36px;height:36px;border:0;border-radius:50%;background:#ffffff26;color:#fff;font:600 16px system-ui';
   h.textContent=title;h.style.cssText='margin:0;font-size:13px';d.append(x,body,h);$('va-code').before(d);hide.forEach(e=>e.style.setProperty('display','none','important'));
   const close=()=>{stop();d.remove();hide.forEach(e=>e.style.removeProperty('display'))};x.onclick=close;return{body,h,close}}
+ function qrArt(q){const n=q.getModuleCount(),m=4,t=n+m*2,eye=(x,y)=>`<rect x="${x+.5}" y="${y+.5}" width="6" height="6" rx="2" fill="none" stroke="#06210f" stroke-width="1"/><rect x="${x+2}" y="${y+2}" width="3" height="3" rx="1" fill="#0b6b32"/>`;
+  let p='';for(let r=0;r<n;r++)for(let c=0;c<n;c++){if((r<7&&(c<7||c>=n-7))||(r>=n-7&&c<7)||!q.isDark(r,c))continue;p+=`<circle cx="${c+m+.5}" cy="${r+m+.5}" r=".46"/>`}
+  const w=n*.26,o=(t-w)/2,logo=(document.querySelector('#va-login img')||$('logo')).src;
+  return`<svg viewBox="0 0 ${t} ${t}" style="display:block;width:270px;max-width:100%;border-radius:22px;background:#fff"><g fill="#06210f">${p}</g>${eye(m,m)}${eye(m+n-7,m)}${eye(m,m+n-7)}<rect x="${o}" y="${o}" width="${w}" height="${w}" rx="${w/4}" fill="#07130c"/><image href="${logo}" x="${o+1}" y="${o+1}" width="${w-2}" height="${w-2}"/></svg>`}
+ let isHuman=false;
+ function human(done){if(isHuman)return done();const box=qrBox('Robot değilim: timsahı halkanın içine sürükle',()=>{}),goal=45+Math.floor(Math.random()*45),track=document.createElement('div'),ring=document.createElement('i'),r=document.createElement('input');
+  track.style.cssText='position:relative;width:min(80vw,320px);height:56px';ring.style.cssText=`position:absolute;top:4px;width:44px;height:44px;border:3px dashed #4ade80;border-radius:50%;left:calc(${goal}% - ${goal*.5}px)`;
+  r.type='range';r.min=0;r.max=100;r.value=0;r.className='vy-croc';r.setAttribute('aria-label','Timsahı halkaya sürükle');
+  const st=document.createElement('style');st.textContent='.vy-croc{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;margin:0;background:linear-gradient(#333,#333) center/100% 4px no-repeat}.vy-croc::-webkit-slider-thumb{-webkit-appearance:none;width:50px;height:50px;border:0;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2750%27 height=%2750%27%3E%3Ctext y=%2740%27 font-size=%2740%27%3E🐊%3C/text%3E%3C/svg%3E") center/contain no-repeat}';
+  let moves=0;r.oninput=()=>moves++;r.onchange=()=>{if(moves>3&&Math.abs(r.value-goal)<=4){isHuman=true;box.close();done()}else{r.value=0;moves=0;box.h.textContent='Olmadı, tekrar dene.'}};
+  track.append(st,ring,r);box.body.append(track)}
  async function qrShow(){let un,timer,done=false;const box=qrInline('Telefonunda VYRA → Ayarlar → “QR okut” ile bu kodu tara',()=>{done=true;un?.();clearTimeout(timer)});
   try{await lib('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js','qrcode');await me.authStateReady();if(!me.currentUser)await U.signInAnonymously(me);
    const keys=await crypto.subtle.generateKey({...RSA,modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},false,['encrypt','decrypt']);
-   const id=crypto.randomUUID(),r=doc(db,'qrLogins',id),q=qrcode(0,'L');q.addData('vyraqr:'+id+':'+b64(await crypto.subtle.exportKey('spki',keys.publicKey)));q.make();
-   if(done)return;box.body.innerHTML=q.createImgTag(4,12);box.body.firstChild.style.cssText='width:220px;max-width:100%;border-radius:12px;height:auto;image-rendering:pixelated';
-   un=onSnapshot(r,async sn=>{const c=sn.data()?.data;if(!c||done)return;const code=new TextDecoder().decode(await crypto.subtle.decrypt(RSA,keys.privateKey,unb(c)));box.close();deleteDoc(r).catch(()=>{});enter(code)},()=>{box.h.textContent='QR bağlantısı kurulamadı.'});
+   const id=crypto.randomUUID(),r=doc(db,'qrLogins',id),q=qrcode(0,'M');q.addData('vyraqr:'+id+':'+b64(await crypto.subtle.exportKey('spki',keys.publicKey)));q.make();
+   if(done)return;box.body.innerHTML=qrArt(q);
+   un=onSnapshot(r,async sn=>{const c=sn.data()?.data;if(!c||done)return;const code=new TextDecoder().decode(await crypto.subtle.decrypt(RSA,keys.privateKey,unb(c)));box.close();deleteDoc(r).catch(()=>{});enter(code)},e=>{console.warn(e);box.h.textContent='QR bağlantısı kurulamadı ('+(e.code||e.message)+')'});
    timer=setTimeout(()=>{done=true;un();box.body.textContent='';box.h.textContent='Süre doldu. Kapatıp yeniden dene.'},120000)
   }catch(e){console.warn(e);box.h.textContent='QR oluşturulamadı.'}}
  async function qrScan(){let stream,off=false;const box=qrBox('Bilgisayardaki QR kodu göster',()=>{off=true;stream?.getTracks().forEach(t=>t.stop())});
@@ -188,7 +199,7 @@ async function logDevice(r){
     setTimeout(tick,250)};tick()
   }catch(e){console.warn(e);box.h.textContent='Kamera açılamadı. Kamera iznini kontrol et.'}}
  {const make=(t,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=fn;b.style.cssText='border:1px solid #444;border-radius:14px;padding:12px 20px;background:#1b1c22;color:#fff;font:600 15px system-ui';return b};
-  const link=make('▣ QR ile giriş',qrShow);link.id='va-qr';link.style.cssText='display:block;margin:12px auto 0;border:0;background:none;padding:8px 14px;color:#fff;font:700 15px system-ui';$('va-enter').after(link);
+  const link=make('▣ QR ile giriş',()=>human(qrShow));link.id='va-qr';link.style.cssText='display:block;margin:12px auto 0;border:0;background:none;padding:8px 14px;color:#fff;font:700 15px system-ui';$('va-enter').after(link);
   const scan=make('▣ QR okut',qrScan);scan.style.cssText+=';position:fixed;left:16px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:50';scan.hidden=true;document.body.append(scan);
   setInterval(()=>{const t=document.querySelector('nav [data-tab].on');scan.hidden=!(LS.vcode&&$('va-code').offsetParent===null&&t&&/ayar|setting/i.test(t.dataset.tab+t.getAttribute('aria-label')))},600)}
  async function enter(code){
@@ -262,7 +273,7 @@ let playing=false,liveCode='',nowOn=null;
     if(!s.metadata.fromCache)nowOn=x?.nowUid||null;
     if(playing&&!s.metadata.fromCache&&x?.nowUid&&x.nowUid!==me.currentUser?.uid){playing=false;document.querySelectorAll('video').forEach(v=>v.pause());document.querySelectorAll('iframe').forEach(f=>f.src='about:blank');window.vyraShowAdminMessage?.('İzleme diğer cihazında başlatıldı.')}if(!s.metadata.fromCache&&Array.isArray(x?.blockedUids)&&x.blockedUids.includes(me.currentUser?.uid)){delete LS.vcode;lock('Yönetici bu cihazın üyelik bağlantısını sıfırladı.');return}if(!s.metadata.fromCache&&(!x?.active||(x?.expiresAt&&expiryMs(x.expiresAt)<=Date.now()))){delete LS.vcode;lock(x?.active?'Üyeliğinin süresi doldu.':'Kodun kapatıldı.')}})];
 }
-const go=()=>{const c=$('va-code').value.trim().toUpperCase();if(!/^VYRA-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(c))return say('Kod biçimi hatalı.');say('Kontrol ediliyor…');enter(c)};
+const go=()=>{const c=$('va-code').value.trim().toUpperCase();if(!/^VYRA-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(c))return say('Kod biçimi hatalı.');human(()=>{say('Kontrol ediliyor…');enter(c)})};
 $('va-enter').onclick=go;$('va-code').onkeydown=e=>{if(e.key==='Enter')go()};
 const play=window.openBinge;
  document.addEventListener('click',()=>setTimeout(()=>{if(document.querySelector('#bingePlayer iframe'))takePlay()},800),true);
