@@ -76,10 +76,13 @@ d.onclose=()=>{io.disconnect();d.remove()};d.showModal();io.observe(end)}
 const continueRail=items=>items?.length?window.vxContinue('İzlemeye Devam Et',items,it=>(window.vxNow=it.type!=='series'?{k:'movie:'+it.id,title:it.title}:null,window.openBinge?.({id:it.id,type:it.type,title:it.title,poster:it.poster,position:it.position,duration:it.duration},it.season,it.episode))):null;
 function errCard(retry){const d=el('div','cerr');d.append(el('h3','','Katalog yüklenemedi'),el('p','','Sunucuya ulaşılamıyor. Bağlantını kontrol edip yeniden dene. Daha önce yüklenen katalog kayıtları önbellekten gösterilebilir; yerel kütüphanen etkilenmez.'),btn('Yeniden dene',retry,'nr'));return d}
 const staleBar=()=>{if(!net.stale)return null;const d=el('div','lostb stale');d.append(el('b','','Çevrimdışı katalog'),el('small','',`Katalog güncellenemedi. ${fmtD(net.stale)} tarihli önbellek gösteriliyor.`));return d};
+/* Haftalık öne çıkan afiş: 2 Ocak 2027 gecesine kadar ilk sırada, sonra kendiliğinden kalkar */
+const PROMO={k:'series:249522',id:'249522',type:'series',title:'Beast Games',year:'2024',genres:['Reality'],rating:'',overview:'',poster:'./assets/beast-games.jpg',backdrop:'./assets/beast-games.jpg',promo:true};
+function addPromo(list){if(Date.now()>=Date.parse('2027-01-03T00:00:00+03:00'))return;const rest=list.filter(x=>x.k!==PROMO.k);list.length=0;list.push({...PROMO},...rest)}
 function heroSlider(list,tag='Bugün gündemde'){const f=document.createDocumentFragment(),track=el('div','hs'),dots=el('div','hdots');let cur=0,hold=Date.now();
 list.forEach((it,n)=>{const sl=el('div','hsl'),art=el('div','ha2'),pic=el('picture'),wide=el('source'),i=el('img'),b=el('div','hb2');
-wide.media='(min-width:700px)';wide.srcset=it.backdrop;i.src=(it.backdrop||it.poster).replace('/w1280','/w780');i.alt='';if(n)i.loading='lazy';pic.append(wide,i);art.append(pic);
-b.append(el('h3','',it.title),el('p','vrank','#'+(n+1)+' · '+tag));const ch=el('div','chp');for(const t of[it.year,it.genres[0],it.rating?'★ '+it.rating:''])if(t)ch.append(el('span','',t));b.append(ch);if(it.overview)b.append(el('p','vdesc',it.overview));
+wide.media='(min-width:700px)';wide.srcset=it.backdrop;i.src=(it.backdrop||it.poster).replace('/w1280','/w780');i.alt='';if(n)i.loading='lazy';pic.append(wide,i);art.append(pic);if(it.promo){sl.classList.add('promo');art.onclick=()=>openCat(it)}
+b.append(el('h3','',it.title),el('p','vrank','#'+(list[0].promo?n:n+1)+' · '+tag));const ch=el('div','chp');for(const t of[it.year,it.genres[0],it.rating?'★ '+it.rating:''])if(t)ch.append(el('span','',t));b.append(ch);if(it.overview)b.append(el('p','vdesc',it.overview));
 const a=el('div','ha'),w=ibtn('info','Detaylar',()=>openCat(it),'pl'),label=()=>watchSet.has(it.k)?'✓ Kaydedildi':'Kaydet',wb=btn(label(),async()=>{await toggleWatch(it);wb.textContent=label()},'rs');
 a.append(w,wb);b.append(a);sl.append(art,b);track.append(sl);
 const d=btn('',()=>go(n),n?'':'on');d.setAttribute('aria-label',(n+1)+'. öneri: '+it.title);dots.append(d)});
@@ -131,6 +134,7 @@ window.vyNext=vyNext;
 async function paintHome(data,my){const h=$('home');
 const{v,trend,continueItems,recentItems,wl}=data,[pm,ps]=v,feat=inter(v[2],v[3]);
 h.textContent='';h.dataset.ok=1;hAt=Date.now();const slides=trend.length?trend:[...feat,...pm,...ps].filter(x=>x.backdrop).slice(0,6),hero=slides[0],top=el('section','hm');
+ addPromo(slides);
 if(hero){top.append(heroSlider(slides,trend.length?'Bugün gündemde':'Öne çıkan'));h.append(top)}else h.append(el('div','cerr'));
 const bar=staleBar();if(bar)h.append(bar);const add=f=>{if(f)h.append(f)};add(continueRail(continueItems));add(recentRail(recentItems));
 const saved=await window.vySaved().catch(()=>null);if(my!==hTurn)return;add(saved);

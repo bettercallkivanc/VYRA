@@ -11405,3 +11405,10 @@ html.calm .hcard, html.calm .stage * { animation:none !important }
 
 /* İzleme sayfasındaki İndirilenler kısayolu */
 #offline>.dl-go{display:block!important;width:100%;margin:18px 0}
+
+/* Haftalık afiş: yazısız, kırpılmadan; yalnızca düğmeler */
+#home .hs .hsl.promo .ha2{aspect-ratio:941/1420!important;max-height:none!important;height:auto!important;cursor:pointer}
+#home .hs .hsl.promo .ha2 img{object-fit:cover;object-position:50% 0!important;-webkit-mask:linear-gradient(#000 92%,#0000)!important;mask:linear-gradient(#000 92%,#0000)!important}
+#home .hs .hsl.promo .ha2::before{display:none}
+#home .hs .hsl.promo .hb2>:not(.ha){display:none!important}
+@media(min-width:700px){#home .hs .hsl.promo .ha2{aspect-ratio:auto!important;height:82svh!important}#home .hs .hsl.promo .ha2 img{object-fit:contain}}
