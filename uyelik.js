@@ -161,7 +161,7 @@ async function logDevice(r){
  const lib=(u,n)=>window[n]?Promise.resolve():new Promise((ok,no)=>{const x=document.createElement('script');x.src=u;x.onload=ok;x.onerror=no;document.head.append(x)});
  const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),unb=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),RSA={name:'RSA-OAEP',hash:'SHA-256'};
  function qrBox(title,stop){const d=document.createElement('div'),h=document.createElement('p'),body=document.createElement('div'),x=document.createElement('button');
-  d.style.cssText='position:fixed;inset:0;z-index:10080;background:#050507;color:#fff;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;font:500 16px system-ui';
+  d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#050507;color:#fff;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;font:500 16px system-ui';
   h.textContent=title;x.textContent='Kapat';x.type='button';x.style.cssText='border:0;border-radius:14px;padding:12px 28px;font:600 15px system-ui';
   const close=()=>{stop();d.remove()};x.onclick=close;d.append(h,body,x);document.body.append(d);return{body,h,close}}
  function qrInline(title,stop){const hide=[$('va-code'),$('va-enter'),$('va-qr')],d=document.createElement('div'),x=document.createElement('button'),h=document.createElement('p'),body=document.createElement('div');
