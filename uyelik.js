@@ -896,30 +896,42 @@ if(LS.vcode)enter(LS.vcode);
 let obBusy=false;
 window.vyraProfileSync=async d=>{if(d.banned)return;const unnamed=!d.profileName||d.profileName==='Profilim';
  if(d.nameRev&&localStorage.getItem('vyra-namerev')!==String(d.nameRev)){localStorage.setItem('vyra-namerev',d.nameRev);delete localStorage.vyraNameLock;if(unnamed)localStorage.removeItem('vyra-setup');else toast('Profil adın yönetici tarafından güncellendi.')}
- if(!unnamed||localStorage.getItem('vyra-setup')||obBusy)return;obBusy=true;
+ if(!unnamed||localStorage.getItem('vyra-setup')||obBusy){if(!obBusy){while(!auth.hidden)await new Promise(r=>setTimeout(r,800));tour()}return}obBusy=true;
  while(!auth.hidden)await new Promise(r=>setTimeout(r,800));
  await loadAvatars();onboard(d)};
 function onboard(d){const layer=el('div'),card=el('div','ob-card');layer.id='vyra-onboard';layer.append(card);document.body.append(layer);
- const vip=window.vyraMembership?.type==='unlimited';let step=0,name='',pic=d.profileAvatar||profileAvatars[0].src,frame=vip?'sinirsiz':'uye';
- const draw=()=>{card.textContent='';const dots=el('div','ob-dots');for(let i=0;i<5;i++)dots.append(el('i',i<=step?'on':''));
-  const head=(t,p)=>card.append(el('h2','',t),el('p','',p)),next=(t,fn)=>{const b=el('button','ob-next',t);b.type='button';b.onclick=fn||(()=>{step++;draw()});card.append(b);return b};card.append(dots);
-  if(step===0){card.append(el('div','ob-badge',vip?'♛':'✦'));head('Tebrikler',vip?'Unlimited Edition ayrıcalığına sahipsin. Sana özel altın çerçeve açıldı.':'VYRA üyesi oldun. Profilini bir dakikada hazırlayalım.');next('Profilimi oluştur')}
-  if(step===1){head('Fotoğrafını seç','Seni en iyi anlatanı seç veya galerinden ekle.');card.append(preview('',pic));const g=el('div','ob-grid');
+ const vip=window.vyraMembership?.type==='unlimited';let step=0,name='',pic='';
+ const draw=()=>{card.textContent='';const dots=el('div','ob-dots');for(let i=0;i<3;i++)dots.append(el('i',i<=step?'on':''));card.append(dots);
+  const head=(t,p)=>card.append(el('h2','',t),el('p','',p)),next=(t,fn)=>{const b=el('button','ob-next',t);b.type='button';b.onclick=fn;card.append(b);return b};
+  if(step===0){const l=el('img','ob-logo');l.src=$('logo').src;l.alt='VYRA';card.append(l);head('VYRA’ya hoş geldin',vip?'♛ Unlimited Edition üyeliğin aktif.':'✓ Üyeliğin aktif. Profilini hazırlayalım.');next('Başla',()=>{step=1;draw()})}
+  if(step===1){head('Kullanıcı adını seç','Dikkat: adını yalnızca bir kez seçebilirsin, sonradan değiştiremezsin.');const i=el('input');i.maxLength=24;i.placeholder='Kullanıcı adın';i.value=name;card.append(i);
+   const b=next('Devam',()=>{step=2;draw()});i.oninput=()=>{name=i.value.trim();b.disabled=name.length<2||name==='Profilim'};i.oninput()}
+  if(step===2){head('Profil fotoğrafını seç','Devam etmek için birini seç veya galerinden ekle.');if(pic)card.append(preview('',pic));const g=el('div','ob-grid');
    for(const a of profileAvatars){if(!a.src)continue;const b=el('button',a.src===pic?'on':''),im=el('img');b.type='button';im.src=a.src;im.alt=a.name;b.append(im);b.onclick=()=>{pic=a.src;draw()};g.append(b)}
-   const add=el('button','','+'),file=el('input');add.type='button';file.type='file';file.accept='image/*';file.onchange=()=>{if(file.files[0])cropPhoto(file.files[0],src=>{pic=src;draw()})};add.onclick=()=>file.click();g.append(add);card.append(g);next('Devam')}
-  if(step===2){head('Adın ne?','Bu adı yalnızca bir kez değiştirebilirsin.');const i=el('input');i.maxLength=24;i.placeholder='Profil adın';i.value=name;card.append(i);
-   const b=next('Devam');i.oninput=()=>{name=i.value.trim();b.disabled=name.length<2||name==='Profilim'};i.oninput()}
-  if(step===3){head('Çerçeveni seç','İzledikçe yenileri açılır.');const g=el('div','vf-grid');for(const [id,title,,,open] of FRAMES){if(id==='admin'||!open())continue;const b=el('button','vf-item'+(id===frame?' on':''));b.type='button';b.append(preview(id,pic),document.createTextNode(title));b.onclick=()=>{frame=id;draw()};g.append(b)}card.append(g);next('Devam')}
-  if(step===4){card.append(preview(frame,pic));head(name,vip?'♛ Unlimited Edition üyesi':'✦ VYRA üyesi');const b=next('VYRA’ya başla',async()=>{b.disabled=true;
-    try{await updateDoc(ref,{profileName:name,profileAvatar:pic,lastSeen:now()});updateDoc(ref,{profileFrame:frame}).catch(()=>{});localStorage.setItem('vyra-setup','1');localStorage.vyraNameLock='1';localStorage.setItem('vyra-frame',frame);
-     const p=$('profileBtn');if(p){avatarRender(p,pic);p.classList.add('profile-avatar');applyFrame(p,frame)}layer.remove();obBusy=false}catch(e){toast(err(e),true);b.disabled=false}})}};
+   const add=el('button','','+'),file=el('input');add.type='button';file.type='file';file.accept='image/*';file.onchange=()=>{if(file.files[0])cropPhoto(file.files[0],src=>{pic=src;draw()})};add.onclick=()=>file.click();g.append(add);card.append(g);
+   const b=next('Profilimi kaydet',async()=>{b.disabled=true;try{await updateDoc(ref,{profileName:name,profileAvatar:pic,lastSeen:now()});localStorage.setItem('vyra-setup','1');localStorage.vyraNameLock='1';
+     const p=$('profileBtn');if(p){avatarRender(p,pic);p.classList.add('profile-avatar')}layer.remove();obBusy=false;tour()}catch(e){toast(err(e),true);b.disabled=false}});b.disabled=!pic}};
  draw()}
+function tour(){if(localStorage.getItem('vyra-tour'))return;
+ const items=[...document.querySelectorAll('#profileBtn,header button,nav button')].filter((b,i,a)=>a.indexOf(b)===i&&b.getBoundingClientRect().width>0);if(!items.length)return;
+ const text=b=>{const s=(b.id+' '+(b.dataset.tab||'')+' '+(b.getAttribute('aria-label')||'')).toLowerCase();
+  if(s.includes('profilebtn'))return'Profilin burada.';if(s.includes('ayar')||s.includes('setting'))return'Ayarlar: uygulama ayarların burada. Güncellemeleri de buradan yapabilirsin.';
+  if(s.includes('bildirim')||s.includes('bell')||s.includes('notif'))return'Bildirimlerin buraya gelir.';if(s.includes('home'))return'Ana sayfaya buradan dönersin.';
+  const n=b.getAttribute('aria-label')||b.textContent.trim();return n?n+' bölümüne buradan girersin.':'Bu bölüme buradan girersin.'};
+ const box=el('div'),ring=el('i'),tip=el('div'),p=el('p'),nx=el('button','','İleri'),skip=el('button','vt-skip','Atla');box.id='vyra-tour';tip.append(p,nx);box.append(ring,tip,skip);document.body.append(box);let n=0;
+ const end=()=>{localStorage.setItem('vyra-tour','1');box.remove()};skip.onclick=end;
+ const show=()=>{const r=items[n].getBoundingClientRect(),s=Math.max(r.width,r.height)+12;Object.assign(ring.style,{width:s+'px',height:s+'px',left:r.left+r.width/2-s/2+'px',top:r.top+r.height/2-s/2+'px'});
+  tip.style.top=r.top+r.height/2+s/2+16+'px';p.textContent='↑ '+text(items[n]);nx.textContent=n===items.length-1?'Bitir':'İleri'};
+ nx.onclick=()=>{++n<items.length?show():end()};show()}
 document.head.append(Object.assign(document.createElement('style'),{textContent:`
 .vf-grid{grid-template-columns:repeat(2,1fr)!important}.vf-sum{color:#b9a4ff;font:600 13px system-ui}
 .pv{position:relative;display:block;width:104px;height:104px;flex:none}.pv svg{width:100%;height:100%;overflow:visible}
 .pv em{position:absolute;inset:14px;border-radius:50%;display:grid;place-items:center;padding:6px;background:#000b;color:#fff;font:600 9.5px/1.3 system-ui;text-align:center}
-#vc{z-index:10070!important}#vyra-onboard{position:fixed;inset:0;z-index:10060;overflow:auto;display:grid;padding:max(24px,env(safe-area-inset-top)) 18px;background:radial-gradient(circle at 50% 0,#231b42,#050507 60%);color:#fff;font-family:system-ui;text-align:center}
+#vc{z-index:10070!important}#vyra-onboard{position:fixed;inset:0;z-index:10060;overflow:auto;display:grid;padding:max(24px,env(safe-area-inset-top)) 18px;background:radial-gradient(circle at 50% 0,#1b1c22,#030304 65%);color:#fff;font-family:system-ui;text-align:center}
 .ob-card{margin:auto;width:100%;max-width:380px;display:flex;flex-direction:column;align-items:center;gap:14px}.ob-card h2{margin:0;font-size:30px}.ob-card p{margin:0;color:#a5a5b2;line-height:1.45}
+.ob-logo{width:220px;filter:drop-shadow(0 12px 24px #000)}
+#vyra-tour{position:fixed;inset:0;z-index:10065;color:#fff;font:500 16px/1.45 system-ui;text-align:center}#vyra-tour i{position:fixed;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 200vmax #000c}
+#vyra-tour div{position:fixed;left:24px;right:24px}#vyra-tour button{border:0;border-radius:14px;padding:12px 28px;background:#fff;color:#000;font:600 15px system-ui}#vyra-tour .vt-skip{position:fixed;right:18px;bottom:calc(24px + env(safe-area-inset-bottom));background:#2a2a30;color:#fff}
 .ob-dots{display:flex;gap:6px}.ob-dots i{width:24px;height:4px;border-radius:4px;background:#2a2a33}.ob-dots i.on{background:#a88dff}
 .ob-badge{width:120px;height:120px;border-radius:36px;display:grid;place-items:center;font-size:56px;background:linear-gradient(145deg,#34304a,#0b0a10);box-shadow:inset 0 1px 0 #fff4,0 20px 50px #7c5cff55}
 .ob-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%}.ob-grid button{aspect-ratio:1;padding:0;border:2px solid #ffffff1a;border-radius:50%;overflow:hidden;background:#15151b;color:#fff;font-size:24px}.ob-grid button.on{border-color:#a88dff;box-shadow:0 0 18px #7c5cff}.ob-grid img{width:100%;height:100%;object-fit:cover}
