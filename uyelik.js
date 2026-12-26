@@ -157,6 +157,35 @@ async function logDevice(r){
    await updateDoc(r,ip?{model,ip,ipLog:[ip,...old.filter(x=>x!==ip)].slice(0,8)}:{model});
   }catch(e){console.warn('Cihaz bilgisi kaydedilemedi',e)}
  }
+ /* QR ile giriş: bilgisayar QR gösterir, giriş yapmış telefon okutup onaylar; kod RSA ile şifreli gider */
+ const lib=(u,n)=>window[n]?Promise.resolve():new Promise((ok,no)=>{const x=document.createElement('script');x.src=u;x.onload=ok;x.onerror=no;document.head.append(x)});
+ const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),unb=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),RSA={name:'RSA-OAEP',hash:'SHA-256'};
+ function qrBox(title,stop){const d=document.createElement('div'),h=document.createElement('p'),body=document.createElement('div'),x=document.createElement('button');
+  d.style.cssText='position:fixed;inset:0;z-index:10080;background:#050507;color:#fff;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;font:500 16px system-ui';
+  h.textContent=title;x.textContent='Kapat';x.type='button';x.style.cssText='border:0;border-radius:14px;padding:12px 28px;font:600 15px system-ui';
+  const close=()=>{stop();d.remove()};x.onclick=close;d.append(h,body,x);document.body.append(d);return{body,h,close}}
+ async function qrShow(){let un,timer,done=false;const box=qrBox('Telefonunda VYRA → Ayarlar → “QR okut” ile bu kodu tara',()=>{done=true;un?.();clearTimeout(timer)});
+  try{await lib('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js','qrcode');await me.authStateReady();if(!me.currentUser)await U.signInAnonymously(me);
+   const keys=await crypto.subtle.generateKey({...RSA,modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},false,['encrypt','decrypt']);
+   const id=crypto.randomUUID(),r=doc(db,'qrLogins',id),q=qrcode(0,'L');q.addData('vyraqr:'+id+':'+b64(await crypto.subtle.exportKey('spki',keys.publicKey)));q.make();
+   if(done)return;box.body.innerHTML=q.createImgTag(4,12);box.body.firstChild.style.cssText='width:min(80vw,340px);height:auto;image-rendering:pixelated';
+   un=onSnapshot(r,async sn=>{const c=sn.data()?.data;if(!c||done)return;const code=new TextDecoder().decode(await crypto.subtle.decrypt(RSA,keys.privateKey,unb(c)));box.close();deleteDoc(r).catch(()=>{});enter(code)},()=>{box.h.textContent='QR bağlantısı kurulamadı.'});
+   timer=setTimeout(()=>{done=true;un();box.body.textContent='';box.h.textContent='Süre doldu. Kapatıp yeniden dene.'},120000)
+  }catch(e){console.warn(e);box.h.textContent='QR oluşturulamadı.'}}
+ async function qrScan(){let stream,off=false;const box=qrBox('Bilgisayardaki QR kodu göster',()=>{off=true;stream?.getTracks().forEach(t=>t.stop())});
+  try{await lib('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js','jsQR');stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+   if(off){stream.getTracks().forEach(t=>t.stop());return}
+   const v=document.createElement('video'),c=document.createElement('canvas');v.playsInline=true;v.muted=true;v.srcObject=stream;v.style.width='min(85vw,360px)';box.body.append(v);await v.play();
+   const tick=async()=>{if(off)return;if(v.videoWidth){c.width=v.videoWidth;c.height=v.videoHeight;const g=c.getContext('2d');g.drawImage(v,0,0);
+     const m=/^vyraqr:([\w-]{36}):([A-Za-z0-9+/=]+)$/.exec(jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height)?.data||'');
+     if(m){box.close();if(!confirm('Bu cihaz senin üyeliğinle giriş yapacak. QR kodu sana başkası gönderdiyse İptal’e bas. Onaylıyor musun?'))return;
+      try{const key=await crypto.subtle.importKey('spki',unb(m[2]),RSA,false,['encrypt']);await setDoc(doc(db,'qrLogins',m[1]),{data:b64(await crypto.subtle.encrypt(RSA,key,new TextEncoder().encode(LS.vcode)))});toast('Giriş onaylandı')}catch(e){console.warn(e);toast('Onay gönderilemedi',true)}return}}
+    setTimeout(tick,250)};tick()
+  }catch(e){console.warn(e);box.h.textContent='Kamera açılamadı. Kamera iznini kontrol et.'}}
+ {const make=(t,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=fn;b.style.cssText='border:1px solid #444;border-radius:14px;padding:12px 20px;background:#1b1c22;color:#fff;font:600 15px system-ui';return b};
+  $('va-code').after(make('QR ile giriş yap',qrShow));
+  const scan=make('▣ QR okut',qrScan);scan.style.cssText+=';position:fixed;left:16px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:50';scan.hidden=true;document.body.append(scan);
+  setInterval(()=>{const t=document.querySelector('nav [data-tab].on');scan.hidden=!(LS.vcode&&$('va-code').offsetParent===null&&t&&/ayar|setting/i.test(t.dataset.tab+t.getAttribute('aria-label')))},600)}
  async function enter(code){
  try{
   await me.authStateReady();
