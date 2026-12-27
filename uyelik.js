@@ -1019,7 +1019,17 @@ window.vyraOpenProfile=async()=>{
  meta.querySelector('.dc-time')?.remove();
  {const un=window.vyraMembership?.type==='unlimited',b=el('div','dc-badge'),t=el('div');
   t.append(el('b','',un?'UNLIMITED':'PREMIUM'),el('small','',un?'Süresiz Üyelik':left>=0&&left<3650?`Bitimine ${left} gün`:'Aktif üyelik'));b.append(el('em','',un?'∞':'★'),t);meta.children[1]?.remove();title.after(b);title.classList.toggle('un',un);
-  meta.querySelectorAll('.dc-stats span').forEach((x,i)=>x.prepend(ico(['M8 5l11 7-11 7z','M4 5h16v14H4zM8 5v14M16 5v14','M3 5h18v12H3zM8 21h8'][i])))}
+  /* kart: banner arkada siyaha erir; isim solda, fotoğraf sağda */
+  current.classList.add('pk');meta.querySelector('.dc-time')?.remove();
+  const type=window.vyraMembership?.type;title.nextElementSibling.replaceWith(el('small','pk-plan',type==='unlimited'?'Sınırsız üyelik':type==='legacy'?'Aktif üyelik':'Aylık üyelik'));
+  stats.textContent='';for(const[v,n]of[[kind('movie'),'Film'],[kind('series'),'Dizi'],[Math.floor(hours()),'Saat']]){const c=el('span');c.append(el('b','',String(v)),el('small','',n));stats.append(c)}
+  const av=el('div','pk-av'),plus=el('button','pk-plus','+');plus.type='button';plus.setAttribute('aria-label','Profil fotoğrafı değiştir');av.append(big,plus);current.append(av);
+  const use=src=>{chosen=src;avatarRender(big,src);avatarRender($('profileBtn'),src);applyFrame($('profileBtn'),frame);data.profileAvatar=src;updateDoc(ref,{profileAvatar:src}).catch(()=>toast('Fotoğraf kaydedilemedi',true))};
+  plus.onclick=e=>{e.stopPropagation();const o=el('div','pk-sheet'),box=el('div'),g=el('div','pk-grid'),pick=el('input');pick.type='file';pick.accept='image/*';
+   const gal=el('button','pk-gal','+');gal.type='button';gal.append(el('small','','Galeriden ekle'));gal.onclick=()=>pick.click();g.append(gal);
+   pick.onchange=()=>{const f=pick.files[0];if(f){o.remove();cropPhoto(f,src=>{own=src;try{localStorage.setItem('vyra-photo',src)}catch{}use(src)})}};
+   for(const p of own?[{name:'Fotoğrafım',src:own},...profileAvatars]:profileAvatars){const t=el('button',p.src===chosen?'on':''),im=el('img');t.type='button';t.setAttribute('aria-label',p.name);im.src=p.src;im.alt='';im.loading='lazy';t.append(im);t.onclick=()=>{use(p.src);o.remove()};g.append(t)}
+   box.append(el('h3','','Profil fotoğrafı'),g);o.append(box);o.onclick=ev=>{if(ev.target===o)o.remove()};document.body.append(o)};}
  let lastFocus;const sheet=(titleText,cls)=>{const o=el('div','ps '+cls),box=el('div','ps-box'),h=el('div','ps-head'),x=el('button','ps-x','×');x.type='button';x.setAttribute('aria-label','Kapat');h.append(el('h3','',titleText),x);box.append(h);o.append(box);lastFocus=x;return{o,box,x}};
  let mine=new Set();const need=p=>Math.max(1,Math.round(p.price/20)),open=(id,p)=>mine.has(id)||hours()>=need(p);
  const load=async()=>{const d=(await getDoc(doc(db,'codes',LS.vcode))).data()||{};mine=new Set(d.owned||[])};
@@ -1062,7 +1072,7 @@ window.vyraOpenProfile=async()=>{
  const note=el('p','vp-note','Profil adı, avatarın ve son açtığın içerikler bu üyelik cihazına kaydedilir. Oynatma konumunu oynatıcı hatırlar.');
  const actions=el('div','vp-actions'),cancel=el('button','','Kapat'),save=el('button','vp-save','Kaydet');cancel.type=save.type='button';cancel.onclick=()=>layer.remove();
  save.onclick=async()=>{const profileName=name.value.trim()||'Profilim';if(profileName.length>24){toast('Profil adı en fazla 24 karakter olabilir.',true);return}save.disabled=true;save.textContent='Kaydediliyor…';try{await updateDoc(ref,{profileName,profileAvatar:chosen,lastSeen:now()});if(profileName!==(data.profileName||'Profilim'))localStorage.vyraNameLock='1';data.profileName=profileName;data.profileAvatar=chosen;data.profileFrame=frame;markAdmin();localStorage.setItem('vyra-frame',frame);applyFrame($('profileBtn'),frame);localStorage.setItem('vyra-banner',banner);data.profileBanner=banner;updateDoc(ref,{profileBanner:banner}).catch(()=>{});localStorage.setItem('vyra-card',JSON.stringify(look));data.profileCard=look;updateDoc(ref,{profileCard:look}).catch(()=>{});updateDoc(ref,{profileFrame:frame}).catch(()=>{});avatarRender(big,chosen);meta.querySelector('b').textContent=profileName;const pb=$('profileBtn');if(pb){avatarRender(pb,chosen);pb.classList.add('profile-avatar');pb.setAttribute('aria-label',profileName+' profili')}toast('Profil kaydedildi.');keepProfile();layer.remove()}catch(e){toast(err(e)+' Profil alanları için Firestore cihaz güncelleme kuralına izin vermeli.',true);save.disabled=false;save.textContent='Tekrar dene'}};
- actions.append(cancel,save);card.append(head,current,nameLabel,name,photos,links,rankLabel,rankBox,note,actions);layer.append(card);layer.addEventListener('click',e=>{if(e.target===layer)layer.remove()});document.body.append(layer);
+ actions.append(cancel,save);card.append(head,current,nameLabel,name,links,rankLabel,rankBox,note,actions);layer.append(card);layer.addEventListener('click',e=>{if(e.target===layer)layer.remove()});document.body.append(layer);
 };
 $('profileBtn')?.addEventListener('click',()=>window.vyraOpenProfile?.());
 /* Kayıtlı profil her açılışta üst butona geri yüklenir: önce cihazdaki kopya, sonra Firestore */
@@ -1183,3 +1193,49 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
 .mz-info progress{width:100%;height:5px;accent-color:#ffd166}
 .mz-act{min-height:40px;padding:8px 14px;border:0;border-radius:11px;background:#5865f2;color:#fff;font:700 13px system-ui}
 .mz-act:disabled{background:#ffffff14;color:#c3c6d4}`}));
+document.head.append(Object.assign(document.createElement('style'),{textContent:`
+.ps-store .mz-art{display:block;position:relative;width:100%;flex:none}
+.ps-store .mz-art>.pv,.ps-store .mz-art>.ps-art{position:absolute;inset:10px;width:auto;height:auto;padding:0}
+.ps-store .mz-art>.ps-art{display:flex;align-items:center;justify-content:center}
+.ps-store .ps-box{overflow-y:auto}
+.ps-store .ps-head{position:sticky;top:0;z-index:7;flex:none;min-height:52px;background:#1b1c2af2}
+.ps-store .ps-coin{position:sticky;top:14px;z-index:8;align-self:flex-end;margin:-38px 50px 16px 0}
+.ps-store .ps-body{flex:none;overflow:visible}
+.ps-store .mz-jump{top:52px}
+.ps-store .mz-sec{scroll-margin-top:110px}`}));
+
+document.head.append(Object.assign(document.createElement('style'),{textContent:`
+html body :is(#vyra-profile-card,.dc-full) .vp-current.dc.pk{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center!important;padding:112px 18px 20px!important;min-height:0;border:0;border-radius:28px;background:#050506;box-shadow:0 20px 44px -20px #000;text-align:left}
+html body .vp-current.pk::before,html body .vp-current.pk::after{content:none}
+html body .vp-current.pk>.bn{inset:0 0 auto;height:235px;border-radius:28px 28px 0 0;-webkit-mask-image:linear-gradient(#000 45%,#0000);mask-image:linear-gradient(#000 45%,#0000)}
+html body :is(#vyra-profile-card,.dc-full) .vp-current.pk>.dc-body{grid-area:1/1;background:none;padding:0;border-radius:0;gap:3px;min-width:0;text-shadow:0 2px 10px #000}
+html body :is(#vyra-profile-card,.dc-full) .pk .dc-name{margin:0;font-size:30px;line-height:1.2}
+html body :is(#vyra-profile-card,.dc-full) .pk .pk-plan{color:#a7a8b0;font:500 13px system-ui;letter-spacing:0}
+.pk .dc-stats{display:flex!important;justify-content:flex-start;gap:24px;margin-top:14px;padding:0;background:none;border:0;box-shadow:none}
+.pk .dc-stats span{display:flex;flex:none;flex-direction:column;align-items:flex-start;padding:0;background:none;border:0}
+html body .pk .dc-stats b{color:#fff;font:800 20px system-ui}html body .pk .dc-stats small{color:#8d8e97;font:500 12px system-ui}
+.pk-av{grid-area:1/2;position:relative;width:108px;height:108px;margin:6px}
+html body .pk-av>.vp-big{width:108px!important;height:108px!important;margin:0!important;border-radius:50%}
+.pk-av>.vp-big:not(.vf){border:3px solid #fff;overflow:hidden}
+.pk-plus{position:absolute;right:-2px;bottom:-2px;z-index:6;width:32px;height:32px;border:3px solid #050506;border-radius:50%;background:#20c4ee;color:#fff;font:700 20px/1 system-ui;padding:0}
+.pk-sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:#000a}
+.pk-sheet>div{width:min(520px,100%);max-height:70%;overflow-y:auto;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 20px);border-radius:26px 26px 0 0;background:#111216;color:#fff}
+.pk-sheet h3{margin:0 0 14px;font:700 17px system-ui}
+.pk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pk-grid button{aspect-ratio:1;padding:0;overflow:hidden;border:2px solid transparent;border-radius:50%;background:#1d1f26;color:#fff}
+.pk-grid button.on{border-color:#20c4ee}.pk-grid img{width:100%;height:100%;object-fit:cover}
+.pk-grid .pk-gal{font:300 26px/1 system-ui;border:2px dashed #ffffff55}.pk-gal small{display:block;margin-top:4px;font:600 9px system-ui}`}));
+document.head.append(Object.assign(document.createElement('style'),{textContent:`
+html body .vp-current.pk>.dc-body,html body .vp-current.pk>.pk-av{position:relative;z-index:2}
+html body :is(#vyra-profile-card,.dc-full) .vp-current.pk .pk-plan{display:block!important;margin:0}
+html body :is(#vyra-profile-card,.dc-full) .pk-av>.vp-big{border-radius:50%!important;padding:0!important}
+.pk-av>.vp-big>img{width:100%!important;height:100%!important;border-radius:50%!important;object-fit:cover}
+html body .pk-av>.pk-plus{min-width:32px;min-height:32px;height:32px}`}));
+document.head.append(Object.assign(document.createElement('style'),{textContent:`
+html body :is(#vyra-profile-card,.dc-full) .vp-current.dc.pk{overflow:hidden!important;border-radius:28px!important}
+html body :is(#vyra-profile-card,.dc-full) .pk .dc-name{font-size:26px}
+html body :is(#vyra-profile-card,.dc-full) .pk .dc-name::after{width:18px!important;height:18px!important;margin:0 0 0 6px!important;font-size:11px!important;line-height:18px!important;vertical-align:middle}
+html body .pk .dc-stats small{color:#b4b5be}`}));
+document.head.append(Object.assign(document.createElement('style'),{textContent:`
+.pk-sheet{z-index:2147483000}
+html body .pk-grid .pk-gal{display:flex;flex-direction:column;align-items:center;justify-content:center}`}));
