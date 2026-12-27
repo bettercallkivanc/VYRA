@@ -1008,8 +1008,7 @@ window.vyraOpenProfile=async()=>{
   const done=()=>{mark.replaceWith(current);o.remove()};x.onclick=done;
   ok.onclick=()=>{localStorage.setItem('vyra-frame',frame);localStorage.setItem('vyra-banner',banner);localStorage.setItem('vyra-card',JSON.stringify(look));Object.assign(data,{profileFrame:frame,profileBanner:banner,profileCard:look});applyFrame($('profileBtn'),frame);for(const u of[{profileFrame:frame},{profileBanner:banner},{profileCard:look}])updateDoc(ref,u).catch(()=>{});done();toast('Profilin güncellendi')};
   box.append(stage,nav,body,ok);layer.append(o);show('style')};
- const openActivity=()=>{const{o,box,x}=sheet('Aktivite','ps-act'),body=el('div','ps-body');body.append(historyTitle,historyBox,rankLabel,rankBox);box.append(body);x.onclick=()=>o.remove();layer.append(o)};
- const links=el('div','ps-links');for(const[n,d,fn]of[['Mağaza','M4 9l2-5h12l2 5M5 9v11h14V9M9 20v-6h6v6',openStore],['Aktivite','M3 12h4l3-8 4 16 3-8h4',openActivity]]){const b=el('button','',n);b.type='button';b.prepend(ico(d));b.onclick=fn;links.append(b)}
+ const links=el('div','ps-links');for(const[n,d,fn]of[['Mağaza','M4 9l2-5h12l2 5M5 9v11h14V9M9 20v-6h6v6',openStore]]){const b=el('button','',n);b.type='button';b.prepend(ico(d));b.onclick=fn;links.append(b)}
  const rankLabel=el('label','','En aktif üyeler'),rankBox=el('div','vr-box');drawRank(rankBox);
  const historyTitle=el('h3','vp-history-title','İzlemeye Devam Et');
  const historyBox=el('div','vp-history');
@@ -1018,7 +1017,7 @@ window.vyraOpenProfile=async()=>{
  const note=el('p','vp-note','Profil adı, avatarın ve son açtığın içerikler bu üyelik cihazına kaydedilir. Oynatma konumunu oynatıcı hatırlar.');
  const actions=el('div','vp-actions'),cancel=el('button','','Kapat'),save=el('button','vp-save','Kaydet');cancel.type=save.type='button';cancel.onclick=()=>layer.remove();
  save.onclick=async()=>{const profileName=name.value.trim()||'Profilim';if(profileName.length>24){toast('Profil adı en fazla 24 karakter olabilir.',true);return}save.disabled=true;save.textContent='Kaydediliyor…';try{await updateDoc(ref,{profileName,profileAvatar:chosen,lastSeen:now()});if(profileName!==(data.profileName||'Profilim'))localStorage.vyraNameLock='1';data.profileName=profileName;data.profileAvatar=chosen;data.profileFrame=frame;markAdmin();localStorage.setItem('vyra-frame',frame);applyFrame($('profileBtn'),frame);localStorage.setItem('vyra-banner',banner);data.profileBanner=banner;updateDoc(ref,{profileBanner:banner}).catch(()=>{});localStorage.setItem('vyra-card',JSON.stringify(look));data.profileCard=look;updateDoc(ref,{profileCard:look}).catch(()=>{});updateDoc(ref,{profileFrame:frame}).catch(()=>{});avatarRender(big,chosen);meta.querySelector('b').textContent=profileName;const pb=$('profileBtn');if(pb){avatarRender(pb,chosen);pb.classList.add('profile-avatar');pb.setAttribute('aria-label',profileName+' profili')}toast('Profil kaydedildi.');keepProfile();layer.remove()}catch(e){toast(err(e)+' Profil alanları için Firestore cihaz güncelleme kuralına izin vermeli.',true);save.disabled=false;save.textContent='Tekrar dene'}};
- actions.append(cancel,save);card.append(head,current,nameLabel,name,photos,links,actions);layer.append(card);layer.addEventListener('click',e=>{if(e.target===layer)layer.remove()});document.body.append(layer);
+ actions.append(cancel,save);card.append(head,current,nameLabel,name,photos,links,rankLabel,rankBox,note,actions);layer.append(card);layer.addEventListener('click',e=>{if(e.target===layer)layer.remove()});document.body.append(layer);
 };
 $('profileBtn')?.addEventListener('click',()=>window.vyraOpenProfile?.());
 /* Kayıtlı profil her açılışta üst butona geri yüklenir: önce cihazdaki kopya, sonra Firestore */

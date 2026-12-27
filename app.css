@@ -11598,3 +11598,4 @@ html .vp-current.dc{flex:0 0 auto;padding:64px 12px 12px!important;gap:6px}
 .dc-name.un::after{content:"✓";display:inline-grid;place-items:center;width:22px;height:22px;margin-left:8px;border-radius:50%;background:#e9c46a;color:#1b1508;font:900 13px system-ui;vertical-align:middle;text-shadow:none}
 .vpro .dc-badge small{color:#e9c46a}
 @media (max-height:780px){#vyra-profile-card .vp-current.dc{zoom:.84}.ps-stage>.vp-current.dc{zoom:.5}}
+.ps-links{grid-template-columns:1fr!important}
