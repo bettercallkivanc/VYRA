@@ -11468,3 +11468,32 @@ html.calm .hcard, html.calm .stage * { animation:none !important }
 }
 @keyframes pc-ken{to{transform:scale(1.09) translateX(-1%)}}
 @media (prefers-reduced-motion:reduce){.hm .ha2 img{animation:none}#pc-spot{display:none!important}.cp::before{transition:none!important}}
+/* Keşfet: telefon düğme sırası + PC yan yana düzen */
+#kesfet .kbt{flex-wrap:wrap}
+@media (min-width:1024px) and (pointer:fine){
+ #kesfet{width:100vw;max-width:none!important;height:100dvh;max-height:none}
+ #kesfet .ks{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:100%;align-items:center}
+ #kesfet .kmid{--kw:min(100%,calc((100dvh - 150px)*1.7778));height:100%;padding:76px 32px 32px}
+ #kesfet .kin{padding:0 40px 0 0}
+ #kesfet .kin h2{font-size:40px}
+}
+#kesfet .kbt .kgo{flex:1 0 100%}
+#kesfet .kbt .ksv{flex:1 1 0;white-space:nowrap;min-height:48px}
+#kesfet .kv{touch-action:manipulation}
+#kesfet .kheart{position:absolute;inset:0;z-index:9;display:grid;place-items:center;font-size:96px;color:#ff4d79;text-shadow:0 6px 30px #000a;pointer-events:none;animation:kheart .8s ease-out forwards}
+@keyframes kheart{0%{opacity:0;scale:.4}30%{opacity:1;scale:1.15}60%{opacity:1;scale:1}100%{opacity:0;scale:1.1}}
+/* Telefon Keşfet: video ve bilgi bir arada, tek satır düğme */
+@media (max-width:1023px),(pointer:coarse){
+ #kesfet .ks{justify-content:center}
+ #kesfet .kmid{flex:0 1 auto;padding-bottom:10px}
+ #kesfet .kbt{flex-wrap:nowrap;gap:10px}
+ #kesfet .kbt .kgo{flex:1 1 auto}
+ #kesfet .kbt .ksv{flex:0 0 52px;width:52px;height:52px;min-height:52px;padding:0;font-size:0;display:grid;place-items:center}
+ #kesfet .kbt .ksv span{font-size:0}
+ #kesfet .kbt .ksv:last-child::before{content:"✕";font-size:20px}
+}
+@media (max-width:1023px),(pointer:coarse){
+ #kesfet .ks{justify-content:flex-end}
+ #kesfet .kbt .ksv{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;align-content:center;gap:0!important;line-height:1}
+ #kesfet .kbt .ksv svg{margin:0}
+}
