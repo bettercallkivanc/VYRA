@@ -1044,43 +1044,68 @@ window.vyraOpenProfile=async()=>{
    pick.onchange=()=>{const f=pick.files[0];if(f){o.remove();cropPhoto(f,src=>{own=src;try{localStorage.setItem('vyra-photo',src)}catch{}use(src)})}};
    for(const p of own?[{name:'Fotoğrafım',src:own},...profileAvatars]:profileAvatars){const t=el('button',p.src===chosen?'on':''),im=el('img');t.type='button';t.setAttribute('aria-label',p.name);im.src=p.src;im.alt='';im.loading='lazy';t.append(im);t.onclick=()=>{use(p.src);o.remove()};g.append(t)}
    box.append(el('h3','','Profil fotoğrafı'),g);o.append(box);o.onclick=ev=>{if(ev.target===o)o.remove()};document.body.append(o)};}
- let lastFocus;const sheet=(titleText,cls)=>{const o=el('div','ps '+cls),box=el('div','ps-box'),h=el('div','ps-head'),x=el('button','ps-x','×');x.type='button';x.setAttribute('aria-label','Kapat');h.append(el('h3','',titleText),x);box.append(h);o.append(box);lastFocus=x;return{o,box,x}};
  let mine=new Set();const need=p=>Math.max(1,Math.round(p.price/20)),open=(id,p)=>mine.has(id)||hours()>=need(p);
  const load=async()=>{const d=(await getDoc(doc(db,'codes',LS.vcode))).data()||{};mine=new Set(d.owned||[])};
  try{await load();for(const[id,p]of Object.entries(SHOP)){if(open(id,p))continue;if(banner===id)banner='';if(frame===id){frame='';applyFrame(big,'')}for(const[k,v]of Object.entries(p.set||{}))if(look[k]===v)look[k]=BASE[k]}paint()}catch(e){console.warn(e)}
- const openStore=()=>{const{o,box,x}=sheet('Mağaza','ps-store'),mark=document.createComment('kart'),stage=el('div','ps-stage'),nav=el('div','ps-tabs'),body=el('div','ps-body'),wallet=el('b','ps-coin');
-  let tab='banner',cat='Tümü',saved={frame,banner,look:{...look}};
+ const openStore=()=>{
+  const o=el('div','mk'),top=el('div','mk-top'),row=el('div','mk-row'),wallet=el('span','mk-coin'),x=el('button','mk-x ps-x','✕'),chips=el('div','mk-chips'),scroll=el('div','mk-scroll'),wrap=el('div','mk-wrap'),mark=document.createComment('kart');
+  o.lang='tr';x.type='button';x.setAttribute('aria-label','Mağazayı kapat');row.append(el('b','mk-title','Mağaza'),wallet,x);top.append(row,chips);scroll.append(wrap);o.append(top,scroll);
+  let saved={frame,banner,look:{...look}},detail=null;
+  const info=Object.fromEntries(kz_FR.map(r=>[r[0],{desc:r[2],cat:r[4]}]));
   const show=s=>{frame=s.frame;banner=s.banner;Object.assign(look,BASE,s.look);applyFrame(big,frame);paint()};
   const equip=next=>{saved=next;show(saved);localStorage.setItem('vyra-frame',frame);localStorage.setItem('vyra-banner',banner);localStorage.setItem('vyra-card',JSON.stringify(look));Object.assign(data,{profileFrame:frame,profileBanner:banner,profileCard:{...look}});applyFrame($('profileBtn'),frame);for(const u of[{profileFrame:frame},{profileBanner:banner},{profileCard:{...look}}])updateDoc(ref,u).catch(()=>{});draw()};
-  const items=tab=>{if(tab==='style')return[['', {name:'Standart görünüm',desc:'Varsayılan',cat:'Tema',set:BASE},true],...Object.entries(SHOP).filter(e=>e[1].type==='style').map(([i,p])=>[i,p,open(i,p)])];
-   const list=tab==='frame'?FRAMES.filter(f=>f[0]!=='admin'||boss.currentUser):BANNERS;
-   return[['',{name:tab==='frame'?'Çerçevesiz':'Sade',desc:'Varsayılan'},true],...list.map(f=>SHOP[f[0]]?[f[0],SHOP[f[0]],open(f[0],SHOP[f[0]])]:[f[0],{name:f[1],desc:f[2],cat:'Ücretsiz'},tab==='frame'?f[4]():bnOpen(f)])]};
-  const art=(id,p,tab)=>{if(tab==='frame')return preview(id,data.profileAvatar);const d=el('span','ps-art');if(tab==='banner'){const b=BANNERS.find(v=>v[0]===id);if(b)d.append(bk_scene(b))}else{const s={...BASE,...p.set},n=el('b','dc-name',name.value||'Profilim');n.dataset.fx=s.fx;n.style.fontFamily=`'${FONTS[s.font][1]}',system-ui`;d.style.setProperty('--pc',s.color);d.append(n);if(p.set.lay){const m=el('i','mini');m.dataset.m=p.set.lay;m.append(el('u'),el('s'));d.replaceChildren(m)}}return d};
-  const card=(tab,[id,p,has])=>{const next={frame:saved.frame,banner:saved.banner,look:{...saved.look}};if(tab==='style')Object.assign(next.look,p.set);else next[tab]=id;
-   const used=JSON.stringify(next)===JSON.stringify(saved),c=el('article','mz-card mz-'+tab+(used?' on':'')+(has?'':' lock')),t=el('button','mz-art'),info=el('div','mz-info');t.type='button';t.setAttribute('aria-label',p.name+' önizle');t.append(art(id,p,tab));t.onclick=()=>{show(next);stage.scrollIntoView({block:'nearest'})};
-   info.append(el('b','',p.name),el('small','',p.desc||''));
-   if(!has&&p.price){const g=el('progress');g.max=need(p);g.value=Math.min(hours(),need(p));info.append(g)}
-   const act=el('button','mz-act',used?'Kullanılıyor':has?'Uygula':p.price?`${hours()} / ${need(p)} saat`:'Görevle açılır');act.type='button';act.disabled=used||!has;act.onclick=()=>equip(next);info.append(act);c.append(t,info);return c};
-  const draw=()=>{wallet.textContent=`${hours()} saat izledin`;const top=body.scrollTop;body.textContent='';const jump=el('div','mz-jump');body.append(jump);
-   const section=(title,short)=>{const sec=el('section','mz-sec');if(title)sec.append(el('h4','',title));const b=el('button','',short);b.type='button';b.onclick=()=>sec.scrollIntoView({behavior:'smooth'});jump.append(b);body.append(sec);return sec};
-   const grid=(sec,tab,list)=>{const g=el('div','mz-grid');for(const e of list)g.append(card(tab,e));sec.append(g)};
-   const frames=items('frame'),banners=items('banner');
-   const mySec=section('Kendi bannerın','Yükle');grid(mySec,'banner',banners.filter(e=>e[0]==='own'));
-   const up=el('button','mz-act mz-up',hours()>=30?'Galeriden banner yükle':`Yükleme kilitli: ${hours()} / 30 saat`),pick=el('input');up.type='button';up.disabled=hours()<30;pick.type='file';pick.accept='image/*';up.onclick=()=>pick.click();
-   pick.onchange=async()=>{const f=pick.files[0];if(!f)return;if(!f.type.startsWith('image/')||f.size>8e6){toast('En fazla 8 MB bir görsel seç.',true);return}try{await ownSave(f);equip({frame:saved.frame,banner:'own',look:{...saved.look}})}catch{toast('Banner kaydedilemedi',true)}};mySec.append(up);
-   grid(section('Film bannerları','Film'),'banner',banners.filter(e=>e[1].cat==='Film'));
-   for(const[cat,story]of[['Kuzey Fırtınası','Gök yarılıyor. Çekiç sahibini bekliyor.'],['Büyülü Orman','Ağaçların arasında bir şey parlıyor.']]){
-    const sec=section('',cat),bn=banners.find(e=>e[1].cat===cat),hero=el('div','mz-hero'),b=BANNERS.find(v=>v[0]===bn[0]);
-    const next={frame:saved.frame,banner:bn[0],look:{...saved.look}},use=el('button','mz-act',saved.banner===bn[0]?'Banner kullanılıyor':bn[2]?'Bannerı uygula':`Banner: ${hours()} / ${need(bn[1])} saat`);use.type='button';use.disabled=!bn[2]||saved.banner===bn[0];use.onclick=()=>equip(next);
-    hero.append(bk_scene(b),el('h2','',cat),el('p','',story),use);hero.onclick=ev=>{if(ev.target!==use){show(next);stage.scrollIntoView({block:'nearest'})}};
-    sec.append(hero);grid(sec,'frame',frames.filter(e=>e[1].cat===cat))}
-   grid(section('Profil bannerları','Bannerlar'),'banner',banners.filter(e=>!['Kendi','Film','Kuzey Fırtınası','Büyülü Orman'].includes(e[1].cat)));
-   grid(section('Başarım çerçeveleri','Başarımlar'),'frame',frames.filter(e=>!['Kuzey Fırtınası','Büyülü Orman'].includes(e[1].cat)));
-   const st=items('style');for(const c of[...new Set(st.slice(1).map(e=>e[1].cat))])grid(section(c,c),'style',st.filter((e,i)=>i&&e[1].cat===c).concat(c==='Tema'?[st[0]]:[]));
-   body.scrollTop=top};
-  saved={frame,banner,look:{...look}};current.replaceWith(mark);stage.append(current);
-  x.onclick=()=>{show(saved);mark.replaceWith(current);o.remove()};
-  box.firstElementChild.insertBefore(wallet,x);const scroller=el('div','mz-scroll');scroller.append(stage,body);box.append(scroller);layer.append(o);draw();load().then(draw).catch(()=>{})};
+  /* her ürün tek tipte: açık mı, şartı ne, ne kadarı tamam */
+  const item=(tab,id)=>{const it={tab,id,open:true,cur:0,max:0,req:'',unit:'saat'};
+   if(tab==='style'){const p=SHOP[id];Object.assign(it,id?{name:p.name,desc:p.desc,cat:p.cat,set:p.set}:{name:'Standart görünüm',desc:'Varsayılan ad ve kart stili',cat:'Tema',set:BASE})}
+   else if(!id)Object.assign(it,tab==='frame'?{name:'Çerçevesiz',desc:'Sade avatar'}:{name:'Sade',desc:'Banner kullanma'});
+   else if(tab==='frame'){const f=FRAMES.find(v=>v[0]===id),k=info[id];Object.assign(it,{name:f[1],desc:k?k.desc:f[2],cat:k?.cat,req:f[2],open:f[4]()});if(f[5]&&f[7]){it.max=f[5];it.cur=f[7]()}}
+   else{const b=BANNERS.find(v=>v[0]===id),p=SHOP[id];Object.assign(it,{name:b[1],desc:p?`${p.cat} bannerı`:'Profil bannerı',cat:p?.cat,req:b[2],open:bnOpen(b)});if(b[3]){it.max=b[3];it.cur=b[4]()}}
+   const p=id&&SHOP[id];if(p){it.open=open(id,p);it.max=need(p);it.cur=hours();it.req=id==='own'?'30 saat izle, galeriden yükle':`${it.max} saat izle`}
+   const t=it.req;it.unit=/saat/.test(t)?'saat':/film/.test(t)?'film':/dizi/.test(t)?'dizi':/keşfet/.test(t)?'keşif':'yapım';
+   it.cur=Math.min(it.cur,it.max);if(id==='own'){it.desc='Galeriden kendi görselin';it.req='30 saat izle'}return it};
+  const after=it=>{const n={frame:saved.frame,banner:saved.banner,look:{...saved.look}};if(it.tab==='style')Object.assign(n.look,it.set);else n[it.tab]=it.id;return n};
+  const used=it=>JSON.stringify(after(it))===JSON.stringify(saved);
+  const art=it=>{if(it.tab==='frame')return preview(it.id,data.profileAvatar);const d=el('span','mk-fill');
+   if(it.tab==='banner'){const b=BANNERS.find(v=>v[0]===it.id);if(b&&(it.id!=='own'||ownUrl))d.append(bk_scene(b));else if(it.id==='own')d.append(el('span','mk-none','＋'));else d.append(el('span','mk-none','Ø'));return d}
+   const s={...BASE,...it.set};d.style.setProperty('--pc',s.color);
+   if(it.set.lay&&it.id){const m=el('i','mk-mini');m.dataset.m=s.lay;m.append(el('u'),el('s'),el('s'));d.append(m);return d}
+   const n=el('b','mk-name dc-name',name.value||'Profilim');n.dataset.fx=s.fx;n.style.fontFamily=`'${FONTS[s.font][1]}',system-ui`;d.append(n);
+   if(it.set.color)d.classList.add('mk-theme');return d};
+  const state=it=>{const s=el('div','mk-state');
+   if(used(it)){s.classList.add('use');s.textContent='● Kullanılıyor'}
+   else if(it.open){s.classList.add('ok');s.textContent='✓ Açık'}
+   else{s.append(el('span','',`🔒 ${it.req||'Görevle açılır'}`));if(it.max){s.append(el('em','',`${it.cur}/${it.max} ${it.unit}`));const bar=el('i','mk-bar'),fill=el('i');fill.style.width=it.cur/it.max*100+'%';bar.append(fill);s.append(bar)}}
+   return s};
+  const card=it=>{const c=el('div','mk-card'+(used(it)?' on':'')+(it.open?'':' lock')),a=el('div','mk-art'),t=el('div','mk-info');
+   c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label',it.name+' önizle');a.append(art(it));t.append(el('b','',it.name),el('p','',it.desc||''),state(it));c.append(a,t);
+   c.onclick=()=>openDetail(it);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDetail(it)}};return c};
+  /* karta dokununca alttan önizleme açılır */
+  const closeDetail=()=>{if(!detail)return;show(saved);mark.replaceWith(current);detail.remove();detail=null};
+  const openDetail=it=>{closeDetail();const back=el('div','mk-back'),box=el('div','mk-sheet'),stage=el('div','mk-stage'),cx=el('button','mk-x','✕'),acts=el('div','mk-acts');cx.type='button';cx.setAttribute('aria-label','Önizlemeyi kapat');cx.onclick=closeDetail;
+   current.replaceWith(mark);stage.append(current);show(after(it));
+   const use=el('button','mk-btn',used(it)?'Kullanılıyor':it.open?'Kullan':'Henüz kilitli');use.type='button';use.disabled=used(it)||!it.open;
+   use.onclick=()=>{const n=after(it);closeDetail();equip(n)};
+   if(it.id==='own'){const up=el('button','mk-btn alt','Galeriden yükle'),pick=el('input');up.type='button';up.disabled=!it.open;pick.type='file';pick.accept='image/*';up.onclick=()=>pick.click();
+    pick.onchange=async()=>{const f=pick.files[0];if(!f)return;if(!f.type.startsWith('image/')||f.size>8e6){toast('En fazla 8 MB bir görsel seç.',true);return}try{await ownSave(f);closeDetail();equip({frame:saved.frame,banner:'own',look:{...saved.look}})}catch{toast('Banner kaydedilemedi',true)}};acts.append(up)}
+   acts.append(use);const st=state(it);box.append(cx,stage,el('h3','',it.name),el('p','',it.desc||''),st,acts);back.append(box);back.onclick=e=>{if(e.target===back)closeDetail()};o.append(back);detail=back};
+  const draw=()=>{wallet.textContent=`⏱ ${hours()} saat`;const pos=scroll.scrollTop;wrap.textContent='';chips.textContent='';
+   const chip=(text,node)=>{const b=el('button','',text);b.type='button';b.onclick=()=>scroll.scrollTo({top:scroll.scrollTop+node.getBoundingClientRect().top-scroll.getBoundingClientRect().top-8,behavior:'smooth'});chips.append(b)};
+   const group=(label,list)=>{if(!list.length)return;const h=el('div','mk-label',label),g=el('div','mk-grid');for(const it of list)g.append(card(it));wrap.append(h,g);return h};
+   const frames=FRAMES.filter(f=>f[0]!=='admin'||boss.currentUser).map(f=>item('frame',f[0])),banners=BANNERS.map(b=>item('banner',b[0]));
+   const sets=[['Büyülü Orman','Orman','Ağaçların arasında bir şey parlıyor.'],['Kuzey Fırtınası','Fırtına','Gök yarılıyor. Çekiç sahibini bekliyor.']];
+   for(const[cat,short,story]of sets){const bn=banners.find(i=>i.cat===cat),hero=el('div','mk-hero');hero.tabIndex=0;hero.setAttribute('role','button');
+    hero.append(bk_scene(BANNERS.find(v=>v[0]===bn.id)),el('small','','VYRA'),el('h2','',cat),el('p','',story));hero.onclick=()=>openDetail(bn);hero.onkeydown=e=>{if(e.key==='Enter')openDetail(bn)};
+    wrap.append(hero);chip(short,hero);group('Avatar çerçeveleri',frames.filter(i=>i.cat===cat));group('Profil bannerı',[bn])}
+   const themed=sets.map(s=>s[0]),other=i=>!themed.includes(i.cat);
+   chip('Başarımlar',group('Başarım çerçeveleri',[item('frame',''),...frames.filter(i=>i.id&&other(i))]));
+   chip('Bannerlar',group('Profil bannerları',[item('banner',''),...banners.filter(i=>other(i)&&i.cat!=='Film'&&i.id!=='own')]));
+   group('Film bannerları',banners.filter(i=>i.cat==='Film'));group('Kendi bannerın',banners.filter(i=>i.id==='own'));
+   const styles=Object.keys(SHOP).filter(k=>SHOP[k].type==='style').map(k=>item('style',k));let first;
+   for(const c of new Set(styles.map(i=>i.cat))){const h=group(c,[...(c==='Tema'?[item('style','')]:[]),...styles.filter(i=>i.cat===c)]);first||=h}
+   if(first)chip('İsim stili',first);scroll.scrollTop=pos};
+  const onKey=e=>{if(e.key!=='Escape')return;if(!o.isConnected)return removeEventListener('keydown',onKey);detail?closeDetail():close()};
+  const close=()=>{closeDetail();show(saved);removeEventListener('keydown',onKey);o.remove()};
+  x.onclick=close;addEventListener('keydown',onKey);layer.append(o);draw();load().then(()=>{if(!detail)draw()}).catch(()=>{})};
  const links=el('div','ps-links');for(const[n,d,fn]of[['Mağaza','M4 9l2-5h12l2 5M5 9v11h14V9M9 20v-6h6v6',openStore]]){const b=el('button','',n);b.type='button';b.prepend(ico(d));b.onclick=fn;links.append(b)}
  const rankLabel=el('label','','En aktif üyeler'),rankBox=el('div','vr-box');drawRank(rankBox);
  const historyTitle=el('h3','vp-history-title','İzlemeye Devam Et');
@@ -1190,38 +1215,6 @@ if(matchMedia('(min-width:1024px) and (pointer:fine)').matches){
   if(src&&src!==last){last=src;amb.style.backgroundImage=`url("${src}")`}},700);
 }
 
-document.head.append(Object.assign(document.createElement('style'),{textContent:`.ps-hero{grid-column:1/-1;position:relative;height:150px;border-radius:20px;overflow:hidden}.ps-hero strong{position:absolute;left:16px;bottom:14px;color:#fff;font:700 28px Georgia,serif;text-shadow:0 2px 10px #000}`}));
-
-document.head.append(Object.assign(document.createElement('style'),{textContent:`
-.ps-store{background:radial-gradient(120% 60% at 50% 0,#1d2236,#111218 70%)}
-.mz-jump{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px 0;background:#12131af2;backdrop-filter:blur(12px)}
-.mz-jump button{flex:none;padding:9px 14px;border:1px solid #ffffff1f;border-radius:999px;background:#ffffff0d;color:#fff;font:600 13px system-ui}
-.mz-sec{scroll-margin-top:58px;margin-bottom:34px}.mz-sec h4{margin:8px 2px 14px;color:#fff;font:700 20px Georgia,serif}
-.mz-hero{position:relative;overflow:hidden;min-height:230px;margin-bottom:14px;padding:20px;border-radius:24px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;border:1px solid #ffffff24}
-.mz-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 30%,#05070de6);pointer-events:none}
-.mz-hero>:not(.bn){position:relative;z-index:1}.mz-hero h2{margin:0;font:700 34px/1.1 Georgia,serif;letter-spacing:.02em;color:#fff;text-shadow:0 3px 14px #000,0 0 30px #5fd8ff80}
-.mz-hero p{margin:6px 0 12px;color:#e6ecff;font:400 14px system-ui}
-.mz-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.mz-card{display:flex;flex-direction:column;overflow:hidden;border-radius:18px;background:#1b1c24;border:1px solid #ffffff14;box-shadow:0 12px 24px -12px #000}
-.mz-card.on{border-color:#ffd166;box-shadow:0 0 0 1px #ffd166}
-.mz-art{display:grid;place-items:center;aspect-ratio:1;padding:12px;border:0;background:radial-gradient(circle at 50% 45%,#232636,#0b0c11 70%);overflow:hidden}
-.mz-art .pv{display:block;width:100%}.mz-art .pv svg{display:block;width:100%;height:auto;overflow:visible}
-.mz-art .ps-art{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:12px;overflow:hidden}
-.mz-info{flex:1;display:flex;flex-direction:column;gap:5px;padding:12px;text-align:left}.mz-info b{color:#fff;font:700 15px system-ui}.mz-info small{flex:1;color:#aeb2c4;font:400 12px/1.4 system-ui}
-.mz-info progress{width:100%;height:5px;accent-color:#ffd166}
-.mz-act{min-height:40px;padding:8px 14px;border:0;border-radius:11px;background:#5865f2;color:#fff;font:700 13px system-ui}
-.mz-act:disabled{background:#ffffff14;color:#c3c6d4}`}));
-document.head.append(Object.assign(document.createElement('style'),{textContent:`
-.ps-store .mz-art{display:block;position:relative;width:100%;flex:none}
-.ps-store .mz-art>.pv,.ps-store .mz-art>.ps-art{position:absolute;inset:10px;width:auto;height:auto;padding:0}
-.ps-store .mz-art>.ps-art{display:flex;align-items:center;justify-content:center}
-.ps-store .ps-box{overflow-y:auto}
-.ps-store .ps-head{position:sticky;top:0;z-index:7;flex:none;min-height:52px;background:#1b1c2af2}
-.ps-store .ps-coin{position:sticky;top:14px;z-index:8;align-self:flex-end;margin:-38px 50px 16px 0}
-.ps-store .ps-body{flex:none;overflow:visible}
-.ps-store .mz-jump{top:52px}
-.ps-store .mz-sec{scroll-margin-top:110px}`}));
-
 document.head.append(Object.assign(document.createElement('style'),{textContent:`
 html body :is(#vyra-profile-layer,.dc-full) .vp-current.dc.pk{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center!important;padding:112px 18px 20px!important;min-height:0;border:0;border-radius:28px;background:#050506;box-shadow:0 20px 44px -20px #000;text-align:left}
 html body .vp-current.pk::before,html body .vp-current.pk::after{content:none}
@@ -1289,16 +1282,6 @@ html body :is(#vyra-profile-layer,.dc-full) .vp-current.dc.pk.pk{box-shadow:none
 html body .dc-full .vp-current.dc.pk.pk{width:min(94vw,500px);margin:0}`}));
 
 /* mağaza: üst çubuk sabit, yalnızca altı kayar */
-document.head.append(Object.assign(document.createElement('style'),{textContent:`
-html body .ps.ps-store .ps-box{overflow:hidden}
-html body .ps-store .ps-head{position:static;flex:none;display:flex;align-items:center;gap:12px;min-height:52px;padding-bottom:8px;background:none}
-html body .ps-store .ps-head h3{margin:0 auto 0 0}
-html body .ps-store .ps-coin{position:static;margin:0}
-.ps-store .mz-scroll{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-html body .ps-store .mz-jump{top:0;backdrop-filter:none;background:#14151d}
-html body .ps-store .mz-sec{scroll-margin-top:60px}
-.ps-store .mz-card{content-visibility:auto;contain-intrinsic-size:auto 280px}`}));
-
 /* tam ekran profil: banner kenardan kenara, köşesiz */
 document.head.append(Object.assign(document.createElement('style'),{textContent:`
 html body #vyra-profile-layer{padding:0!important;background:#000!important;align-items:stretch!important}
@@ -1309,15 +1292,76 @@ html body #vyra-profile-card .vp-head h2{display:none}
 html body #vyra-profile-card .vp-close{width:36px;height:36px;border:0;border-radius:50%;background:#0008;color:#fff}
 html body #vyra-profile-card>.vp-current.dc.pk.pk{width:100%!important;margin:0!important;border-radius:0!important;flex:none}
 html body .pk.pk>.pk-pen{display:grid;place-items:center;left:12px;top:max(env(safe-area-inset-top,0px),12px);width:36px;height:36px;border-radius:50%;background:#0008}
-html body .pk.pk>.pk-pen::before{content:none}
-html body .ps-store .ps-stage{margin:0 -14px}
-html body .ps-store .ps-stage>.vp-current.dc.pk.pk{zoom:1;width:100%!important;max-width:none;margin:0!important;border-radius:0!important}
-.ps-store .mz-card,.ps-store .mz-hero{border-radius:6px}.ps-store .mz-art .ps-art,.ps-store .mz-art .bn{border-radius:0}
-.ps-store .mz-card.mz-banner{grid-column:1/-1;contain-intrinsic-size:auto 320px}
-html body .ps-store .mz-banner .mz-art{aspect-ratio:2/1;padding:0;border-radius:0}
-html body .ps-store .mz-banner .mz-art>.ps-art{inset:0}`}));
+html body .pk.pk>.pk-pen::before{content:none}`}));
 
-document.head.append(Object.assign(document.createElement('style'),{textContent:`.ps-store .mz-up{width:100%;margin-top:10px}`}));
+/* Mağaza: kart düzeni. Sınıflar "mk-" ile başlar; app.css'teki poster kartı (.ps) ile karışmaz. */
+document.head.append(Object.assign(document.createElement('style'),{textContent:`
+.mk{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:#313338;color:#fff;font-family:-apple-system,system-ui,sans-serif;text-align:left;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html body .mk button{display:inline-flex;align-items:center;justify-content:center;flex:none;width:auto;min-width:0;min-height:0;margin:0;border:0;box-shadow:none;font-family:inherit;line-height:1;cursor:pointer}
+html body .mk button:active{transform:none;opacity:.7}
+.mk-top{flex:none;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;background:#2b2d31;border-bottom:1px solid #0006}
+.mk-row,.mk-chips{width:100%;max-width:1260px;margin:0 auto}
+.mk-row{display:flex;align-items:center;gap:10px}.mk-title{margin-right:auto;font-size:18px;font-weight:700}
+.mk-coin{padding:6px 10px;border-radius:99px;background:#1e1f22;color:#ffd166;font-size:12px;font-weight:600}
+html body .mk button.mk-x{width:34px;height:34px;padding:0;border:1.5px solid #b5bac1;border-radius:50%;background:none;color:#dbdee1;font-size:15px}
+.mk-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.mk-chips::-webkit-scrollbar{display:none}
+html body .mk .mk-chips button{height:30px;padding:0 12px;border-radius:8px;background:#1e1f22;color:#dbdee1;font-size:12px;font-weight:600}
+.mk-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.mk-wrap{width:100%;max-width:1284px;margin:0 auto;padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 32px);box-sizing:border-box}
+.mk-hero{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:170px;margin-top:6px;padding:18px;box-sizing:border-box;border-radius:20px;text-align:center;cursor:pointer}
+.mk-hero::after{content:'';position:absolute;inset:0;background:radial-gradient(75% 85% at 50% 50%,#0008,#0002)}
+.mk-hero>:not(.bn){position:relative;z-index:1;margin:0;text-shadow:0 2px 10px #000}
+.mk-hero small{font-size:12px;font-weight:800;letter-spacing:.18em}
+.mk-hero h2{margin:6px 0 8px;padding:0;font:700 clamp(26px,8vw,62px)/1.05 Cinzel,Georgia,serif;letter-spacing:.03em;text-transform:uppercase;color:#fff}
+.mk-hero p{font-size:13px;line-height:1.4;color:#f2f3f5}
+.mk-label{margin:20px 6px 10px;color:#b5bac1;font-size:12px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+.mk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mk-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #ffffff0d;border-radius:14px;background:#1e1f22;cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 280px}
+.mk-card.on{border-color:#5865f2;box-shadow:inset 0 0 0 1px #5865f2}
+.mk-art{position:relative;width:100%;aspect-ratio:1;background:#111214;overflow:hidden}
+.mk-art>.pv{position:absolute;inset:13%;width:74%;height:74%}
+.mk-art>.mk-fill{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.mk .pv svg,.mk .bn svg{display:block;width:100%;height:100%;overflow:visible;fill:#000;stroke:none;stroke-width:1}
+.mk .bn{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:hidden;border-radius:0}
+.mk .bn svg{overflow:hidden}
+.mk-none{font-size:56px;color:#4e5058}
+.mk-theme{background:radial-gradient(circle at 50% 110%,var(--pc),transparent 70%)}
+html body .mk .mk-name{max-width:88%;margin:0;overflow:hidden;white-space:nowrap;font-size:24px!important;line-height:1.6}
+.mk-mini{position:relative;display:block;width:72%;aspect-ratio:5/4;overflow:hidden;border-radius:10px;background:#000}
+.mk-mini u{position:absolute;left:0;right:0;top:0;height:52%;background:linear-gradient(120deg,#5865f2,#b15cff)}
+.mk-mini s{position:absolute;left:10%;bottom:20%;width:40%;height:7%;border-radius:9px;background:#fff}.mk-mini s+s{bottom:9%;width:28%;background:#777}
+.mk-mini::after{content:'';position:absolute;left:10%;top:36%;width:24%;aspect-ratio:1;border-radius:50%;background:#dbdee1;border:3px solid #000}
+.mk-mini[data-m=capraz] u{clip-path:polygon(0 0,100% 0,100% 55%,0 100%)}
+.mk-mini[data-m=merkez]::after{left:calc(38% - 3px)}.mk-mini[data-m=merkez] s{left:30%}.mk-mini[data-m=merkez] s+s{left:36%}
+.mk-mini[data-m=poster] u{height:100%;opacity:.7}
+.mk-mini[data-m=sag]::after{left:auto;right:10%}
+.mk-mini[data-m=dalga] u{border-radius:0 0 60% 40%/0 0 45% 25%}
+.mk-info{flex:1;display:flex;flex-direction:column;padding:11px 12px 12px}
+.mk-info b{font-size:15px;font-weight:700;line-height:1.25;color:#f2f3f5}
+.mk-info p{margin:4px 0 12px;font-size:12.5px;line-height:1.35;color:#c4c7ce}
+.mk-state{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:auto;font-size:11.5px;font-weight:600;color:#949ba4}
+.mk-state.ok{color:#3ecf8e}.mk-state.use{color:#8b95ff}
+.mk-state span{flex:1 1 100%;line-height:1.3}.mk-state em{font-style:normal;font-weight:700;color:#f2f3f5}
+.mk-bar{display:block;flex:1;min-width:36px;height:4px;border-radius:9px;background:#ffffff1a;overflow:hidden}.mk-bar i{display:block;height:100%;background:#5865f2}
+.mk-back{position:absolute;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;background:#000b}
+.mk-sheet{position:relative;width:100%;max-width:440px;max-height:92%;overflow-y:auto;box-sizing:border-box;padding:52px 14px calc(env(safe-area-inset-bottom,0px) + 16px);border-radius:20px 20px 0 0;background:#1e1f22;animation:enter .25s ease-out}
+html body .mk .mk-sheet>.mk-x{position:absolute;top:10px;right:12px}
+.mk-sheet h3{margin:14px 0 4px;font-size:19px;font-weight:700}.mk-sheet>p{margin:0 0 10px;font-size:13px;line-height:1.4;color:#c4c7ce}
+.mk-acts{display:flex;gap:8px;margin-top:14px}
+html body .mk .mk-acts .mk-btn{flex:1;height:44px;border-radius:10px;background:#5865f2;color:#fff;font-size:14px;font-weight:700}
+html body .mk .mk-acts .mk-btn.alt{background:#4e5058}
+html body .mk .mk-acts .mk-btn:disabled{background:#35373c;color:#949ba4;cursor:default;opacity:1}
+.mk-stage{pointer-events:none}
+html body #vyra-profile-layer .mk .mk-stage>.vp-current.dc.pk.pk.pk{width:100%!important;max-width:none;margin:0!important;zoom:1;overflow:hidden!important;border-radius:14px!important}
+html body .mk .mk-stage :is(.pk-pen,.pk-plus){display:none!important}
+@media (min-width:700px){
+ .mk-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.mk-wrap{padding-inline:20px}
+ .mk-hero{min-height:285px;border-radius:36px}.mk-hero p{font-size:18px}
+ .mk-info{padding:22px 24px 24px}.mk-info b{font-size:21px}.mk-info p{font-size:16px;margin-bottom:28px}.mk-state{font-size:14px}
+ .mk-label{font-size:14px;margin-top:30px}.mk-back{align-items:center}.mk-sheet{border-radius:20px}
+}
+@media (min-width:1000px){.mk-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}.mk-info{padding:20px}}
+`}));
 
 document.head.append(Object.assign(document.createElement('style'),{textContent:`
 html body :is(#vyra-profile-layer,.dc-full) .pk.pk.pk .pk-plan{display:inline-flex!important;align-items:center;gap:1.3cqw;width:max-content;top:35.6cqw;padding:.5cqw 2.4cqw;border:1px solid #ffffff26;border-radius:99px;background:#ffffff14;color:#e8e8ee!important;font:600 3cqw/4.2cqw -apple-system,system-ui!important;letter-spacing:.02em!important}
