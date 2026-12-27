@@ -1020,7 +1020,7 @@ window.vyraOpenProfile=async()=>{
   const exp=window.vyraMembership?.expiresAt,left=Math.ceil(((exp?.toMillis?.()??+new Date(exp||NaN))-Date.now())/864e5);
   if(left>=0&&left<3650){const t=el('div','dc-time'),p=el('progress');p.max=30;p.value=Math.min(left,30);t.append(el('span','',`Üyelik bitimine ${left} gün`),p);meta.append(t)}
   const stats=el('div','dc-stats');for(const[v,n]of[[Math.floor(hours()),'saat'],[kind('movie'),'film'],[kind('series'),'dizi']]){const c=el('span');c.append(el('b','',String(v)),el('small','',n));stats.append(c)}meta.append(stats);
-  const paint=()=>{current.dataset.lay=look.lay||'klasik';layer.style.setProperty('--pc',look.color);card.classList.add('vpro');card.style.setProperty('--pc',look.color);title.style.fontFamily=`'${FONTS[look.font]?.[1]}',system-ui`;title.dataset.fx=look.fx;applyBanner(current,banner)};
+  const paint=()=>{current.dataset.lay=look.lay||'klasik';layer.style.setProperty('--pc',look.color);card.classList.add('vpro');card.style.setProperty('--pc',look.color);title.style.fontFamily=`'${FONTS[look.font]?.[1]}',system-ui`;title.dataset.fx=look.fx;applyBanner(current,banner);current.querySelector(':scope>.pk-glow')?.remove();const bn=current.querySelector(':scope>.bn');if(bn){const g=bn.cloneNode(true);g.className='pk-glow';current.prepend(g)}};
   name.addEventListener('input',()=>title.textContent=name.value.trim()||'Profilim');
   current.onclick=()=>{const o=el('div','dc-full'),c=current.cloneNode(true);c.onclick=null;o.style.setProperty('--pc',look.color);o.append(c,el('small','','Kapatmak için dokun'));o.onclick=()=>o.remove();document.body.append(o)};
   paint();
@@ -1031,12 +1031,12 @@ window.vyraOpenProfile=async()=>{
   t.append(el('b','',un?'UNLIMITED':'PREMIUM'),el('small','',un?'Süresiz Üyelik':left>=0&&left<3650?`Bitimine ${left} gün`:'Aktif üyelik'));b.append(el('em','',un?'∞':'★'),t);meta.children[1]?.remove();title.after(b);title.classList.toggle('un',un);
   /* kart: banner arkada siyaha erir; isim solda, fotoğraf sağda */
   current.classList.add('pk');meta.querySelector('.dc-time')?.remove();
-  const type=window.vyraMembership?.type;title.nextElementSibling.replaceWith(el('small','pk-plan',type==='unlimited'?'Sınırsız üyelik':type==='legacy'?'Aktif üyelik':'Aylık üyelik'));
+  const type=window.vyraMembership?.type;current.dataset.plan=type==='unlimited'?'sinirsiz':'aylik';title.nextElementSibling.replaceWith(el('small','pk-plan',type==='unlimited'?'Sınırsız üyelik':type==='legacy'?'Aktif üyelik':'Aylık üyelik'));
   stats.textContent='';for(const[v,n]of[[kind('movie'),'Film'],[kind('series'),'Dizi'],[Math.floor(hours()),'Saat']]){const c=el('span');c.append(el('b','',String(v)),el('small','',n));stats.append(c)}
   const av=el('div','pk-av'),plus=el('button','pk-plus','+');plus.type='button';plus.setAttribute('aria-label','Profil fotoğrafı değiştir');av.append(big,plus);current.append(av);
-  const pen=el('button','pk-pen'),caret=el('button','pk-caret');pen.type=caret.type='button';pen.setAttribute('aria-label','Banner ve stil değiştir');caret.setAttribute('aria-label','Profil adını düzenle');
-  pen.onclick=e=>{e.stopPropagation();openStore()};caret.onclick=e=>{e.stopPropagation();name.scrollIntoView({block:'center'});name.focus()};
-  const row=el('div','pk-name');title.before(row);row.append(title,caret);current.append(pen);
+  const pen=el('button','pk-pen');pen.type='button';pen.setAttribute('aria-label','Banner ve stil değiştir');
+  pen.onclick=e=>{e.stopPropagation();openStore()};
+  const row=el('div','pk-name');title.before(row);row.append(title);current.append(pen);
   pen.innerHTML=`<svg viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='#fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20l1-5L16 4l4 4L9 19zM14 6l4 4'/></svg>`;
   const use=src=>{chosen=src;avatarRender(big,src);avatarRender($('profileBtn'),src);applyFrame($('profileBtn'),frame);data.profileAvatar=src;updateDoc(ref,{profileAvatar:src}).catch(()=>toast('Fotoğraf kaydedilemedi',true))};
   plus.onclick=e=>{e.stopPropagation();const o=el('div','pk-sheet'),box=el('div'),g=el('div','pk-grid'),pick=el('input');pick.type='file';pick.accept='image/*';
@@ -1318,3 +1318,17 @@ html body .ps-store .mz-banner .mz-art{aspect-ratio:2/1;padding:0;border-radius:
 html body .ps-store .mz-banner .mz-art>.ps-art{inset:0}`}));
 
 document.head.append(Object.assign(document.createElement('style'),{textContent:`.ps-store .mz-up{width:100%;margin-top:10px}`}));
+
+document.head.append(Object.assign(document.createElement('style'),{textContent:`
+html body :is(#vyra-profile-layer,.dc-full) .pk.pk.pk .pk-plan{display:inline-flex!important;align-items:center;gap:1.3cqw;width:max-content;top:35.6cqw;padding:.5cqw 2.4cqw;border:1px solid #ffffff26;border-radius:99px;background:#ffffff14;color:#e8e8ee!important;font:600 3cqw/4.2cqw -apple-system,system-ui!important;letter-spacing:.02em!important}
+html body .pk.pk.pk .pk-plan::before{content:'✦';font-size:2.8cqw}
+html body :is(#vyra-profile-layer,.dc-full) .pk.pk.pk[data-plan=sinirsiz] .pk-plan{border-color:#e9c46a66;background:linear-gradient(100deg,#e9c46a33,#e9c46a0d);color:#f6dc97!important}
+html body .pk.pk.pk[data-plan=sinirsiz] .pk-plan::before{content:'∞';font-size:4.2cqw}
+html body .pk.pk.pk .dc-stats{top:44cqw}
+html body :is(#vyra-profile-layer,.dc-full) .vp-current.dc.pk.pk.pk{overflow:visible!important}
+html body .vp-current.pk.pk>.pk-glow{display:block;position:absolute!important;z-index:0!important;left:0;right:0;top:22cqw;height:62cqw;overflow:hidden;pointer-events:none;filter:blur(9cqw) saturate(1.6);opacity:.42;-webkit-mask-image:linear-gradient(#0000,#000 30%,#000 50%,#0000);mask-image:linear-gradient(#0000,#000 30%,#000 50%,#0000)}
+.pk-glow svg{display:block;width:100%;height:100%}
+html body .vp-current.pk.pk>.bn{height:54cqw;-webkit-mask-image:linear-gradient(#000 35%,#000c 62%,#0000);mask-image:linear-gradient(#000 35%,#000c 62%,#0000)}
+html body #vyra-profile-card>:not(.vp-current):not(.vp-head){position:relative;z-index:1}
+html body .pk.pk.pk .pk-av>.pk-plus{left:21.6cqw;top:21.4cqw;width:5.8cqw;height:5.8cqw;background:#1b1b1f;border:.5cqw solid #000}
+html body .pk.pk.pk .pk-plus::before,html body .pk.pk.pk .pk-plus::after{width:2.5cqw;height:.35cqw;background:#d8d8de}`}));
