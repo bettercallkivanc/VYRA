@@ -977,25 +977,39 @@ window.vyraOpenProfile=async()=>{
   const exp=window.vyraMembership?.expiresAt,left=Math.ceil(((exp?.toMillis?.()??+new Date(exp||NaN))-Date.now())/864e5);
   if(left>=0&&left<3650){const t=el('div','dc-time'),p=el('progress');p.max=30;p.value=Math.min(left,30);t.append(el('span','',`Üyelik bitimine ${left} gün`),p);meta.append(t)}
   const stats=el('div','dc-stats');for(const[v,n]of[[Math.floor(hours()),'saat'],[kind('movie'),'film'],[kind('series'),'dizi']]){const c=el('span');c.append(el('b','',String(v)),el('small','',n));stats.append(c)}meta.append(stats);
-  const paint=()=>{card.classList.add('vpro');card.style.setProperty('--pc',look.color);title.style.fontFamily=`'${FONTS[look.font]?.[1]}',system-ui`;title.dataset.fx=look.fx;applyBanner(current,banner)};
+  const paint=()=>{current.dataset.lay=look.lay||'klasik';layer.style.setProperty('--pc',look.color);card.classList.add('vpro');card.style.setProperty('--pc',look.color);title.style.fontFamily=`'${FONTS[look.font]?.[1]}',system-ui`;title.dataset.fx=look.fx;applyBanner(current,banner)};
   name.addEventListener('input',()=>title.textContent=name.value.trim()||'Profilim');
   current.onclick=()=>{const o=el('div','dc-full'),c=current.cloneNode(true);c.onclick=null;o.style.setProperty('--pc',look.color);o.append(c,el('small','','Kapatmak için dokun'));o.onclick=()=>o.remove();document.body.append(o)};
   const cards=el('div','vp-pane');cards.hidden=true;let found=[],q='';
   const pick=(box,label,on,fn)=>{const b=el('button','dc-chip'+(on?' on':''),label);b.type='button';b.onclick=fn;box.append(b);return b};
   const find=async t=>{q=t;try{const d=await api('/search/multi?language=tr-TR&query='+encodeURIComponent(t));if(q!==t)return;found=(d.results||[]).filter(x=>/^\/[\w.-]+$/.test(x.backdrop_path||'')&&!x.adult).slice(0,8);if(!found.length)toast('Görsel bulunamadı.',true)}catch{toast('Arama yapılamadı.',true)}drawCards()};
   const tile=(id,label,sub,ok,how,art)=>{const c=el('button','vk-item'+(id===banner?' on':'')+(ok?'':' lock'));c.type='button';if(art)c.append(art);c.append(el('b','',label),el('small','',sub));c.onclick=()=>{if(!ok){toast(how,true);return}banner=id;paint();drawCards()};return c};
-  const drawCards=()=>{cards.textContent='';const sec=(t,cls)=>{const d=el('div',cls);cards.append(el('h4','vf-h',t),d);return d};
+  const drawCards=()=>{cards.textContent='';const sec=(t,cls)=>{const d=el('div',cls),h=el('h4','vf-h',t);h.dataset.cat=d.dataset.cat=/^(Film|Hareketli)/.test(t)?'banner':'style';cards.append(h,d);return d};
+    const ly=sec('Kart düzeni','ps-lays');for(const[k,n]of[['klasik','Klasik'],['capraz','Çapraz'],['merkez','Merkez'],['poster','Poster'],['sag','Sağ Köşe'],['dalga','Dalga']]){const b=pick(ly,n,(look.lay||'klasik')===k,()=>{look.lay=k;paint();drawCards()}),m=el('i','mini');m.dataset.m=k;m.append(el('u'),el('s'));b.prepend(m)}
     const f=sec('İsim yazı tipi','dc-row');FONTS.forEach(([n,ff],i)=>{pick(f,n,look.font===i,()=>{look.font=i;paint();drawCards()}).style.fontFamily=`'${ff}',system-ui`});
     const x=sec('İsim efekti','dc-row');for(const[k,n]of[['duz','Düz'],['altin','Altın'],['neon','Neon'],['ates','Ateş'],['gok','Gökkuşağı']])pick(x,n,look.fx===k,()=>{look.fx=k;paint();drawCards()});
     const r=sec('Kart rengi','dc-row');for(const c of['#8b5cf6','#e11d48','#f59e0b','#10b981','#0ea5e9','#64748b']){const b=pick(r,'',look.color===c,()=>{look.color=c;paint();drawCards()});b.classList.add('dot');b.style.background=c;b.setAttribute('aria-label','Renk '+c)}
     const s=sec('Film ve dizi banner’ları','dc-row'),inp=el('input');inp.type='search';inp.placeholder='Film veya dizi ara';inp.value=q;inp.onkeydown=e=>{if(e.key==='Enter'&&inp.value.trim()){e.preventDefault();find(inp.value.trim())}};s.append(inp);
     for(const t of['Batman','Gotham','Thor','Iron Man','Avengers Doomsday','The Walking Dead','Stranger Things'])pick(s,t,q===t,()=>find(t));
-    const g=el('div','vk-list');cards.append(g);for(const m of found){const id='img:'+m.backdrop_path,i=el('span','bn bn-img');i.style.backgroundImage=`url(https://image.tmdb.org/t/p/w500${m.backdrop_path})`;g.append(tile(id,m.title||m.name,id===banner?'Kullanılıyor':'',true,'',i))}
+    const g=el('div','vk-list');g.dataset.cat='banner';cards.append(g);for(const m of found){const id='img:'+m.backdrop_path,i=el('span','bn bn-img');i.style.backgroundImage=`url(https://image.tmdb.org/t/p/w500${m.backdrop_path})`;g.append(tile(id,m.title||m.name,id===banner?'Kullanılıyor':'',true,'',i))}
     const a=sec('Hareketli manzaralar','vk-list');a.append(tile('','Sade','Herkese açık',true,''));for(const b of BANNERS){const ok=bnOpen(b)||b[0]===banner;a.append(tile(b[0],b[1],ok?'Açık':`🔒 ${b[2]} · ${Math.min(Math.floor(b[4]()),b[3])}/${b[3]}`,ok,b[2],bk_scene(b)))}};
   paint();
-  const photos=el('div','vp-pane'),tabs=el('div','vp-tabs');photos.append(grid);frames.hidden=true;tabs.setAttribute('role','tablist');
- for(const [label,pane] of [['Fotoğraf',photos],['Çerçeve',frames],['Kart',cards]]){const t=el('button','',label);t.type='button';t.setAttribute('role','tab');t.setAttribute('aria-selected',String(pane===photos));
-  t.onclick=()=>{photos.hidden=pane!==photos;frames.hidden=pane!==frames;cards.hidden=pane!==cards;if(pane===cards)drawCards();for(const x of tabs.children)x.setAttribute('aria-selected',String(x===t));if(pane===frames)drawFrames()};tabs.append(t)}
+  const photos=el('div','vp-pane');photos.append(grid);
+ const ico=d=>{const i=el('i','dc-ico');i.innerHTML=`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${d}"/></svg>`;return i};
+ meta.querySelector('.dc-time')?.remove();
+ {const un=window.vyraMembership?.type==='unlimited',b=el('div','dc-badge'),t=el('div');
+  t.append(el('b','',un?'UNLIMITED':'PREMIUM'),el('small','',un?'Süresiz Üyelik':left>=0&&left<3650?`Bitimine ${left} gün`:'Aktif üyelik'));b.append(el('em','',un?'∞':'★'),t);title.after(b);title.classList.toggle('un',un);
+  meta.querySelectorAll('.dc-stats span').forEach((x,i)=>x.prepend(ico(['M8 5l11 7-11 7z','M4 5h16v14H4zM8 5v14M16 5v14','M3 5h18v12H3zM8 21h8'][i])))}
+ let lastFocus;const sheet=(titleText,cls)=>{const o=el('div','ps '+cls),box=el('div','ps-box'),h=el('div','ps-head'),x=el('button','ps-x','×');x.type='button';x.setAttribute('aria-label','Kapat');h.append(el('h3','',titleText),x);box.append(h);o.append(box);lastFocus=x;return{o,box,x}};
+ const openStore=()=>{const{o,box,x}=sheet('Mağaza','ps-store'),mark=document.createComment('kart'),stage=el('div','ps-stage'),nav=el('div','ps-tabs'),body=el('div','ps-body'),ok=el('button','ps-ok','Uygula');ok.type='button';
+  current.replaceWith(mark);stage.append(current);body.append(cards,frames);
+  const show=k=>{frames.hidden=k!=='frame';cards.hidden=k==='frame';cards.dataset.tab=k;if(k==='frame')drawFrames();else drawCards();body.scrollTop=0;for(const t of nav.children)t.classList.toggle('on',t.dataset.k===k)};
+  for(const[k,n]of[['style','Style'],['banner','Banner'],['frame','Çerçeve']]){const t=el('button','',n);t.type='button';t.dataset.k=k;t.onclick=()=>show(k);nav.append(t)}
+  const done=()=>{mark.replaceWith(current);o.remove()};x.onclick=done;
+  ok.onclick=()=>{localStorage.setItem('vyra-frame',frame);localStorage.setItem('vyra-banner',banner);localStorage.setItem('vyra-card',JSON.stringify(look));Object.assign(data,{profileFrame:frame,profileBanner:banner,profileCard:look});applyFrame($('profileBtn'),frame);for(const u of[{profileFrame:frame},{profileBanner:banner},{profileCard:look}])updateDoc(ref,u).catch(()=>{});done();toast('Profilin güncellendi')};
+  box.append(stage,nav,body,ok);layer.append(o);show('style')};
+ const openActivity=()=>{const{o,box,x}=sheet('Aktivite','ps-act'),body=el('div','ps-body');body.append(historyTitle,historyBox,rankLabel,rankBox);box.append(body);x.onclick=()=>o.remove();layer.append(o)};
+ const links=el('div','ps-links');for(const[n,d,fn]of[['Mağaza','M4 9l2-5h12l2 5M5 9v11h14V9M9 20v-6h6v6',openStore],['Aktivite','M3 12h4l3-8 4 16 3-8h4',openActivity]]){const b=el('button','',n);b.type='button';b.prepend(ico(d));b.onclick=fn;links.append(b)}
  const rankLabel=el('label','','En aktif üyeler'),rankBox=el('div','vr-box');drawRank(rankBox);
  const historyTitle=el('h3','vp-history-title','İzlemeye Devam Et');
  const historyBox=el('div','vp-history');
@@ -1004,7 +1018,7 @@ window.vyraOpenProfile=async()=>{
  const note=el('p','vp-note','Profil adı, avatarın ve son açtığın içerikler bu üyelik cihazına kaydedilir. Oynatma konumunu oynatıcı hatırlar.');
  const actions=el('div','vp-actions'),cancel=el('button','','Kapat'),save=el('button','vp-save','Kaydet');cancel.type=save.type='button';cancel.onclick=()=>layer.remove();
  save.onclick=async()=>{const profileName=name.value.trim()||'Profilim';if(profileName.length>24){toast('Profil adı en fazla 24 karakter olabilir.',true);return}save.disabled=true;save.textContent='Kaydediliyor…';try{await updateDoc(ref,{profileName,profileAvatar:chosen,lastSeen:now()});if(profileName!==(data.profileName||'Profilim'))localStorage.vyraNameLock='1';data.profileName=profileName;data.profileAvatar=chosen;data.profileFrame=frame;markAdmin();localStorage.setItem('vyra-frame',frame);applyFrame($('profileBtn'),frame);localStorage.setItem('vyra-banner',banner);data.profileBanner=banner;updateDoc(ref,{profileBanner:banner}).catch(()=>{});localStorage.setItem('vyra-card',JSON.stringify(look));data.profileCard=look;updateDoc(ref,{profileCard:look}).catch(()=>{});updateDoc(ref,{profileFrame:frame}).catch(()=>{});avatarRender(big,chosen);meta.querySelector('b').textContent=profileName;const pb=$('profileBtn');if(pb){avatarRender(pb,chosen);pb.classList.add('profile-avatar');pb.setAttribute('aria-label',profileName+' profili')}toast('Profil kaydedildi.');keepProfile();layer.remove()}catch(e){toast(err(e)+' Profil alanları için Firestore cihaz güncelleme kuralına izin vermeli.',true);save.disabled=false;save.textContent='Tekrar dene'}};
- actions.append(cancel,save);card.append(head,current,nameLabel,name,tabs,photos,frames,cards,rankLabel,rankBox,note,actions);layer.append(card);layer.addEventListener('click',e=>{if(e.target===layer)layer.remove()});document.body.append(layer);
+ actions.append(cancel,save);card.append(head,current,nameLabel,name,photos,links,actions);layer.append(card);layer.addEventListener('click',e=>{if(e.target===layer)layer.remove()});document.body.append(layer);
 };
 $('profileBtn')?.addEventListener('click',()=>window.vyraOpenProfile?.());
 /* Kayıtlı profil her açılışta üst butona geri yüklenir: önce cihazdaki kopya, sonra Firestore */

@@ -11542,3 +11542,59 @@ html .vp-current.dc::after{content:none}
  #kesfet .kin{padding-top:16px}
  #kesfet .kin .ko{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 }
+
+/* Profil v3: tek ekran + Mağaza */
+#vyra-profile-card.vpro{max-height:96dvh;overflow-y:auto;padding:14px!important}
+#vyra-profile-card .vp-head{margin-bottom:10px}
+html .vp-current.dc{flex:0 0 auto;padding:64px 12px 12px!important;gap:6px}
+.dc>.bn{height:128px}
+.dc>.vp-big{width:96px!important;height:96px!important;margin:6px 8px!important}
+.dc>.dc-body{background:none;padding:4px 4px 0;gap:10px}
+.dc-body>.dc-name+.dc-badge~small,.dc-body>small,.dc-body>:not(b,div){display:none}
+.dc-badge{display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:14px;border:1px solid #e9c46a99;color:#f4d58d;background:linear-gradient(110deg,#e9c46a22 30%,#fff3c455 50%,#e9c46a22 70%) 0 0/250% 100%;box-shadow:0 0 22px -6px #e9c46a;animation:dc-shine 5s linear infinite}
+.dc-badge em{font:400 30px system-ui}
+.dc-badge div{display:flex;flex-direction:column}
+.dc-stats{gap:0;background:#ffffff12;border:1px solid #ffffff1f;border-radius:14px}
+.dc-stats span{background:none;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:6px}
+.dc-stats small{grid-column:1/-1;opacity:.65}
+.dc-ico{display:inline-flex;color:#e9c46a}
+#vyra-profile-card .vp-avatars{display:flex!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#vyra-profile-card .vp-avatars>*{flex:0 0 60px;width:60px;height:60px}
+.ps-links{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:10px 0}
+.ps-links button,.ps-ok{display:flex;gap:8px;align-items:center;justify-content:center;padding:14px;border-radius:14px;border:1px solid #ffffff26;background:#ffffff12;color:#fff;font-weight:700}
+.ps-links button:first-child,.ps-ok{background:linear-gradient(120deg,var(--pc,#8b5cf6),#d6458f);border:0;box-shadow:0 8px 24px -8px var(--pc,#8b5cf6)}
+.ps-links .dc-ico{color:#fff}
+.ps{position:fixed;inset:0;z-index:5;display:flex;background:#0b0b12;color:#fff}
+.ps-box{display:flex;flex-direction:column;width:min(520px,100%);margin:auto;height:100%;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 10px);gap:10px;background:linear-gradient(170deg,color-mix(in srgb,var(--pc,#8b5cf6) 30%,#111218),#0d0e13 60%)}
+.ps-head{display:flex;justify-content:space-between;align-items:center}
+.ps-x{width:40px;height:40px;border-radius:50%;border:0;background:#ffffff1a;color:#fff;font-size:22px}
+.ps-stage{display:flex;justify-content:center;flex:0 0 auto}
+.ps-stage>.vp-current{zoom:.62;width:100%;max-width:560px}
+.ps-tabs{display:flex;gap:6px;padding:5px;border-radius:16px;background:#ffffff12}
+.ps-tabs button{flex:1;padding:10px;border:0;border-radius:12px;background:none;color:#fff9;font-weight:700}
+.ps-tabs button.on{background:#ffffff1f;color:#fff}
+.ps-body{flex:1 1 0;min-height:0;overflow-y:auto}
+[data-tab=style] [data-cat=banner],[data-tab=banner] [data-cat=style]{display:none!important}
+.ps-lays{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ps-lays .dc-chip{display:flex;flex-direction:column;gap:6px;align-items:center}
+.ps-lays .dc-chip.on{background:#ffffff26;color:#fff}
+.mini{position:relative;width:100%;height:56px;border-radius:8px;overflow:hidden;background:#0006}
+.mini u{position:absolute;inset:0 0 55%;background:var(--pc,#8b5cf6)}
+.mini s{position:absolute;left:8px;top:16px;width:20px;height:20px;border-radius:50%;background:#fff}
+.mini[data-m=capraz] u{bottom:30%;clip-path:polygon(0 0,100% 0,100% 40%,0 100%)}
+.mini[data-m=merkez] s{left:calc(50% - 10px)}
+.mini[data-m=poster] u{bottom:0;opacity:.6}
+.mini[data-m=sag] s{left:auto;right:8px}
+.mini[data-m=dalga] u{border-radius:0 0 60% 40%/0 0 70% 40%;bottom:40%}
+.dc[data-lay=capraz]>.bn{height:170px;clip-path:polygon(0 0,100% 0,100% 55%,0 100%)}
+.dc[data-lay=merkez]>.vp-big{align-self:center}
+.dc[data-lay=merkez]>.dc-body{text-align:center}
+.dc[data-lay=poster]>.bn{bottom:0;height:auto;border-radius:20px}
+.dc[data-lay=poster]>.dc-body{background:#0b0c11b3;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:16px;padding:12px}
+.dc[data-lay=sag]>.vp-big{align-self:flex-end}
+.dc[data-lay=sag]>.bn{clip-path:polygon(0 0,100% 0,100% 100%,0 65%)}
+.dc[data-lay=dalga]>.bn{height:160px;border-radius:20px 20px 60% 40%/20px 20px 45% 25%}
+.dc-body>small{display:none!important}
+.dc-name.un::after{content:"✓";display:inline-grid;place-items:center;width:22px;height:22px;margin-left:8px;border-radius:50%;background:#e9c46a;color:#1b1508;font:900 13px system-ui;vertical-align:middle;text-shadow:none}
+.vpro .dc-badge small{color:#e9c46a}
+@media (max-height:780px){#vyra-profile-card .vp-current.dc{zoom:.84}.ps-stage>.vp-current.dc{zoom:.5}}
