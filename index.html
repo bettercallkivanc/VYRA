@@ -245,7 +245,7 @@ window.vyraUnlimitedWelcome=(done,o)=>{
  return ov;
 };
 </script>
-<script>{const BUILD=70;window.VYRA_BUILD=BUILD}</script>
+<script>{const BUILD=71;window.VYRA_BUILD=BUILD}</script>
 <script type="module" src="./uyelik.js"></script>
 <div class="ambient" aria-hidden="true"></div>
 <div id="splash"><div class="mark"><img alt="VYRA"><i></i></div></div>
@@ -582,16 +582,18 @@ window.vyraCheckUpdate=async()=>{
   return{state:'same',why:'same',remote:n};
  }catch{return{state:'unknown'}}
 };
+/* hiçbir adım takılı kalmasın: süre dolarsa sıradakine geç */
+const limit=(p,ms=5000)=>Promise.race([p,new Promise(ok=>setTimeout(ok,ms))]);
+/* adrese ek koyarak açmak, telefondaki ve sunucudaki eski kopyayı atlar */
+const restart=b=>location.replace(location.pathname+'?v='+b+'-'+Date.now().toString(36));
 window.vyraApplyUpdate=async()=>{
- let n=null;try{n=await remoteInfo()}catch{}
+ let n=null;try{n=await limit(remoteInfo(),10000)}catch{}
  if(!n)return false; /* bağlantı yoksa önbelleği silme, çevrimdışı çalışsın */
  wr({sig:n.sig,build:n.build,lm:n.lm});
- try{const regs=(await navigator.serviceWorker?.getRegistrations?.())||[];await Promise.all(regs.map(r=>r.unregister()))}catch{}
- try{await Promise.all((await caches.keys()).map(k=>caches.delete(k)))}catch{}
- try{await fetch('./index.html',{cache:'reload'})}catch{}
- try{await Promise.allSettled(['uyelik.js','katalog.js','oynatici.js','ayarlar.js','avatars.js','app.css'].map(f=>fetch('./'+f,{cache:'reload'})))}catch{}
- try{await fetch(location.pathname,{cache:'reload'})}catch{}
- location.reload();
+ try{await limit((async()=>{const regs=(await navigator.serviceWorker?.getRegistrations?.())||[];await Promise.all(regs.map(r=>r.unregister()))})())}catch{}
+ try{await limit((async()=>Promise.all((await caches.keys()).map(k=>caches.delete(k))))())}catch{}
+ try{await limit(Promise.allSettled(['index.html','uyelik.js','katalog.js','oynatici.js','ayarlar.js','avatars.js','app.css'].map(f=>fetch('./'+f,{cache:'reload'}))),8000)}catch{}
+ restart(n.build);
  return true;
 };
 /* Güncelleme ekranı: zorunlu, "geç" yok */
@@ -607,6 +609,7 @@ const screen=(notes,build,update)=>{
  info.textContent=update?'Devam etmek için güncellemen gerekiyor.':'';
  go.type='button';
  go.onclick=async()=>{
+  if(update)try{localStorage.vyraTried=JSON.stringify({build,at:Date.now()})}catch{}
   if(!update){try{localStorage.vyraSeen=build}catch{}dlg.close();dlg.remove();dlg=null;return}
   go.disabled=true;go.textContent='Güncelleniyor…';
   try{localStorage.vyraSeen=build}catch{}
@@ -621,7 +624,10 @@ window.vyraPrompt=async()=>{
  if(playing()){clearTimeout(window.vyraWait);window.vyraWait=setTimeout(window.vyraPrompt,15000);return}
  const u=await window.vyraCheckUpdate();
  if(u.state!=='new')return;
- if(u.remote.build>Number(window.VYRA_BUILD)){screen(u.remote.notes,u.remote.build,true);return}
+ if(u.remote.build>Number(window.VYRA_BUILD)){
+  /* güncelleme denendi ama sayfa hâlâ eski: 15 dakika kilitleme, uygulama kullanılabilsin */
+  try{const t=JSON.parse(localStorage.vyraTried||'null');if(t&&t.build===u.remote.build&&Date.now()-t.at<9e5)return}catch{}
+  screen(u.remote.notes,u.remote.build,true);return}
  /* sürüm numarası artmamış küçük düzeltme: eskisi gibi sessizce yükle */
  if(u.why==='lm'||document.querySelector('dialog[open]'))return;
  try{const k=String(u.remote.sig);if(sessionStorage.getItem('vyra-upd')===k)return;sessionStorage.setItem('vyra-upd',k)}catch{return}
