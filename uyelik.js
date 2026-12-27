@@ -465,6 +465,33 @@ const applyBanner=(node,id)=>{node.querySelector(':scope>.bn')?.remove();const b
 let pvN=0;const preview=(id,src)=>{const f=FRAMES.find(x=>x[0]===id),n='pv'+(++pvN),box=el('span','pv'),spin=(d,to)=>`<animateTransform attributeName='transform' type='rotate' from='0 50 50' to='${to} 50 50' dur='${d}s' repeatCount='indefinite'/>`;
  box.innerHTML=`<svg viewBox='0 0 100 100'><clipPath id='${n}c'><circle cx='50' cy='50' r='35.7'/></clipPath><circle cx='50' cy='50' r='35.7' fill='#202028'/><image x='14.3' y='14.3' width='71.4' height='71.4' preserveAspectRatio='xMidYMid slice' clip-path='url(#${n}c)'/>${f?ART[id]:''}</svg>`;
  if(/^(data:image\/|https:)/i.test(src||''))box.querySelector('image').setAttribute('href',src);return box};
+/*shop*/
+const SHOP={};
+const sh_ring=c=>`<circle cx='50' cy='50' r='39' fill='none' stroke='${c}' stroke-width='5'/>`;
+const sh_orbit=(n,shape,d)=>`<g>${Array.from({length:n},(_,i)=>`<g transform='rotate(${i*360/n} 50 50)'>${shape}</g>`).join('')}<animateTransform attributeName='transform' type='rotate' from='0 50 50' to='360 50 50' dur='${d}s' repeatCount='indefinite'/></g>`;
+for(const[id,name,desc,cat,price,cols,art]of[
+ ['m-alev','Kor Alevi','Dönen alev dilleri','Elementler',150,['#ff3d00','#ffc400','#7a1400'],sh_ring('#ff5a1f')+sh_orbit(10,"<path d='M50 1q8 7 0 15q-7-6 0-15' fill='#ffb01f'/>",9)],
+ ['m-buz','Buz Kristali','Parlayan buz uçları','Elementler',150,['#7dd3fc','#f0fbff','#1d6fa5'],sh_ring('#9bdcff')+sh_orbit(8,"<path d='M50 0l4 11l-4 8l-4-8z' fill='#e6f7ff'/>",24)],
+ ['m-buyu','Büyü Halkası','Dönen rün halkası','Fantastik',220,['#a855f7','#f0abfc','#3b0764'],sh_ring('#8b3df0')+sh_orbit(12,"<path d='M47 3h6l-3 7z' fill='#f0abfc'/>",14)+"<circle cx='50' cy='50' r='46' fill='none' stroke='#d8a4ff' stroke-dasharray='3 5'/>"],
+ ['m-neon','Neon Hat','Çift renkli ışık yayı','Neon',180,['#22d3ee','#f472b6','#111827'],sh_orbit(2,"<path d='M50 7a43 43 0 0 1 43 43' fill='none' stroke='#22d3ee' stroke-width='5'/>",4)+sh_orbit(2,"<path d='M50 12a38 38 0 0 0-38 38' fill='none' stroke='#f472b6' stroke-width='3'/>",6)],
+ ['m-piksel','Piksel Kalp','Retro oyun pikselleri','Oyun',160,['#22c55e','#fde047','#14532d'],sh_ring('#22c55e')+sh_orbit(8,"<path d='M45 4h4v4h2V4h4v8h-3v3h-4v-3h-3z' fill='#fde047'/>",16)],
+ ['m-sakura','Sakura','Süzülen çiçek yaprakları','Anime',180,['#f9a8d4','#fff1f7','#9d174d'],sh_ring('#f9a8d4')+sh_orbit(7,"<path d='M50 2q9 5 0 13q-9-8 0-13' fill='#ffd1e8'/>",20)],
+ ['m-defne','Altın Defne','Premium altın yapraklar','Premium',350,['#b8860b','#fff3b0','#6b4e00'],sh_ring('#d4a017')+sh_orbit(18,"<ellipse cx='50' cy='7' rx='6' ry='2.6' fill='#ffe58a' transform='rotate(24 50 7)'/>",60)]]){
+ FRAMES.push([id,name,'Mağazada',cols,()=>false,0,'Mağaza']);ART[id]=art;SHOP[id]={type:'frame',name,desc,cat,price}}
+for(const[id,name,desc,cat,price,cols,art]of[
+ ['b-alev','Kor Yağmuru','Yükselen kıvılcımlar','Elementler',200,['#1a0300','#8a1c00'],()=>bk_R(34,i=>`<circle cx='${i*59%400}' cy='210' r='${1.5+i%4}' fill='#ffb01f'>${bk_an('cy','210;-10',3+i%4,i%7)}</circle>`)],
+ ['b-firtina','Fırtına','Çakan yıldırımlar','Elementler',220,['#060a18','#27406e'],()=>bk_R(3,i=>`<path d='M${90+i*110} 0l-28 80h24l-34 90l72-108h-28l26-62z' fill='#dbeafe'>${bk_an('opacity','0;0;1;0;.8;0',3+i,i)}</path>`)],
+ ['b-buyu','Büyü Çemberi','Dönen mistik halkalar','Fantastik',260,['#12032a','#4c1d95'],()=>bk_stars(24)+bk_R(3,i=>`<circle cx='300' cy='95' r='${30+i*22}' fill='none' stroke='#e9a8ff' stroke-width='2' stroke-dasharray='${4+i*5} 7'>${bk_mv(i%2?'360 300 95;0 300 95':'0 300 95;360 300 95',14+i*6,0,'rotate')}</circle>`)],
+ ['b-neon','Neon Ufuk','Sonsuz ışık yolu','Neon',220,['#14002b','#3b0a5c'],()=>`<circle cx='200' cy='105' r='55' fill='#ff4fa3'/><rect y='105' width='400' height='95' fill='#0b0016'/>`+bk_R(13,i=>`<path d='M200 105L${i*80-280} 200' stroke='#22d3ee' style='stroke:#22d3ee!important'/>`)+bk_R(5,i=>`<rect width='400' height='2' fill='#22d3ee'>${bk_an('y','105;200',3,i*.6)}</rect>`)],
+ ['b-piksel','Piksel Gece','Retro oyun manzarası','Oyun',200,['#0f172a','#312e81'],()=>bk_stars(20)+bk_R(20,i=>`<rect x='${i*20}' y='${150-i*37%5*12}' width='20' height='80' fill='${i%2?'#166534':'#15803d'}'/>`)+`<rect y='40' width='24' height='24' fill='#fde047'>${bk_an('x','-30;420',18)}</rect>`],
+ ['b-sakura','Sakura Gecesi','Rüzgârda yapraklar','Anime',240,['#2a0a2e','#9d3f6f'],()=>`<circle cx='320' cy='55' r='30' fill='#ffe4f1'/>`+bk_R(26,i=>`<g>${bk_mv('0 -20;-80 230',6+i%4,i%8*.8)}<path d='M${i*47%480} 0q9 4 0 11q-8-6 0-11' fill='#ffc2dd'/></g>`)],
+ ['b-altin','Altın Toz','Premium altın parıltı','Premium',400,['#0d0a02','#5c4308'],()=>bk_R(46,i=>`<circle cx='${i*71%400}' cy='${i*43%200}' r='${1+i%3}' fill='#ffe58a'>${bk_an('opacity','.1;1;.1',2+i%3,i%6)}</circle>`)]]){
+ BANNERS.push([id,name,'Mağazada',0,null,cols,art]);SHOP[id]={type:'banner',name,desc,cat,price}}
+['Sinema','Epik','El Yazısı','Teknoloji','Korku','Glitch'].forEach((n,i)=>SHOP['f'+(i+1)]={type:'style',name:n,desc:'İsim yazı tipi',cat:'Yazı',price:120,set:{font:i+1}});
+for(const[k,n,p]of[['altin','Altın',250],['neon','Neon',200],['ates','Ateş',220],['gok','Gökkuşağı',280]])SHOP['e-'+k]={type:'style',name:n,desc:'Animasyonlu isim efekti',cat:'İsim efekti',price:p,set:{fx:k}};
+for(const[k,n]of[['#e11d48','Yakut'],['#f59e0b','Kehribar'],['#10b981','Zümrüt'],['#0ea5e9','Safir'],['#64748b','Gümüş']])SHOP['c-'+k.slice(1)]={type:'style',name:n,desc:'Profil teması',cat:'Tema',price:100,set:{color:k}};
+for(const[k,n]of[['capraz','Çapraz'],['merkez','Merkez'],['poster','Poster'],['sag','Sağ Köşe'],['dalga','Dalga']])SHOP['l-'+k]={type:'style',name:n,desc:'Kart düzeni',cat:'Düzen',price:150,set:{lay:k}};
+const BASE={font:0,fx:'duz',color:'#8b5cf6',lay:'klasik'};
 const markAdmin=()=>{const uid=me.currentUser?.uid;if(uid&&boss.currentUser)F.setDoc(F.doc(adb,'adminler',uid),{at:now()}).catch(()=>{})};
 const applyFrame=(node,id,admin=!!boss.currentUser)=>{if(!node)return;const f=FRAMES.find(x=>x[0]===id&&(id!=='admin'||admin));node.classList.toggle('vf',!!f);node.classList.toggle('vf-admin',!!f&&id==='admin');
  ['--c1','--c2','--c3'].forEach((k,i)=>f?node.style.setProperty(k,f[3][i]):node.style.removeProperty(k));if(f)node.style.setProperty('--deco',svg(ART[id]));else node.style.removeProperty('--deco')};
@@ -602,6 +629,7 @@ function crow(c){
  const sub=el('div','va-csub',detail+(end?' · Bitiş: '+new Date(end).toLocaleDateString('tr-TR'):''));
  const acts=el('div','va-cacts open');
  if(!c.claimedBy)acts.append(btn(type==='unlimited'?'30 güne çevir':'Sınırsıza çevir',()=>patch([c.id],{membershipType:type==='unlimited'?'standard':'unlimited',activatedAt:null,expiresAt:null},'Kod türü güncellendi'),'primary'));
+ acts.append(btn('Coin yükle',async()=>{const n=Math.floor(+prompt(c.id+' için kaç coin eklensin?'));if(!(n>0))return;try{await F.updateDoc(F.doc(adb,'codes',c.id),{coins:F.increment(n)});toast(n+' coin yüklendi')}catch(e){toast(err(e),true)}}));
  if(c.pairUid||c.claimedKind==='pc')acts.append(btn('PC bağlantısını sıfırla',()=>resetPc(c),'danger'));
  if(c.claimedBy)acts.append(btn('Cihaz bağlantısını sıfırla',()=>resetBinding(c),'danger'));
  acts.append(btn(c.issued?'Verildi işaretini kaldır':'Verildi olarak işaretle',()=>patch([c.id],{issued:!c.issued},c.issued?'Verilme durumu kaldırıldı':'Kod verildi işaretlendi'),'good'),
@@ -980,34 +1008,39 @@ window.vyraOpenProfile=async()=>{
   const paint=()=>{current.dataset.lay=look.lay||'klasik';layer.style.setProperty('--pc',look.color);card.classList.add('vpro');card.style.setProperty('--pc',look.color);title.style.fontFamily=`'${FONTS[look.font]?.[1]}',system-ui`;title.dataset.fx=look.fx;applyBanner(current,banner)};
   name.addEventListener('input',()=>title.textContent=name.value.trim()||'Profilim');
   current.onclick=()=>{const o=el('div','dc-full'),c=current.cloneNode(true);c.onclick=null;o.style.setProperty('--pc',look.color);o.append(c,el('small','','Kapatmak için dokun'));o.onclick=()=>o.remove();document.body.append(o)};
-  const cards=el('div','vp-pane');cards.hidden=true;let found=[],q='';
-  const pick=(box,label,on,fn)=>{const b=el('button','dc-chip'+(on?' on':''),label);b.type='button';b.onclick=fn;box.append(b);return b};
-  const find=async t=>{q=t;try{const d=await api('/search/multi?language=tr-TR&query='+encodeURIComponent(t));if(q!==t)return;found=(d.results||[]).filter(x=>/^\/[\w.-]+$/.test(x.backdrop_path||'')&&!x.adult).slice(0,8);if(!found.length)toast('Görsel bulunamadı.',true)}catch{toast('Arama yapılamadı.',true)}drawCards()};
-  const tile=(id,label,sub,ok,how,art)=>{const c=el('button','vk-item'+(id===banner?' on':'')+(ok?'':' lock'));c.type='button';if(art)c.append(art);c.append(el('b','',label),el('small','',sub));c.onclick=()=>{if(!ok){toast(how,true);return}banner=id;paint();drawCards()};return c};
-  const drawCards=()=>{cards.textContent='';const sec=(t,cls)=>{const d=el('div',cls),h=el('h4','vf-h',t);h.dataset.cat=d.dataset.cat=/^(Film|Hareketli)/.test(t)?'banner':'style';cards.append(h,d);return d};
-    const ly=sec('Kart düzeni','ps-lays');for(const[k,n]of[['klasik','Klasik'],['capraz','Çapraz'],['merkez','Merkez'],['poster','Poster'],['sag','Sağ Köşe'],['dalga','Dalga']]){const b=pick(ly,n,(look.lay||'klasik')===k,()=>{look.lay=k;paint();drawCards()}),m=el('i','mini');m.dataset.m=k;m.append(el('u'),el('s'));b.prepend(m)}
-    const f=sec('İsim yazı tipi','dc-row');FONTS.forEach(([n,ff],i)=>{pick(f,n,look.font===i,()=>{look.font=i;paint();drawCards()}).style.fontFamily=`'${ff}',system-ui`});
-    const x=sec('İsim efekti','dc-row');for(const[k,n]of[['duz','Düz'],['altin','Altın'],['neon','Neon'],['ates','Ateş'],['gok','Gökkuşağı']])pick(x,n,look.fx===k,()=>{look.fx=k;paint();drawCards()});
-    const r=sec('Kart rengi','dc-row');for(const c of['#8b5cf6','#e11d48','#f59e0b','#10b981','#0ea5e9','#64748b']){const b=pick(r,'',look.color===c,()=>{look.color=c;paint();drawCards()});b.classList.add('dot');b.style.background=c;b.setAttribute('aria-label','Renk '+c)}
-    const s=sec('Film ve dizi banner’ları','dc-row'),inp=el('input');inp.type='search';inp.placeholder='Film veya dizi ara';inp.value=q;inp.onkeydown=e=>{if(e.key==='Enter'&&inp.value.trim()){e.preventDefault();find(inp.value.trim())}};s.append(inp);
-    for(const t of['Batman','Gotham','Thor','Iron Man','Avengers Doomsday','The Walking Dead','Stranger Things'])pick(s,t,q===t,()=>find(t));
-    const g=el('div','vk-list');g.dataset.cat='banner';cards.append(g);for(const m of found){const id='img:'+m.backdrop_path,i=el('span','bn bn-img');i.style.backgroundImage=`url(https://image.tmdb.org/t/p/w500${m.backdrop_path})`;g.append(tile(id,m.title||m.name,id===banner?'Kullanılıyor':'',true,'',i))}
-    const a=sec('Hareketli manzaralar','vk-list');a.append(tile('','Sade','Herkese açık',true,''));for(const b of BANNERS){const ok=bnOpen(b)||b[0]===banner;a.append(tile(b[0],b[1],ok?'Açık':`🔒 ${b[2]} · ${Math.min(Math.floor(b[4]()),b[3])}/${b[3]}`,ok,b[2],bk_scene(b)))}};
   paint();
   const photos=el('div','vp-pane');photos.append(grid);
  const ico=d=>{const i=el('i','dc-ico');i.innerHTML=`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${d}"/></svg>`;return i};
  meta.querySelector('.dc-time')?.remove();
  {const un=window.vyraMembership?.type==='unlimited',b=el('div','dc-badge'),t=el('div');
-  t.append(el('b','',un?'UNLIMITED':'PREMIUM'),el('small','',un?'Süresiz Üyelik':left>=0&&left<3650?`Bitimine ${left} gün`:'Aktif üyelik'));b.append(el('em','',un?'∞':'★'),t);title.after(b);title.classList.toggle('un',un);
+  t.append(el('b','',un?'UNLIMITED':'PREMIUM'),el('small','',un?'Süresiz Üyelik':left>=0&&left<3650?`Bitimine ${left} gün`:'Aktif üyelik'));b.append(el('em','',un?'∞':'★'),t);meta.children[1]?.remove();title.after(b);title.classList.toggle('un',un);
   meta.querySelectorAll('.dc-stats span').forEach((x,i)=>x.prepend(ico(['M8 5l11 7-11 7z','M4 5h16v14H4zM8 5v14M16 5v14','M3 5h18v12H3zM8 21h8'][i])))}
  let lastFocus;const sheet=(titleText,cls)=>{const o=el('div','ps '+cls),box=el('div','ps-box'),h=el('div','ps-head'),x=el('button','ps-x','×');x.type='button';x.setAttribute('aria-label','Kapat');h.append(el('h3','',titleText),x);box.append(h);o.append(box);lastFocus=x;return{o,box,x}};
- const openStore=()=>{const{o,box,x}=sheet('Mağaza','ps-store'),mark=document.createComment('kart'),stage=el('div','ps-stage'),nav=el('div','ps-tabs'),body=el('div','ps-body'),ok=el('button','ps-ok','Uygula');ok.type='button';
-  current.replaceWith(mark);stage.append(current);body.append(cards,frames);
-  const show=k=>{frames.hidden=k!=='frame';cards.hidden=k==='frame';cards.dataset.tab=k;if(k==='frame')drawFrames();else drawCards();body.scrollTop=0;for(const t of nav.children)t.classList.toggle('on',t.dataset.k===k)};
-  for(const[k,n]of[['style','Style'],['banner','Banner'],['frame','Çerçeve']]){const t=el('button','',n);t.type='button';t.dataset.k=k;t.onclick=()=>show(k);nav.append(t)}
-  const done=()=>{mark.replaceWith(current);o.remove()};x.onclick=done;
-  ok.onclick=()=>{localStorage.setItem('vyra-frame',frame);localStorage.setItem('vyra-banner',banner);localStorage.setItem('vyra-card',JSON.stringify(look));Object.assign(data,{profileFrame:frame,profileBanner:banner,profileCard:look});applyFrame($('profileBtn'),frame);for(const u of[{profileFrame:frame},{profileBanner:banner},{profileCard:look}])updateDoc(ref,u).catch(()=>{});done();toast('Profilin güncellendi')};
-  box.append(stage,nav,body,ok);layer.append(o);show('style')};
+ let mine=new Set(),coins=0;
+ const load=async()=>{const d=(await getDoc(doc(db,'codes',LS.vcode))).data()||{};mine=new Set(d.owned||[]);coins=d.coins||0};
+ try{await load();for(const[id,p]of Object.entries(SHOP)){if(mine.has(id))continue;if(banner===id)banner='';if(frame===id){frame='';applyFrame(big,'')}for(const[k,v]of Object.entries(p.set||{}))if(look[k]===v)look[k]=BASE[k]}paint()}catch(e){console.warn(e)}
+ const openStore=()=>{const{o,box,x}=sheet('Mağaza','ps-store'),mark=document.createComment('kart'),stage=el('div','ps-stage'),nav=el('div','ps-tabs'),body=el('div','ps-body'),wallet=el('b','ps-coin');
+  let tab='banner',cat='Tümü',saved={frame,banner,look:{...look}};
+  const show=s=>{frame=s.frame;banner=s.banner;Object.assign(look,BASE,s.look);applyFrame(big,frame);paint()};
+  const buy=async(id,p)=>{if(coins<p.price){toast('Yetersiz coin. Yöneticiden coin yükletebilirsin.',true);return}if(!confirm(`${p.name} ${p.price} coin karşılığında alınsın mı?`))return;
+   try{const r=doc(db,'codes',LS.vcode);await runTransaction(db,async tx=>{const d=(await tx.get(r)).data(),h=d.owned||[];if(h.includes(id))return;if((d.coins||0)<p.price)throw new Error('coin');tx.update(r,{coins:d.coins-p.price,owned:[...h,id],lastBuy:id})});await load();toast(p.name+' envanterine eklendi')}catch(e){toast('Satın alınamadı: '+(e.code||e.message),true)}draw()};
+  const equip=next=>{saved=next;show(saved);localStorage.setItem('vyra-frame',frame);localStorage.setItem('vyra-banner',banner);localStorage.setItem('vyra-card',JSON.stringify(look));Object.assign(data,{profileFrame:frame,profileBanner:banner,profileCard:{...look}});applyFrame($('profileBtn'),frame);for(const u of[{profileFrame:frame},{profileBanner:banner},{profileCard:{...look}}])updateDoc(ref,u).catch(()=>{});draw()};
+  const items=()=>{if(tab==='style')return[['', {name:'Standart görünüm',desc:'Varsayılan',cat:'Tema',set:BASE},true],...Object.entries(SHOP).filter(e=>e[1].type==='style').map(([i,p])=>[i,p,mine.has(i)])];
+   const list=tab==='frame'?FRAMES.filter(f=>f[0]!=='admin'||boss.currentUser):BANNERS;
+   return[['',{name:tab==='frame'?'Çerçevesiz':'Sade',desc:'Varsayılan'},true],...list.map(f=>SHOP[f[0]]?[f[0],SHOP[f[0]],mine.has(f[0])]:[f[0],{name:f[1],desc:f[2],cat:'Ücretsiz'},tab==='frame'?f[4]():bnOpen(f)])]};
+  const art=(id,p)=>{if(tab==='frame')return preview(id,data.profileAvatar);const d=el('span','ps-art');if(tab==='banner'){const b=BANNERS.find(v=>v[0]===id);if(b)d.append(bk_scene(b))}else{const s={...BASE,...p.set},n=el('b','dc-name',name.value||'Profilim');n.dataset.fx=s.fx;n.style.fontFamily=`'${FONTS[s.font][1]}',system-ui`;d.style.setProperty('--pc',s.color);d.append(n);if(p.set.lay){const m=el('i','mini');m.dataset.m=p.set.lay;m.append(el('u'),el('s'));d.replaceChildren(m)}}return d};
+  const draw=()=>{wallet.textContent=`◆ ${coins} coin`;for(const t of nav.children)t.classList.toggle('on',t.dataset.k===tab);const top=body.scrollTop,all=items();body.textContent='';
+   const covers=el('div','ps-covers');for(const c of['Tümü','Envanterim',...new Set(all.map(e=>e[1].cat).filter(Boolean))]){const b=el('button',c===cat?'on':'');b.type='button';const sc=BANNERS.find(v=>SHOP[v[0]]?.cat===c);if(sc)b.append(bk_scene(sc));b.append(el('span','',c));b.onclick=()=>{cat=c;draw()};covers.append(b)}
+   const grid=el('div','ps-grid');for(const[id,p,has]of all){if(cat==='Envanterim'?!has:cat!=='Tümü'&&p.cat!==cat)continue;
+    const next={frame:saved.frame,banner:saved.banner,look:{...saved.look}};if(tab==='frame')next.frame=id;else if(tab==='banner')next.banner=id;else Object.assign(next.look,p.set);
+    const used=JSON.stringify(next)===JSON.stringify(saved),c=el('article','ps-item'+(used?' on':'')),try_=el('button','ps-try');try_.type='button';try_.setAttribute('aria-label',p.name+' önizle');try_.append(art(id,p));try_.onclick=()=>{show(next);stage.scrollIntoView({block:'nearest'})};
+    const act=el('button','ps-act',used?'Kullanılıyor':has?'Uygula':p.price?`◆ ${p.price} · Satın al`:'🔒 Görevle açılır');act.type='button';act.disabled=used||(!has&&!p.price);act.onclick=()=>has?equip(next):buy(id,p);
+    c.append(try_,el('b','',p.name),el('small','',p.desc),act);grid.append(c)}
+   if(!grid.children.length)grid.append(el('p','','Bu bölümde henüz ürünün yok.'));body.append(covers,grid);body.scrollTop=top};
+  saved={frame,banner,look:{...look}};current.replaceWith(mark);stage.append(current);
+  for(const[k,n]of[['style','Style'],['banner','Banner'],['frame','Çerçeve']]){const t=el('button','',n);t.type='button';t.dataset.k=k;t.onclick=()=>{tab=k;cat='Tümü';show(saved);draw()};nav.append(t)}
+  x.onclick=()=>{show(saved);mark.replaceWith(current);o.remove()};
+  box.insertBefore(wallet,null);box.append(stage,nav,body);layer.append(o);draw();load().then(draw).catch(()=>{})};
  const links=el('div','ps-links');for(const[n,d,fn]of[['Mağaza','M4 9l2-5h12l2 5M5 9v11h14V9M9 20v-6h6v6',openStore]]){const b=el('button','',n);b.type='button';b.prepend(ico(d));b.onclick=fn;links.append(b)}
  const rankLabel=el('label','','En aktif üyeler'),rankBox=el('div','vr-box');drawRank(rankBox);
  const historyTitle=el('h3','vp-history-title','İzlemeye Devam Et');

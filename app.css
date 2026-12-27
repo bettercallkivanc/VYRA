@@ -11599,3 +11599,20 @@ html .vp-current.dc{flex:0 0 auto;padding:64px 12px 12px!important;gap:6px}
 .vpro .dc-badge small{color:#e9c46a}
 @media (max-height:780px){#vyra-profile-card .vp-current.dc{zoom:.84}.ps-stage>.vp-current.dc{zoom:.5}}
 .ps-links{grid-template-columns:1fr!important}
+/* Kozmetik mağazası */
+.ps-coin{position:absolute;right:64px;margin-top:9px;color:#ffd166}
+.ps-box{position:relative}
+.ps-covers{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px}
+.ps-covers button{position:relative;flex:0 0 132px;height:70px;border-radius:14px;overflow:hidden;border:2px solid #ffffff1f;background:linear-gradient(120deg,#6d28d9,#be185d);color:#fff;font-weight:800}
+.ps-covers button.on{border-color:#fff}
+.ps-covers span:not(.bn){position:relative;z-index:1;text-shadow:0 2px 6px #000}
+.ps-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ps-item{display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:18px;background:#ffffff0d;border:1px solid #ffffff1a}
+.ps-item.on{border-color:#c084fc;box-shadow:0 0 16px #a855f766}
+.ps-try{display:flex;justify-content:center;align-items:center;height:108px;border:0;border-radius:12px;background:#08080d;overflow:hidden;padding:0;color:#fff}
+.ps-try .pv,.ps-try .pv svg{width:104px;height:104px}
+.ps-art{position:relative;width:100%;height:100%;display:grid;place-items:center;padding:8px}
+.ps-art .mini{width:90%;height:80px}
+.ps-item small{opacity:.6;font-size:12px}
+.ps-act{margin-top:auto;padding:10px;border-radius:11px;border:0;background:linear-gradient(120deg,#8b5cf6,#d6458f);color:#fff;font-weight:700}
+.ps-act:disabled{background:#ffffff14;color:#ffffff8c}
