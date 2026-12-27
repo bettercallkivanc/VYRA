@@ -493,8 +493,19 @@ for(const[id,name,h,cat,cols,art]of[
 ['b-kuzey','Kuzey Fırtınası',10,'Kuzey Fırtınası',['#050b1f','#274b7a'],()=>kz_DEFS+bk_stars(20)+[0,1,2,3,4,5,6].map(i=>`<ellipse cx='${i*68}' cy='${8+i%3*9}' rx='62' ry='22' fill='${i%2?'#141f3d':'#1d2c52'}'/>`).join('')+[['M80 25L65 70h16L55 130',0],['M322 22l12 46h-18l30 55',1.3]].map(([d,b])=>`<g>${bk_an('opacity','0;0;1;.1;.8;0',4,b)}${kz_L(d,'#38bdf8',9,"opacity='.35'")}${kz_L(d,'#eaffff',2.5)}</g>`).join('')+bk_hill(165,'#2b3f66')+bk_hill(198,'#101a30')+`<g transform='translate(230 45) scale(1.9) translate(-23 -73)'>${kz_hammer}</g>`+kz_mist(182,'#7fb4ff',.16)],
 ['b-orman','Büyülü Orman',10,'Büyülü Orman',['#04181c','#11605c'],()=>bk_R(9,i=>kz_P(`M${i*52-20} 200q22-70 8-200h${12+i%3*7}q-8 130 18 200z`,i%2?'#06272a':'#0a3638'))+kz_mist(150,'#2dd4bf',.14)+kz_mist(175,'#031416',1)+bk_R(14,i=>`<g transform='translate(${i*31+9} ${178+i%3*5})'>${kz_P('M-9 0q-2-14 3-28q3 15 2 28M0 0q4-18 14-22q-9 9-8 22',i%2?'#14807a':'#0f5f5c')}</g>`)+bk_R(28,i=>kz_C(i*73%400,i*47%170,1+i%3*.6,'#c8fff0',bk_an('opacity','.1;1;.1',2+i%4,i%6)))+[[70,160,'#4ade80'],[88,170,'#22d3ee'],[318,164,'#22d3ee'],[336,174,'#4ade80']].map(([x,y,c])=>kz_gem(x,y,2,c,'#0f766e')).join('')]]){
  BANNERS.push([id,name,`${h} saat izle`,h,hours,cols,art]);SHOP[id]={type:'banner',name,desc:`${h} saat izle`,cat,price:h*20}}
-for(const[id,name,h,file]of[['fb-neon','Neon Şehir',1,'neon.gif'],['fb-zirh','Zırhın Gözleri',2,'zirh.gif'],['fb-repulsor','Repulsor',3,'repulsor.jpg'],['fb-atolye','Atölye',5,'atolye.jpg'],['fb-maske','Demir Maske',8,'maske.jpg'],['fb-ofke','Öfke',10,'ofke.jpg']]){
- BANNERS.push([id,name,`${h} saat izle`,h,hours,['#000','#000'],()=>`<image href='./assets/bn-${file}' width='400' height='200' preserveAspectRatio='xMidYMid slice'/>`]);SHOP[id]={type:'banner',name,desc:`${h} saat izle`,cat:'Film',price:h*20}}
+/* Editor's Choice: her banner, bağlı yapım en az 45 dakika izlenince açılır. Görseller assets/ içinde.
+   focus: kare önizlemenin ortalanacağı nokta (0-400). re: izleme kaydındaki başlıkla eşleşir. */
+const MISSION_MIN=45,missionIds=()=>{try{return JSON.parse(localStorage.getItem('vyra-mission'))||{}}catch{return{}}};
+const watchedMin=(id,m)=>{const pre=m.type+'-',mid=missionIds()[id];return Math.floor(Math.max(0,...Object.entries(readR()).filter(([k,x])=>k.startsWith(pre)&&(k===pre+mid||m.re.test(String(x.t||'').trim()))).map(([,x])=>x.s||0))/60)};
+for(const[id,name,file,focus,type,q,year,re]of[
+['fb-neon','Neon Şehir','neon.gif',140,'series','Blade Runner 2099',2026,/blade runner[\s:]*2099/i],
+['fb-maske','Demir Maske','maske.jpg',205,'movie','Avengers: Doomsday',2026,/(avengers|yenilmezler).*(doomsday|kıyamet)/i],
+['fb-ofke','Öfkeli Bruce','ofke.jpg',200,'movie','Spider-Man: Brand New Day',2026,/brand new day|yepyeni (bir )?g[uü]n/i],
+['fb-zirh','Adım Iron Man','zirh.gif',236,'movie','Avengers: Endgame',2019,/(avengers|yenilmezler).*(endgame|son oyun)/i],
+['fb-repulsor','Repulsor','repulsor.jpg',165,'movie','Iron Man',2008,/^(iron man|demir adam)$/i],
+['fb-atolye','Atölye','atolye.jpg',200,'movie','Iron Man 2',2010,/^(iron man|demir adam) 2$/i]]){
+ const mission={type,q,year,re},text=`${q} ${type==='series'?'dizisinden':'filminden'} en az ${MISSION_MIN} dk izle`;
+ BANNERS.push([id,name,text,1,()=>watchedMin(id,mission)>=MISSION_MIN?1:0,['#000','#000'],()=>`<image href='./assets/bn-${file}' width='400' height='200' preserveAspectRatio='xMidYMid slice'/>`,focus]);SHOP[id]={type:'banner',name,desc:text,cat:'Editör',mission}}
 /* kendi bannerın: 30 saatte açılır, görsel bu cihazda saklanır (GIF hareketli kalır) */
 let ownUrl='';
 const ownStore=()=>new Promise((ok,no)=>{const r=indexedDB.open('vyra-own-banner',1);r.onupgradeneeded=()=>r.result.createObjectStore('b');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
@@ -1044,7 +1055,7 @@ window.vyraOpenProfile=async()=>{
    pick.onchange=()=>{const f=pick.files[0];if(f){o.remove();cropPhoto(f,src=>{own=src;try{localStorage.setItem('vyra-photo',src)}catch{}use(src)})}};
    for(const p of own?[{name:'Fotoğrafım',src:own},...profileAvatars]:profileAvatars){const t=el('button',p.src===chosen?'on':''),im=el('img');t.type='button';t.setAttribute('aria-label',p.name);im.src=p.src;im.alt='';im.loading='lazy';t.append(im);t.onclick=()=>{use(p.src);o.remove()};g.append(t)}
    box.append(el('h3','','Profil fotoğrafı'),g);o.append(box);o.onclick=ev=>{if(ev.target===o)o.remove()};document.body.append(o)};}
- let mine=new Set();const need=p=>Math.max(1,Math.round(p.price/20)),open=(id,p)=>mine.has(id)||hours()>=need(p);
+ let mine=new Set();const need=p=>Math.max(1,Math.round(p.price/20)),open=(id,p)=>mine.has(id)||(p.mission?watchedMin(id,p.mission)>=MISSION_MIN:hours()>=need(p));
  const load=async()=>{const d=(await getDoc(doc(db,'codes',LS.vcode))).data()||{};mine=new Set(d.owned||[])};
  try{await load();for(const[id,p]of Object.entries(SHOP)){if(open(id,p))continue;if(banner===id)banner='';if(frame===id){frame='';applyFrame(big,'')}for(const[k,v]of Object.entries(p.set||{}))if(look[k]===v)look[k]=BASE[k]}paint()}catch(e){console.warn(e)}
  const openStore=()=>{
@@ -1062,15 +1073,21 @@ window.vyraOpenProfile=async()=>{
    else{const b=BANNERS.find(v=>v[0]===id),p=SHOP[id];Object.assign(it,{name:b[1],desc:p?`${p.cat} bannerı`:'Profil bannerı',cat:p?.cat,req:b[2],open:bnOpen(b)});if(b[3]){it.max=b[3];it.cur=b[4]()}}
    const p=id&&SHOP[id];if(p){it.open=open(id,p);it.max=need(p);it.cur=hours();it.req=id==='own'?'30 saat izle, galeriden yükle':`${it.max} saat izle`}
    const t=it.req;it.unit=/saat/.test(t)?'saat':/film/.test(t)?'film':/dizi/.test(t)?'dizi':/keşfet/.test(t)?'keşif':'yapım';
-   it.cur=Math.min(it.cur,it.max);if(id==='own'){it.desc='Galeriden kendi görselin';it.req='30 saat izle'}return it};
+   if(p?.mission)Object.assign(it,{mission:p.mission,desc:p.desc,req:'Görev',max:MISSION_MIN,cur:watchedMin(id,p.mission),unit:'dk'});it.cur=Math.min(it.cur,it.max);if(id==='own'){it.desc='Galeriden kendi görselin';it.req='30 saat izle'}return it};
   const after=it=>{const n={frame:saved.frame,banner:saved.banner,look:{...saved.look}};if(it.tab==='style')Object.assign(n.look,it.set);else n[it.tab]=it.id;return n};
   const used=it=>JSON.stringify(after(it))===JSON.stringify(saved);
   const art=it=>{if(it.tab==='frame')return preview(it.id,data.profileAvatar);const d=el('span','mk-fill');
-   if(it.tab==='banner'){const b=BANNERS.find(v=>v[0]===it.id);if(b&&(it.id!=='own'||ownUrl))d.append(bk_scene(b));else if(it.id==='own')d.append(el('span','mk-none','＋'));else d.append(el('span','mk-none','Ø'));return d}
+   if(it.tab==='banner'){const b=BANNERS.find(v=>v[0]===it.id);if(b&&(it.id!=='own'||ownUrl)){const sc=bk_scene(b);if(b[7])sc.firstChild.setAttribute('viewBox',`${b[7]-100} 0 200 200`);d.append(sc)}else if(it.id==='own')d.append(el('span','mk-none','＋'));else d.append(el('span','mk-none','Ø'));return d}
    const s={...BASE,...it.set};d.style.setProperty('--pc',s.color);
    if(it.set.lay&&it.id){const m=el('i','mk-mini');m.dataset.m=s.lay;m.append(el('u'),el('s'),el('s'));d.append(m);return d}
    const n=el('b','mk-name dc-name',name.value||'Profilim');n.dataset.fx=s.fx;n.style.fontFamily=`'${FONTS[s.font][1]}',system-ui`;d.append(n);
    if(it.set.color)d.classList.add('mk-theme');return d};
+  const goText=m=>m.type==='series'?'▶ Diziye git':'▶ Filme git';
+  const goTitle=async it=>{const m=it.mission;close();layer.remove();let found=null;try{found=await window.vyraGoTitle?.(m.type,m.q,m.year)}catch{}
+   if(!found){toast(`${m.q} şu an açılamadı. Aramadan bulmayı dene.`,true);return}try{localStorage.setItem('vyra-mission',JSON.stringify({...missionIds(),[it.id]:found.id}))}catch{}};
+  const missionCard=it=>{const c=card(it),a=c.querySelector('.mk-art'),f=el('span','mk-fill'),b=el('button','mk-go'+(it.open?' done':''),!it.open?goText(it.mission):used(it)?'Kullanılıyor':'Bannerı kullan');
+   f.append(bk_scene(BANNERS.find(v=>v[0]===it.id)));a.replaceChildren(f);b.type='button';b.disabled=it.open&&used(it);
+   b.onclick=e=>{e.stopPropagation();it.open?equip(after(it)):goTitle(it)};b.onkeydown=e=>e.stopPropagation();c.querySelector('.mk-info').append(b);return c};
   const state=it=>{const s=el('div','mk-state');
    if(used(it)){s.classList.add('use');s.textContent='● Kullanılıyor'}
    else if(it.open){s.classList.add('ok');s.textContent='✓ Açık'}
@@ -1083,8 +1100,8 @@ window.vyraOpenProfile=async()=>{
   const closeDetail=()=>{if(!detail)return;show(saved);mark.replaceWith(current);detail.remove();detail=null};
   const openDetail=it=>{closeDetail();const back=el('div','mk-back'),box=el('div','mk-sheet'),stage=el('div','mk-stage'),cx=el('button','mk-x','✕'),acts=el('div','mk-acts');cx.type='button';cx.setAttribute('aria-label','Önizlemeyi kapat');cx.onclick=closeDetail;
    current.replaceWith(mark);stage.append(current);show(after(it));
-   const use=el('button','mk-btn',used(it)?'Kullanılıyor':it.open?'Kullan':'Henüz kilitli');use.type='button';use.disabled=used(it)||!it.open;
-   use.onclick=()=>{const n=after(it);closeDetail();equip(n)};
+   const go=it.mission&&!it.open,use=el('button','mk-btn',used(it)?'Kullanılıyor':it.open?'Kullan':go?goText(it.mission):'Henüz kilitli');use.type='button';use.disabled=used(it)||(!it.open&&!go);
+   use.onclick=()=>{if(go)return goTitle(it);const n=after(it);closeDetail();equip(n)};
    if(it.id==='own'){const up=el('button','mk-btn alt','Galeriden yükle'),pick=el('input');up.type='button';up.disabled=!it.open;pick.type='file';pick.accept='image/*';up.onclick=()=>pick.click();
     pick.onchange=async()=>{const f=pick.files[0];if(!f)return;if(!f.type.startsWith('image/')||f.size>8e6){toast('En fazla 8 MB bir görsel seç.',true);return}try{await ownSave(f);closeDetail();equip({frame:saved.frame,banner:'own',look:{...saved.look}})}catch{toast('Banner kaydedilemedi',true)}};acts.append(up)}
    acts.append(use);const st=state(it);box.append(cx,stage,el('h3','',it.name),el('p','',it.desc||''),st,acts);back.append(box);back.onclick=e=>{if(e.target===back)closeDetail()};o.append(back);detail=back};
@@ -1093,19 +1110,26 @@ window.vyraOpenProfile=async()=>{
    const group=(label,list)=>{if(!list.length)return;const h=el('div','mk-label',label),g=el('div','mk-grid');for(const it of list)g.append(card(it));wrap.append(h,g);return h};
    const frames=FRAMES.filter(f=>f[0]!=='admin'||boss.currentUser).map(f=>item('frame',f[0])),banners=BANNERS.map(b=>item('banner',b[0]));
    const sets=[['Büyülü Orman','Orman','Ağaçların arasında bir şey parlıyor.'],['Kuzey Fırtınası','Fırtına','Gök yarılıyor. Çekiç sahibini bekliyor.']];
+   {const list=banners.filter(i=>i.mission),ed=el('div','mk-ed'),h=el('h2','',"Editor's Choice"),g=el('div','mk-grid mk-missions');h.lang='en';
+    for(const[n,i]of list.entries()){const s=el('i');s.style.backgroundImage=`url('./assets/bn-${['neon.gif','maske.jpg','ofke.jpg','zirh.gif','repulsor.jpg','atolye.jpg'][n]}')`;s.style.animationDelay=n*4-24+'s';ed.append(s)}
+    ed.append(el('small','','✦ VYRA GÖREVLERİ ✦'),h,el('p','','İzle, görevi tamamla, bannerı kazan.'),el('span','mk-done',`${list.filter(i=>i.open).length}/${list.length} görev tamamlandı`));
+    for(const it of list)g.append(missionCard(it));wrap.append(ed,el('div','mk-label','Görevler'),g);chip("Editor's Choice",ed)}
    for(const[cat,short,story]of sets){const bn=banners.find(i=>i.cat===cat),hero=el('div','mk-hero');hero.tabIndex=0;hero.setAttribute('role','button');
     hero.append(bk_scene(BANNERS.find(v=>v[0]===bn.id)),el('small','','VYRA'),el('h2','',cat),el('p','',story));hero.onclick=()=>openDetail(bn);hero.onkeydown=e=>{if(e.key==='Enter')openDetail(bn)};
     wrap.append(hero);chip(short,hero);group('Avatar çerçeveleri',frames.filter(i=>i.cat===cat));group('Profil bannerı',[bn])}
    const themed=sets.map(s=>s[0]),other=i=>!themed.includes(i.cat);
    chip('Başarımlar',group('Başarım çerçeveleri',[item('frame',''),...frames.filter(i=>i.id&&other(i))]));
-   chip('Bannerlar',group('Profil bannerları',[item('banner',''),...banners.filter(i=>other(i)&&i.cat!=='Film'&&i.id!=='own')]));
-   group('Film bannerları',banners.filter(i=>i.cat==='Film'));group('Kendi bannerın',banners.filter(i=>i.id==='own'));
+   chip('Bannerlar',group('Profil bannerları',[item('banner',''),...banners.filter(i=>other(i)&&!i.mission&&i.id!=='own')]));
+   group('Kendi bannerın',banners.filter(i=>i.id==='own'));
    const styles=Object.keys(SHOP).filter(k=>SHOP[k].type==='style').map(k=>item('style',k));let first;
    for(const c of new Set(styles.map(i=>i.cat))){const h=group(c,[...(c==='Tema'?[item('style','')]:[]),...styles.filter(i=>i.cat===c)]);first||=h}
    if(first)chip('İsim stili',first);scroll.scrollTop=pos};
   const onKey=e=>{if(e.key!=='Escape')return;if(!o.isConnected)return removeEventListener('keydown',onKey);detail?closeDetail():close()};
   const close=()=>{closeDetail();show(saved);removeEventListener('keydown',onKey);o.remove()};
-  x.onclick=close;addEventListener('keydown',onKey);layer.append(o);draw();load().then(()=>{if(!detail)draw()}).catch(()=>{})};
+  x.onclick=close;addEventListener('keydown',onKey);layer.append(o);draw();
+  (async()=>{const ids=missionIds();let changed=false;for(const[id,p]of Object.entries(SHOP)){if(!p.mission||ids[id])continue;try{const f=await window.vyraFindTitle?.(p.mission.type,p.mission.q,p.mission.year);if(f){ids[id]=f.id;changed=true}}catch{}}
+   if(changed){localStorage.setItem('vyra-mission',JSON.stringify(ids));if(!detail&&o.isConnected)draw()}})();
+  load().then(()=>{if(!detail)draw()}).catch(()=>{})};
  const links=el('div','ps-links');for(const[n,d,fn]of[['Mağaza','M4 9l2-5h12l2 5M5 9v11h14V9M9 20v-6h6v6',openStore]]){const b=el('button','',n);b.type='button';b.prepend(ico(d));b.onclick=fn;links.append(b)}
  const rankLabel=el('label','','En aktif üyeler'),rankBox=el('div','vr-box');drawRank(rankBox);
  const historyTitle=el('h3','vp-history-title','İzlemeye Devam Et');
@@ -1354,13 +1378,32 @@ html body .mk .mk-acts .mk-btn:disabled{background:#35373c;color:#949ba4;cursor:
 .mk-stage{pointer-events:none}
 html body #vyra-profile-layer .mk .mk-stage>.vp-current.dc.pk.pk.pk{width:100%!important;max-width:none;margin:0!important;zoom:1;overflow:hidden!important;border-radius:14px!important}
 html body .mk .mk-stage :is(.pk-pen,.pk-plus){display:none!important}
+html body .mk .mk-info .mk-go{width:100%;height:40px;margin-top:12px;border-radius:10px;background:#f2f3f5;color:#111214;font-size:14px;font-weight:700}
+html body .mk .mk-info .mk-go.done{background:#5865f2;color:#fff}
+html body .mk .mk-info .mk-go:disabled{background:#35373c;color:#949ba4;opacity:1;cursor:default}
+.mk-ed{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:220px;padding:22px 16px;box-sizing:border-box;border-radius:20px;background:#0b0b10;text-align:center;box-shadow:inset 0 0 0 1px #e9c46a55}
+.mk-ed>i{position:absolute;inset:0;z-index:-2;background:center 30%/cover no-repeat;opacity:0;animation:mk-slide 24s linear infinite}
+.mk-ed::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#000a,#0006 45%,#000d)}
+.mk-ed>:not(i){margin:0;text-shadow:0 2px 10px #000}
+.mk-ed small{color:#f6dc97;font-size:11px;font-weight:800;letter-spacing:.22em}
+.mk-ed h2{margin:8px 0;padding:0 4px;font:800 clamp(30px,10vw,72px)/1.1 Cinzel,Georgia,serif;text-transform:uppercase;text-shadow:none;background:linear-gradient(100deg,#c9962f 20%,#fff6cf 40%,#e9c46a 55%,#fff6cf 70%,#c9962f 85%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 12px #000);animation:mk-shine 5s linear infinite,mk-float 4s ease-in-out infinite}
+.mk-ed p{font-size:13px;color:#f2f3f5}
+.mk-ed .mk-done{margin-top:12px;padding:6px 12px;border:1px solid #e9c46a66;border-radius:99px;background:#000a;color:#f6dc97;font-size:12px;font-weight:700}
+html body .mk .mk-missions{grid-template-columns:minmax(0,1fr)}
+.mk-missions .mk-card{contain-intrinsic-size:auto 340px}
+.mk-missions .mk-art{aspect-ratio:2/1}
+@keyframes mk-slide{0%{opacity:0;transform:scale(1)}4%,16%{opacity:1}21%,100%{opacity:0;transform:scale(1.14)}}
+@keyframes mk-shine{to{background-position:-250% 0}}
+@keyframes mk-float{50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.mk-ed>i,.mk-ed h2{animation:none}.mk-ed>i:first-child{opacity:1}}
 @media (min-width:700px){
+ html body .mk .mk-missions{grid-template-columns:repeat(2,minmax(0,1fr))}.mk-ed{min-height:300px;border-radius:36px}.mk-ed p{font-size:17px}
  .mk-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.mk-wrap{padding-inline:20px}
  .mk-hero{min-height:285px;border-radius:36px}.mk-hero p{font-size:18px}
  .mk-info{padding:22px 24px 24px}.mk-info b{font-size:21px}.mk-info p{font-size:16px;margin-bottom:28px}.mk-state{font-size:14px}
  .mk-label{font-size:14px;margin-top:30px}.mk-back{align-items:center}.mk-sheet{border-radius:20px}
 }
-@media (min-width:1000px){.mk-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}.mk-info{padding:20px}}
+@media (min-width:1000px){.mk-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}html body .mk .mk-missions{grid-template-columns:repeat(3,minmax(0,1fr))}.mk-info{padding:20px}}
 `}));
 
 document.head.append(Object.assign(document.createElement('style'),{textContent:`
