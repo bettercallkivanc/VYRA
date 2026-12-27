@@ -11482,18 +11482,63 @@ html.calm .hcard, html.calm .stage * { animation:none !important }
 #kesfet .kv{touch-action:manipulation}
 #kesfet .kheart{position:absolute;inset:0;z-index:9;display:grid;place-items:center;font-size:96px;color:#ff4d79;text-shadow:0 6px 30px #000a;pointer-events:none;animation:kheart .8s ease-out forwards}
 @keyframes kheart{0%{opacity:0;scale:.4}30%{opacity:1;scale:1.15}60%{opacity:1;scale:1}100%{opacity:0;scale:1.1}}
-/* Telefon Keşfet: video ve bilgi bir arada, tek satır düğme */
+/* Üyelik kartı ve banner mağazası */
+.bn{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:0}
+.bn svg{display:block;width:100%;height:100%}
+.vp-current.vk{position:relative!important;min-height:230px;align-items:flex-end!important;border-radius:22px;padding-bottom:30px!important;isolation:isolate;box-shadow:0 16px 40px -18px #000,0 0 0 1px #ffffff40}
+.vk>:not(.bn){position:relative;z-index:1;text-shadow:0 2px 8px #000}
+.vp-current.vk::before{content:"VYRA ÜYELİK KARTI";position:absolute;top:14px;right:16px;z-index:2;font:700 10px system-ui;letter-spacing:.18em;color:#fff;text-shadow:0 1px 6px #000}
+.vp-current.vk::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(#0000 45%,#000b)}
+.vk>:not(.bn){z-index:2}
+.vk-list:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vk-item{position:relative;aspect-ratio:2/1.25;border-radius:16px;border:2px solid #ffffff22;background:#1d1e26;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:10px;text-align:left;isolation:isolate}
+.vk-item>:not(.bn){position:relative;z-index:1;text-shadow:0 1px 6px #000,0 0 3px #000}
+.vk-item small{font-size:11px}
+.vk-item.on{border-color:#a78bfa;box-shadow:0 0 18px #8b5cf688}
+.vk-item.lock .bn{filter:brightness(.5) saturate(.6)}
+.bn svg{stroke:none!important}
+.vk-item,.vk-item.on{background:#1d1e26!important;color:#fff!important}
+/* Profil kartı v2 */
+.vpro{background:linear-gradient(170deg,color-mix(in srgb,var(--pc) 38%,#111218),#0d0e13 70%)!important;border-color:var(--pc)!important}
+html .vp-current.dc{display:flex!important;flex-direction:column;align-items:stretch!important;position:relative!important;isolation:isolate;padding:74px 14px 14px!important;gap:10px;border-radius:22px;cursor:pointer;border:2px solid var(--pc);background:linear-gradient(color-mix(in srgb,var(--pc) 45%,#15161d),#101117);box-shadow:0 18px 44px -18px var(--pc)}
+html .vp-current.dc::after{content:none}
+.dc>.bn{bottom:auto;height:140px;border-radius:20px 20px 0 0}
+.bn-img{background:center 25%/cover}
+.dc>.bn-img{animation:dc-pan 14s ease-in-out infinite alternate}
+@keyframes dc-pan{to{background-position:center 55%}}
+.dc>.vp-big{align-self:flex-start;margin:0}
+.dc>.dc-body{background:#0b0c11cc;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;text-align:left;text-shadow:none}
+.dc-name{font-size:28px;line-height:1.3;overflow-wrap:anywhere}
+.dc-name[data-fx=neon]{color:#fff;text-shadow:0 0 6px var(--pc),0 0 18px var(--pc)}
+.dc-name:is([data-fx=altin],[data-fx=ates],[data-fx=gok]){color:transparent!important;text-shadow:none!important;-webkit-background-clip:text;background-clip:text;background-size:200% 100%;animation:dc-shine 3s linear infinite}
+.dc-name[data-fx=altin]{background-image:linear-gradient(90deg,#b8860b,#fff3b0,#b8860b,#fff3b0,#b8860b)}
+.dc-name[data-fx=ates]{background-image:linear-gradient(90deg,#ff3d00,#ffd000,#ff3d00,#ffd000,#ff3d00)}
+.dc-name[data-fx=gok]{background-image:linear-gradient(90deg,#f43f5e,#f59e0b,#22c55e,#38bdf8,#a855f7,#f43f5e)}
+@keyframes dc-shine{to{background-position:-200% 0}}
+.dc-time progress{width:100%;height:6px;accent-color:var(--pc)}
+.dc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dc-stats span{background:#ffffff0f;border-radius:10px;padding:8px;text-align:center;display:flex;flex-direction:column}
+.dc-row{display:flex;flex-wrap:wrap;gap:8px}
+.dc-row input{flex:1 0 100%;padding:12px;border-radius:12px;border:1px solid #ffffff26;background:#0b0c11;color:#fff;font-size:16px}
+.dc-chip{padding:9px 13px;border-radius:12px;border:2px solid #ffffff1f;background:#ffffff0d;color:#fff}
+.dc-chip.on{border-color:#fff}
+.dc-chip.dot{width:38px;height:38px;border-radius:50%;padding:0}
+.dc-full{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:20px;background:#000d;color:#fff}
+.dc-full>.vp-current{width:min(420px,100%)}
+@media (prefers-reduced-motion:reduce){.dc-name,.dc>.bn-img{animation:none!important}}
+/* Keşfet v3: sade sahne, etiketli işlem çubuğu */
+#kesfet .kamb,#kesfet .kring,#kesfet .khalo{display:none!important}
+#kesfet .ks{justify-content:center}
+#kesfet .kbg{filter:blur(48px) brightness(.28) saturate(1.1)}
+#kesfet .ks::after{background:linear-gradient(#000a,#0000 25%,#0000 60%,#000d)}
+#kesfet .kv{border-radius:18px;box-shadow:0 24px 50px -20px #000,0 0 0 1px #ffffff1f}
+#kesfet .kacts{display:grid;grid-template-columns:repeat(3,1fr);width:100%;max-width:var(--kw);border-radius:16px;background:#ffffff12;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid #ffffff1a}
+#kesfet .kacts .ksv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:62px;padding:8px 4px;border:0;background:none;box-shadow:none;color:#fff;font:600 12px system-ui}
+#kesfet .kacts .ksv.on{color:#ffd166}
+#kesfet .kacts .ksv:active{transform:scale(.93)}
+#kesfet .kbt .kgo{flex:1 1 100%;border-radius:14px}
 @media (max-width:1023px),(pointer:coarse){
- #kesfet .ks{justify-content:center}
- #kesfet .kmid{flex:0 1 auto;padding-bottom:10px}
- #kesfet .kbt{flex-wrap:nowrap;gap:10px}
- #kesfet .kbt .kgo{flex:1 1 auto}
- #kesfet .kbt .ksv{flex:0 0 52px;width:52px;height:52px;min-height:52px;padding:0;font-size:0;display:grid;place-items:center}
- #kesfet .kbt .ksv span{font-size:0}
- #kesfet .kbt .ksv:last-child::before{content:"✕";font-size:20px}
-}
-@media (max-width:1023px),(pointer:coarse){
- #kesfet .ks{justify-content:flex-end}
- #kesfet .kbt .ksv{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;align-content:center;gap:0!important;line-height:1}
- #kesfet .kbt .ksv svg{margin:0}
+ #kesfet .kmid{flex:0 0 auto;--kw:100%;padding-top:calc(var(--sat) + 72px)}
+ #kesfet .kin{padding-top:16px}
+ #kesfet .kin .ko{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 }

@@ -503,6 +503,9 @@ const kBgLoad=(id,n)=>{const k=id+n;let p=kBgC.get(k);if(p)return p;p=new Promis
 const kBg=(s,t)=>{const L=s.du||120,n=t<L*.375?1:t<L*.625?2:3;if(s.bn===n)return;s.bn=n;kBgLoad(s.yt,n).then(c=>{if(!c||s.bn!==n||!s.el.isConnected)return;s.el.style.setProperty('--bgc',c);s.el.classList.add('fr')})};
 /*kx:end*/
 let kOpen=false;
+const kMem=()=>{let m={};try{m=JSON.parse(localStorage.getItem('vyra-ks'))||{}}catch{}return{g:m.g||{},no:m.no||[],seen:m.seen||[]}};
+const kSave=m=>{try{localStorage.setItem('vyra-ks',JSON.stringify({g:m.g,no:m.no.slice(-500),seen:m.seen.slice(-200)}))}catch{}};
+const kLike=(it,n)=>{const m=kMem();for(const g of it.genres||[])m.g[g]=Math.max(-8,Math.min(12,(m.g[g]||0)+n));kSave(m)};
 async function openKesfet(){
  if(kOpen)return;kOpen=true;await loadWatch().catch(()=>{});
  const d=el('dialog');d.id='kesfet';
@@ -514,11 +517,11 @@ async function openKesfet(){
  const load=el('div','kload');load.append(el('i','kspin'),el('span','','Fragmanlar ve altyazılar hazırlanıyor…'));
  const hint=el('div','khint');hint.innerHTML=KS(KP.down,14)+'<span>Kaydırarak keşfet</span>';
  d.append(feed,top,load);document.body.append(d);
- let muted=true,active=null,mt=0,pool=[],page=1,busy=false,dead=false;const slides=[],seen=new Set();
+ let since=0;let muted=true,active=null,mt=0,pool=[],page=1,busy=false,dead=false;const slides=[],seen=new Set();
  snd.onclick=()=>{muted=!muted;snd.innerHTML=KS(muted?KP.off:KP.on,20);if(active?.f)kPost(active.f,muted?'mute':'unMute')};
- const refill=async()=>{const r=await Promise.allSettled([list('series','top',undefined,page),list('series','imdbRating',undefined,page)]);page++;
-  const a=r[0].status==='fulfilled'?kShuf(r[0].value.slice()):[],b=r[1].status==='fulfilled'?kShuf(r[1].value.slice()):[];
-  for(const x of inter(a,b))if(!seen.has(x.k)&&!x.adult&&x.type==='series'){seen.add(x.k);pool.push(x)}};
+ const refill=async()=>{const r=await Promise.allSettled([list('movie','top',undefined,page),list('series','top',undefined,page),list('series','imdbRating',undefined,page)]);page++;
+  const a=r[0].status==='fulfilled'?kShuf(r[0].value.slice()):[],b=r[1].status==='fulfilled'?kShuf(r[1].value.slice()):[],c=r[2].status==='fulfilled'?kShuf(r[2].value.slice()):[],m=kMem(),skip=new Set([...m.no,...m.seen]),sc=x=>(x.genres||[]).reduce((t,g)=>t+(m.g[g]||0),0)+Math.random()*6;
+  for(const x of inter(inter(a,b),c))if(!seen.has(x.k)&&!skip.has(x.k)&&!x.adult){seen.add(x.k);pool.push(x)}pool.sort((x,y)=>sc(y)-sc(x))};
  const meta=it=>[it.year,(it.genres||[]).slice(0,2).join(', ')].filter(Boolean);
  const mount=(s,pre)=>{if(s.f||dead)return;const f=document.createElement('iframe'),k=s.yt;
   f.allow='autoplay; encrypted-media; picture-in-picture';f.referrerPolicy='strict-origin-when-cross-origin';f.setAttribute('playsinline','');f.tabIndex=-1;f.title='Fragman';
@@ -533,7 +536,7 @@ async function openKesfet(){
  const unmount=s=>{if(!s.f)return;s.f.remove();s.f=null;s.pre=0;s.ps=0;s.ct=null;s.sh=null;s.bn=0;s.el.classList.remove('fr');if(s.capT)s.capT.classList.remove('on');s.kv.classList.remove('live','hold');s.el.classList.remove('paused');s.pf.style.width='0'};
  const kGo=s=>{s.pre=0;if(s.f&&!s.kv.classList.contains('live'))setTimeout(()=>{if(s.f&&active===s)s.kv.classList.add('live')},3500);
   const go=()=>{if(s.f&&active===s&&!s.paused){kPost(s.f,'playVideo');if(!muted)kPost(s.f,'unMute')}};go();[250,700,1500,2600].forEach(t=>setTimeout(()=>{if(active===s&&s.ps!==1)go()},t))};
- const setActive=s=>{if(active===s)return;if(active)active.el.classList.remove('on');active=s;s.el.classList.add('on');
+ const setActive=s=>{if(active===s)return;if(active){active.el.classList.remove('on');const t=performance.now()-since;if(t<3000)kLike(active.it,-1);else if(t>12000)kLike(active.it,1)}since=performance.now();{const m=kMem();if(!m.seen.includes(s.it.k)){m.seen.push(s.it.k);kSave(m)}}active=s;s.el.classList.add('on');
   const i=slides.indexOf(s),nx=slides[i+1];for(const x of slides)if(x!==s&&x!==nx)unmount(x);
   if(!s.f)mount(s);kGo(s);if(nx&&!nx.f)mount(nx,true);kWarm(s,0);
   cnt.textContent=(i+1)+'. fragman';
@@ -548,12 +551,18 @@ async function openKesfet(){
   const chips=el('div','kchips');for(const m of meta(it))chips.append(el('span','kc',m));if(it.rating)chips.append(el('span','kc star','★ '+it.rating));
   inn.append(chips,el('h2','',it.title));if(it.overview)inn.append(el('p','ko',it.overview));
   const row=el('div','kbt'),go=el('button','kgo'),sv=el('button','ksv');go.type=sv.type='button';
-  go.innerHTML=KS(KP.go,20)+'<span>Diziye git</span>';
-  const paint=()=>{const on=watchSet.has(it.k);sv.classList.toggle('on',on);sv.innerHTML=KS(on?KP.markOn:KP.mark,20)+'<span>'+(on?'Favorilerde':'Favorilere ekle')+'</span>'};paint();
-  sv.onclick=async()=>{sv.disabled=true;try{await toggleWatch(it);paint()}catch{}sv.disabled=false};
+  go.innerHTML=KS(KP.go,20)+'<span>'+(it.type==='series'?'Diziye git':'Filme git')+'</span>';
+  const paint=()=>{const on=watchSet.has(it.k);sv.classList.toggle('on',on);sv.innerHTML=KS(on?KP.markOn:KP.mark,22)+'<span>'+(on?'Kaydedildi':'Kaydet')+'</span>'};paint();
+  sv.onclick=async()=>{sv.disabled=true;try{await toggleWatch(it);paint();if(watchSet.has(it.k))kLike(it,3)}catch{}sv.disabled=false};
   go.onclick=()=>{if(s.f&&!s.paused)kPost(s.f,'pauseVideo');const c=$('cat');const back=()=>{c.removeEventListener('close',back);if(s.f&&!s.paused&&d.open)kPost(s.f,'playVideo')};c.addEventListener('close',back);openCat(it)};
-  row.append(go,sv);inn.append(row);
-  tap.onclick=()=>{if(!s.f)return;s.paused=!s.paused;kPost(s.f,s.paused?'pauseVideo':'playVideo');sec.classList.toggle('paused',s.paused);kv.classList.toggle('hold',s.paused)};
+  const no=el('button','ksv');no.type='button';no.innerHTML=KS(KP.close,22)+'<span>İlgimi çekmiyor</span>';
+  no.onclick=()=>{kLike(it,-3);const m=kMem();m.no.push(it.k);kSave(m);(sec.nextElementSibling||sec).scrollIntoView({behavior:'smooth'})};
+  const sh=el('button','ksv');sh.type='button';sh.innerHTML=KS('<path d="M12 15V4M8 7.5L12 3.5l4 4M5 12v8h14v-8"/>',22)+'<span>Paylaş</span>';
+  sh.onclick=async()=>{const text=it.title+(it.year?' ('+it.year+')':'');try{if(navigator.share)await navigator.share({text,url:'https://youtu.be/'+yt.key});else{await navigator.clipboard.writeText(text+' https://youtu.be/'+yt.key);sh.lastChild.textContent='Kopyalandı'}}catch{}};
+  const acts=el('div','kacts');acts.append(sv,no,sh);mid.append(acts);row.append(go);inn.append(row);
+  let tt=0;const toggle=()=>{tt=0;if(!s.f)return;s.paused=!s.paused;kPost(s.f,s.paused?'pauseVideo':'playVideo');sec.classList.toggle('paused',s.paused);kv.classList.toggle('hold',s.paused)};
+  /* tek dokunuş duraklatır, çift dokunuş favorilere ekler (kaldırmaz) */
+  tap.onclick=()=>{if(!tt){tt=setTimeout(toggle,280);return}clearTimeout(tt);tt=0;const h=el('span','kheart','♥');kv.append(h);setTimeout(()=>h.remove(),800);if(!watchSet.has(it.k)&&!sv.disabled)sv.onclick()};
   sec.append(bg,amb,mid,inn);s.el=sec;s.kv=kv;slides.push(s);feed.append(sec);io.observe(sec);if(slides.length===1)load.hidden=true;
   kPal(it.backdrop||it.poster).then(p=>{if(dead)return;const c=p||kHash(it.title||it.k||'');c.forEach((v,i)=>sec.style.setProperty('--c'+(i+1),v));sec.classList.add('pal')});return s};
  let errN=0,okSub=0;
@@ -572,6 +581,10 @@ async function openKesfet(){
   if(!feed.contains(hint)&&slides.length&&!feed.dataset.sc){d.append(hint)}
   load.hidden=!!slides.length};
  feed.addEventListener('scroll',()=>{if(!feed.dataset.sc&&feed.scrollTop>20){feed.dataset.sc=1;hint.remove()}},{passive:true});
+ d.addEventListener('keydown',e=>{const step={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1}[e.key];
+  if(step){e.preventDefault();feed.scrollBy({top:step*feed.clientHeight,behavior:'smooth'})}
+  else if(e.key==='m'||e.key==='M')snd.click();
+  else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();active?.el.querySelector('.kv').lastElementChild.click()}});
  const onMsg=e=>{if(typeof e.data!=='string'||!/youtube/.test(e.origin))return;let m;try{m=JSON.parse(e.data)}catch{return}
   const s=slides.find(x=>x.f&&x.f.contentWindow===e.source);if(!s)return;
   if(m.event==='onError'){const i=slides.indexOf(s);io.unobserve(s.el);if(active===s)active=null;s.el.remove();slides.splice(i,1);if(slides.length-i<3)more();return}
