@@ -11639,10 +11639,12 @@ html .vp-current.dc{flex:0 0 auto;padding:64px 12px 12px!important;gap:6px}
  #lg .lg-lens{position:absolute;inset:0;width:100%;height:100%;z-index:-4;border-radius:999px;pointer-events:none;display:none}
  #lg.lens .lg-lens{display:block}
  #lg.lens::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(10,11,16,.14)}
+ /* Chromium: canlı görüntü doğrudan kırılır */
+ #lg.svg::before{-webkit-backdrop-filter:url(#vyra-lens) saturate(108%);backdrop-filter:url(#vyra-lens) saturate(108%);background:rgba(10,11,16,.14)}
  /* 2. katman: ince optik kenar; ışık sol üstten gelir, sağ altta toplanır */
  #lg::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;padding:.75px;background:linear-gradient(172deg,#ffffffa6 0%,#ffffff26 16%,#ffffff05 46%,#ffffff05 68%,#ffffff1f 86%,#ffffff70 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
  /* 3. katman: üst yansıma ve iç kenar parlaklığı */
- #lg .lg-gloss{position:absolute;inset:0;z-index:-2;border-radius:inherit;pointer-events:none;background:radial-gradient(38% 60% at 12% -12%,#ffffff24,#fff0 70%),radial-gradient(34% 50% at 86% 112%,#ffffff1a,#fff0 70%);box-shadow:inset 0 1px 1px #ffffff30,inset 0 -1px 2px #ffffff26,inset 0 0 9px #ffffff12;opacity:.85;transition:opacity .35s var(--lg-ease)}
+ #lg .lg-gloss{position:absolute;inset:0;z-index:-2;border-radius:inherit;pointer-events:none;background:radial-gradient(38% 60% at 12% -12%,#ffffff24,#fff0 70%),radial-gradient(34% 50% at 86% 112%,#ffffff1a,#fff0 70%);box-shadow:inset 0 1px 1px #ffffff30,inset 0 -1px 2px #ffffff26,inset 0 0 9px #ffffff12,inset 11px 0 12px -11px #ffffff70,inset -11px 0 12px -11px #ffffff55,inset 0 -9px 10px -10px #00000080;opacity:.85;transition:opacity .35s var(--lg-ease)}
  #lg.hold .lg-gloss{opacity:1}
 
  #lg .lg-row{position:relative;display:grid;grid-template-columns:repeat(4,1fr);height:100%}
