@@ -11629,29 +11629,43 @@ html .vp-current.dc{flex:0 0 auto;padding:64px 12px 12px!important;gap:6px}
  html body header #vnBtn{order:3}
  #lgSet svg,header button[aria-label="Ara"] svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round}
  html body header{background:linear-gradient(#0a0b0f calc(100% - 10px),#0a0b0f00)!important}
- #lg{position:fixed;z-index:39;left:clamp(14px,8vw,36px);right:clamp(14px,8vw,36px);bottom:max(env(safe-area-inset-bottom,0px),12px);max-width:400px;margin-inline:auto;height:66px;padding:6px;box-sizing:border-box;display:block;border-radius:999px;isolation:isolate;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-shadow:0 22px 38px -14px #000e,0 8px 14px -6px #000a,0 1px 2px #0008;transition:transform .45s cubic-bezier(.3,1.6,.4,1)}
- #lg.hold{transform:scale(1.04,1.07)}
- /* 1. katman: jelin kalın gövdesi */
- #lg::before{content:"";position:absolute;inset:0;z-index:-3;border-radius:inherit;background:linear-gradient(180deg,#8d94a645 0%,#2a2e3a59 22%,#0b0c1173 55%,#242834 100%) ;background-color:#10121859;-webkit-backdrop-filter:blur(16px) saturate(220%) brightness(1.1);backdrop-filter:blur(16px) saturate(220%) brightness(1.1)}
- /* 2. katman: hacim; üstte kubbe gölgesi, altta içeride toplanan ışık */
- #lg::after{content:"";position:absolute;inset:0;z-index:-2;border-radius:inherit;pointer-events:none;box-shadow:inset 0 2px 1px -1px #fff,inset 0 9px 12px -6px #ffffff70,inset 0 24px 20px -16px #ffffff2e,inset 0 -2px 1px -1px #ffffffd0,inset 0 -10px 12px -6px #c9d6ff80,inset 0 -22px 22px -12px #00000090,inset 14px 0 16px -12px #ffffffa0,inset -14px 0 16px -12px #ffffff80,inset 0 0 0 1px #ffffff2b,inset 0 0 22px #00000066}
- /* 3. katman: yüzeydeki ıslak parlama */
- #lg .lg-gloss{position:absolute;left:22px;right:22px;top:3px;height:14px;z-index:2;border-radius:999px;pointer-events:none;background:linear-gradient(#ffffff73,#ffffff00);filter:blur(1px);opacity:.75}
+
+ /* kapsül */
+ #lg{--lg-ease:cubic-bezier(.32,.72,0,1);position:fixed;z-index:39;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:max(env(safe-area-inset-bottom,0px),12px);max-width:400px;margin-inline:auto;height:64px;padding:5px;box-sizing:border-box;display:block;border-radius:999px;isolation:isolate;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-shadow:0 12px 32px -8px #0008,0 3px 10px -4px #0006;transition:transform .35s var(--lg-ease)}
+ #lg.hold{transform:scale(.98)}
+ /* 1. katman: saydam gövde; renk arkadan gelir, beyaz örtü yok */
+ #lg::before{content:"";position:absolute;inset:0;z-index:-3;border-radius:inherit;pointer-events:none;background:rgba(18,18,24,.26);-webkit-backdrop-filter:blur(14px) saturate(190%) brightness(.86);backdrop-filter:blur(14px) saturate(190%) brightness(.86)}
+ /* 2. katman: ince optik kenar; ışık sol üstten gelir, sağ altta toplanır */
+ #lg::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;padding:1px;background:linear-gradient(165deg,#ffffff8c 0%,#ffffff24 24%,#ffffff0a 50%,#ffffff1a 74%,#ffffff5c 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+ /* 3. katman: üst yansıma ve iç kenar parlaklığı */
+ #lg .lg-gloss{position:absolute;inset:0;z-index:-2;border-radius:inherit;pointer-events:none;background:radial-gradient(70% 90% at 24% -30%,#ffffff30,#fff0 70%),radial-gradient(55% 70% at 82% 128%,#ffffff1c,#fff0 70%);box-shadow:inset 0 1px 1px #ffffff38,inset 0 8px 14px -10px #ffffff40,inset 0 -8px 14px -10px #ffffff30,inset 0 0 12px #ffffff0a;opacity:.85;transition:opacity .35s var(--lg-ease)}
+ #lg.hold .lg-gloss{opacity:1}
+
  #lg .lg-row{position:relative;display:grid;grid-template-columns:repeat(4,1fr);height:100%}
- #lg .lg-pill{position:absolute;top:0;bottom:0;left:0;width:25%;border-radius:999px;pointer-events:none;transform:translateX(var(--x,0px)) scale(var(--sx,1),var(--sy,1));transition:transform .55s cubic-bezier(.3,1.15,.35,1),opacity .2s;background:radial-gradient(75% 55% at 50% 100%,#dfe7ff80,#dfe7ff00 75%),linear-gradient(180deg,#ffffff6b 0%,#ffffff26 38%,#ffffff0d 62%,#ffffff38 100%);box-shadow:0 8px 14px -5px #000d,0 2px 4px #0007,inset 0 2px 1px -1px #fff,inset 0 -2px 1px -1px #ffffffd0,inset 0 8px 10px -5px #ffffff8c,inset 0 -9px 10px -5px #ffffff66,inset 8px 0 10px -7px #fff,inset -8px 0 10px -7px #ffffffb0,inset 0 0 14px #00000040}
- #lg .lg-pill::before{content:"";position:absolute;left:14%;right:14%;top:3px;height:36%;border-radius:999px;background:linear-gradient(#ffffffb8,#ffffff0a);filter:blur(.8px)}
- #lg .lg-pill::after{content:"";position:absolute;left:24%;right:24%;bottom:3px;height:3px;border-radius:999px;background:#fff;filter:blur(2px);opacity:.8}
- #lg.drag .lg-pill{transition:transform .08s linear}
- #lg button{position:relative;display:grid;place-items:center;width:100%;height:100%;min-height:44px;margin:0;padding:0;border:0!important;background:none!important;box-shadow:none!important;color:#fff;touch-action:none;-webkit-tap-highlight-color:transparent}
- #lg button>svg,#lg .lg-av{filter:drop-shadow(0 1px 3px #000a);transition:transform .3s cubic-bezier(.3,1.5,.4,1)}
- #lg button.over>svg,#lg button.over .lg-av{transform:scale(1.18)}
+ /* tek hareketli vurgu; JS'in esnetme değerleri yumuşatılır */
+ #lg .lg-pill{position:absolute;top:0;bottom:0;left:0;width:25%;border-radius:999px;pointer-events:none;transform:translateX(var(--x,0px)) scale(calc(1 + (var(--sx,1) - 1)*.4),calc(1 + (var(--sy,1) - 1)*.4));transition:transform .5s var(--lg-ease),opacity .25s,background-color .25s;background-color:#ffffff1a;box-shadow:inset 0 1px 0 #ffffff38,inset 0 -1px 0 #ffffff1c,inset 0 0 10px #ffffff0d,0 2px 8px -4px #0008}
+ #lg.hold .lg-pill{background-color:#ffffff26}
+ #lg.drag .lg-pill{transition:transform .09s linear,background-color .25s}
+
+ /* öğeler */
+ #lg button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;height:100%;min-width:0;min-height:44px;margin:0;padding:0;border:0!important;background:none!important;box-shadow:none!important;color:#ffffffc7;opacity:1!important;touch-action:none;-webkit-tap-highlight-color:transparent;transition:color .35s var(--lg-ease),transform .35s var(--lg-ease)}
+ #lg button::after{font:500 10px/12px -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap;text-shadow:0 1px 3px #000a}
+ #lg button:nth-of-type(1)::after{content:"Ana Sayfa"}
+ #lg button:nth-of-type(2)::after{content:"İçerikler"}
+ #lg button:nth-of-type(3)::after{content:"Devam Et"}
+ #lg button:nth-of-type(4)::after{content:"Profil"}
+ #lg button[aria-current]{color:#fff}
+ #lg button[aria-current]::after{font-weight:600}
+ #lg button:active{transform:scale(.93)}
+ #lg button>svg,#lg .lg-av{flex:none;filter:drop-shadow(0 1px 3px #0009);transition:transform .35s var(--lg-ease)}
+ #lg button[aria-current]>svg,#lg button[aria-current] .lg-av,#lg button.over>svg,#lg button.over .lg-av{transform:scale(1.07)}
  #lg button:focus-visible{outline:2px solid #fff;outline-offset:-3px;border-radius:999px}
- #lg svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+ #lg svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
  #lg button[aria-current] .fill{fill:currentColor}
- #lg .lg-av{width:29px;height:29px;border-radius:50%;overflow:hidden;display:grid;place-items:center}
+ #lg .lg-av{width:24px;height:24px;border-radius:50%;overflow:hidden;display:grid;place-items:center}
  #lg .lg-av img{width:100%;height:100%;object-fit:cover}
  html.lite #lg::before{background:#1d2029f5;-webkit-backdrop-filter:none;backdrop-filter:none}
  body:has(#player:not([hidden])) #lg{display:none}
 }
-@media (prefers-reduced-motion:reduce){#lg,#lg .lg-pill,#lg button>svg{transition:none!important}}
+@media (prefers-reduced-motion:reduce){#lg,#lg .lg-gloss,#lg .lg-pill,#lg button,#lg button>svg,#lg .lg-av{transition:none!important}#lg.hold,#lg button:active{transform:none}}
 @media (min-width:1024px) and (pointer:fine){#lg,#lgSet{display:none!important}}
