@@ -1171,7 +1171,7 @@ function onboard(d){const layer=el('div'),card=el('div','ob-card');layer.id='vyr
      const p=$('profileBtn');if(p){avatarRender(p,pic);p.classList.add('profile-avatar')}layer.remove();obBusy=false;tour()}catch(e){toast(err(e),true);b.disabled=false}});b.disabled=!pic}};
  draw()}
 function tour(){if(localStorage.getItem('vyra-tour'))return;
- const items=[...document.querySelectorAll('#profileBtn,header button,nav button')].filter((b,i,a)=>a.indexOf(b)===i&&b.getBoundingClientRect().width>0);if(!items.length)return;
+ const items=[...document.querySelectorAll('#profileBtn,header button,nav button,#lg button')].filter((b,i,a)=>a.indexOf(b)===i&&b.getBoundingClientRect().width>0);if(!items.length)return;
  const text=b=>{const s=(b.id+' '+(b.dataset.tab||'')+' '+(b.getAttribute('aria-label')||'')).toLowerCase();
   if(s.includes('profilebtn'))return'Profilin burada.';if(s.includes('ayar')||s.includes('setting'))return'Ayarlar: uygulama ayarların burada. Güncellemeleri de buradan yapabilirsin.';
   if(s.includes('bildirim')||s.includes('bell')||s.includes('notif'))return'Bildirimlerin buraya gelir.';if(s.includes('home'))return'Ana sayfaya buradan dönersin.';

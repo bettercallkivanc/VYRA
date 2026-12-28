@@ -509,6 +509,7 @@ let kOpen=false;
 const kMem=()=>{let m={};try{m=JSON.parse(localStorage.getItem('vyra-ks'))||{}}catch{}return{g:m.g||{},no:m.no||[],seen:m.seen||[]}};
 const kSave=m=>{try{localStorage.setItem('vyra-ks',JSON.stringify({g:m.g,no:m.no.slice(-500),seen:m.seen.slice(-200)}))}catch{}};
 const kLike=(it,n)=>{const m=kMem();for(const g of it.genres||[])m.g[g]=Math.max(-8,Math.min(12,(m.g[g]||0)+n));kSave(m)};
+window.vyraKesfet=()=>openKesfet();
 async function openKesfet(){
  if(kOpen)return;kOpen=true;await loadWatch().catch(()=>{});
  const d=el('dialog');d.id='kesfet';
