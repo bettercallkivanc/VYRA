@@ -236,8 +236,7 @@ async function logDevice(r){
   }catch(e){console.warn(e);box.h.textContent='Kamera açılamadı. Kamera iznini kontrol et.'}}
  {const make=(t,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=fn;b.style.cssText='border:1px solid #444;border-radius:14px;padding:12px 20px;background:#1b1c22;color:#fff;font:600 15px system-ui';return b};
   const link=make('▣ QR ile giriş',()=>human(qrShow));link.id='va-qr';link.style.cssText='display:block;margin:12px auto 0;border:0;background:none;padding:8px 14px;color:#fff;font:700 15px system-ui';$('va-enter').after(link);
-  const scan=make('▣ QR okut',qrScan);scan.style.cssText+=';position:fixed;left:16px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:50';scan.hidden=true;document.body.append(scan);
-  setInterval(()=>{const t=document.querySelector('nav [data-tab].on');scan.hidden=!(LS.vcode&&$('va-code').offsetParent===null&&t&&/ayar|setting/i.test(t.dataset.tab+t.getAttribute('aria-label')))},600)}
+  }
  async function enter(code){
  try{
   await me.authStateReady();
