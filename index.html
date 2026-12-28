@@ -245,7 +245,7 @@ window.vyraUnlimitedWelcome=(done,o)=>{
  return ov;
 };
 </script>
-<script>{const BUILD=74;window.VYRA_BUILD=BUILD}</script>
+<script>{const BUILD=75;window.VYRA_BUILD=BUILD}</script>
 <script type="module" src="./uyelik.js"></script>
 <div class="ambient" aria-hidden="true"></div>
 <div id="splash"><div class="mark"><img alt="VYRA"><i></i></div></div>
@@ -545,7 +545,7 @@ addEventListener('keydown',e=>{
 })();
 </script>
 
-<script type="application/json" id="vyra-notes">{"name": "Sahne", "tag": "Görevlerde yeni yüzler.", "date": "28 Aralık 2026", "items": [{"i": "spark", "t": "Alo, Sidney?", "d": "Çığlık 7'yi 45 dakika izle, bannerı kazan."}, {"i": "bolt", "t": "Örümcek Hissi.", "d": "İnanılmaz Örümcek-Adam 2 ile açılır."}, {"i": "drop", "t": "Maksimum Çaba.", "d": "Deadpool 2 ile açılır."}]}</script>
+<script type="application/json" id="vyra-notes">{"name": "Vitrin", "tag": "Ana sayfa toparlandı.", "date": "28 Aralık 2026", "items": [{"i": "focus", "t": "Yeni vitrin.", "d": "Büyük afiş artık yuvarlak köşeli bir kart; üst çubuk onu kapatmıyor."}, {"i": "drop", "t": "Cam üst çubuk.", "d": "Ayarlar, arama ve bildirim çubuğu yarı saydam oldu."}, {"i": "bolt", "t": "Sade ana sayfa.", "d": "Tekrar eden Son İzlenenler kaldırıldı, İzlemeye Devam Et kaldı."}, {"i": "spark", "t": "Üç yeni görev bannerı.", "d": "Çığlık 7, İnanılmaz Örümcek-Adam 2 ve Deadpool 2. Repulsor ile Atölye kaldırıldı."}]}</script>
 <script>
 /* GitHub'daki index.html, açık olandan yeniyse bunu dosyanın Last-Modified tarihinden anlar */
 {
@@ -605,7 +605,9 @@ const screen=(notes,build,update)=>{
  let n=notes;if(!n)try{n=JSON.parse(document.getElementById('vyra-notes').textContent)}catch{n={items:[]}}
  dlg=mk('dialog');dlg.id='vyra-upd';
  const body=mk('div','vu-body'),foot=mk('div','vu-foot'),go=mk('button','',update?'Şimdi güncelle':'Devam et'),info=mk('p');
- body.append(mk('small','','VYRA sürüm '+build),mk('h2','',n.title||'Yenilikler'));
+ body.append(mk('small','','VYRA sürüm '+build),mk('h2','',n.name||'Yenilikler'));
+ if(n.tag)body.append(mk('p','vu-tag',n.tag));
+ const ul=mk('ul');for(const x of n.items||[]){const li=mk('li');li.append(mk('b','',x.t),mk('span','',x.d));ul.append(li)}body.append(ul);
  info.textContent=update?'Devam etmek için güncellemen gerekiyor.':'';
  go.type='button';
  go.onclick=async()=>{
@@ -785,7 +787,7 @@ html.calm .vx-sk *,html.calm .vx-sk-hero{animation:none}
 (()=>{
 /* ---- Her güncellemede yalnızca burayı düzenle (ve BUILD sayısını artır) ----
    Ekran her sürümde YALNIZCA BİR KEZ çıkar: sürüm numarası kaydedilir, aynı sürümde tekrar açılınca görünmez. */
-const NOTES={"name": "Kimliğin", "tag": "Profilin artık sana özel.", "date": "26 Aralık 2026", "items": [{"i": "spark", "t": "Canlı Çerçeveler.", "d": "Ateş, neon, kozmos ve daha fazlası; her biri farklı."}, {"i": "bolt", "t": "Yeni Başarımlar.", "d": "İzledikçe açılan ödüller, ön izleme ve ilerleme çubuğuyla."}, {"i": "drop", "t": "Profil Kurulumu.", "d": "Adını, fotoğrafını ve çerçeveni birkaç adımda seç."}, {"i": "focus", "t": "Android Düzeltmesi.", "d": "Üst butonlar artık durum çubuğunun altında kalmıyor."}]};
+const NOTES={"name": "Vitrin", "tag": "Ana sayfa toparlandı.", "date": "28 Aralık 2026", "items": [{"i": "focus", "t": "Yeni vitrin.", "d": "Büyük afiş artık yuvarlak köşeli bir kart; üst çubuk onu kapatmıyor."}, {"i": "drop", "t": "Cam üst çubuk.", "d": "Ayarlar, arama ve bildirim çubuğu yarı saydam oldu."}, {"i": "bolt", "t": "Sade ana sayfa.", "d": "Tekrar eden Son İzlenenler kaldırıldı, İzlemeye Devam Et kaldı."}, {"i": "spark", "t": "Üç yeni görev bannerı.", "d": "Çığlık 7, İnanılmaz Örümcek-Adam 2 ve Deadpool 2. Repulsor ile Atölye kaldırıldı."}]};
 const P={
  drop:'<path d="M12 3.5c3.6 4.2 6 7 6 10.2a6 6 0 11-12 0c0-3.2 2.4-6 6-10.2z"/>',
  bolt:'<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
@@ -796,7 +798,7 @@ const P={
 };
 const svg=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||P.focus)+'</svg>';
 /* Notlar sürümü: yalnızca yeni güncelleme notu yazdığında değiştir (BUILD'den bağımsız; küçük düzeltmelerde not ekranı tekrar çıkmaz). */
-const SEEN='vyra-notes-seen',ver=()=>'54';
+const SEEN='vyra-notes-seen',ver=()=>'55';
 const seen=()=>{try{const v=localStorage.getItem(SEEN);if(v!==null)return v}catch{}try{return sessionStorage.getItem(SEEN)}catch{return null}};
 const mark=()=>{const v=ver();if(!v)return;try{localStorage.setItem(SEEN,v)}catch{}try{sessionStorage.setItem(SEEN,v)}catch{}};
 const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};

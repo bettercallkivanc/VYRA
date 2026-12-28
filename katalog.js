@@ -136,7 +136,7 @@ const{v,trend,continueItems,recentItems,wl}=data,[pm,ps]=v,feat=inter(v[2],v[3])
 h.textContent='';h.dataset.ok=1;hAt=Date.now();const slides=trend.length?trend:[...feat,...pm,...ps].filter(x=>x.backdrop).slice(0,6),hero=slides[0],top=el('section','hm');
  addPromo(slides);
 if(hero){top.append(heroSlider(slides,trend.length?'Bugün gündemde':'Öne çıkan'));h.append(top)}else h.append(el('div','cerr'));
-const bar=staleBar();if(bar)h.append(bar);const add=f=>{if(f)h.append(f)};add(continueRail(continueItems));add(recentRail(recentItems));
+const bar=staleBar();if(bar)h.append(bar);const add=f=>{if(f)h.append(f)};add(continueRail(continueItems));
 const saved=await window.vySaved().catch(()=>null);if(my!==hTurn)return;add(saved);
 const recBox=el('div','recbox');h.append(recBox);recommend(recBox,continueItems,wl,my);
 const best=async n=>inter(...await Promise.all([list('movie','imdbRating','',n),list('series','imdbRating','',n)]));
