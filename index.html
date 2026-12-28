@@ -1023,22 +1023,31 @@ const s=c.querySelector(':scope>small')?.textContent;if(s&&/^S\d/.test(s))t+=' �
 const o=document.createElement('span');o.className='vov';o.textContent=t;p.append(o)})};
 new MutationObserver(run).observe(H,{childList:true,subtree:true});run()}
 </script>
-<div id="lg" role="navigation" aria-label="Alt menü"><div class="row"><span class="pill"></span>
+<div id="lg" role="navigation" aria-label="Alt menü"><span class="lg-gloss"></span><div class="lg-row"><span class="lg-pill"></span>
 <button type="button" data-lg="home" aria-label="Ana Sayfa"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M4 10.5 12 4l8 6.500V20h-5.500v-5.500h-5V20H4z"/></svg></button>
 <button type="button" data-lg="shorts" aria-label="Kısa videolar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="4"/><path d="m10.500 9 4 3-4 3z"/></svg></button>
 <button type="button" data-lg="library" aria-label="İzlemeye devam et"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 8.500A8.500 8.500 0 1 1 3.500 12M4 4v5h5"/><path d="m10 9 5 3-5 3z"/></svg></button>
-<button type="button" data-lg="profile" aria-label="Profil"><span class="av"></span></button></div></div>
+<button type="button" data-lg="profile" aria-label="Profil"><span class="lg-av"></span></button></div></div>
 <script>
-{const bar=document.getElementById('lg'),pill=bar.querySelector('.pill'),btns=[...bar.querySelectorAll('button')],old=t=>document.querySelector('nav [data-tab="'+t+'"]'),pb=document.getElementById('profileBtn'),av=bar.querySelector('.av');
- const sync=()=>{const t=document.querySelector('nav button.on')?.dataset.tab,i=btns.findIndex(b=>b.dataset.lg===t);btns.forEach((b,n)=>n===i?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));pill.style.opacity=i<0?0:1;if(i>=0)pill.style.setProperty('--i',i)};
+{const bar=document.getElementById('lg'),row=bar.querySelector('.lg-row'),pill=bar.querySelector('.lg-pill'),btns=[...bar.querySelectorAll('button')],old=t=>document.querySelector('nav [data-tab="'+t+'"]'),pb=document.getElementById('profileBtn'),av=bar.querySelector('.lg-av');
+ const set=(x,sx=1,sy=1)=>{pill.style.setProperty('--x',x+'px');pill.style.setProperty('--sx',sx);pill.style.setProperty('--sy',sy)};
+ const current=()=>btns.findIndex(b=>b.dataset.lg===document.querySelector('nav button.on')?.dataset.tab);
+ const sync=()=>{if(bar.classList.contains('drag'))return;const i=current();btns.forEach((b,n)=>n===i?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));pill.style.opacity=i<0?0:1;if(i>=0)set(i*row.clientWidth/4);if(i>=0&&was>=0&&i!==was)jelly();was=i};
+ let was=-1;const jelly=()=>{if(!matchMedia('(prefers-reduced-motion:reduce)').matches)pill.animate([{scale:'1 1'},{scale:'1.22 .8'},{scale:'.9 1.12'},{scale:'1.06 .95'},{scale:'.98 1.02'},{scale:'1 1'}],{duration:700,easing:'ease-out'})};
  const face=()=>{av.innerHTML=pb.innerHTML};
- bar.addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.lg;if(!k)return;
-  if(k==='shorts'){window.vyraKesfet?.()}
-  else if(k==='profile')window.vyraOpenProfile?.();
-  else old(k)?.click()});
+ const go=k=>{if(k==='shorts')window.vyraKesfet?.();else if(k==='profile')window.vyraOpenProfile?.();else old(k)?.click()};
+ /* su damlası: parmakla sürüklenir, hızlandıkça esner, bırakılan sekme açılır */
+ let id=null,x0=0,last=0,moved=false,eat=0;
+ const at=e=>{const r=row.getBoundingClientRect(),w=r.width/4,x=Math.max(0,Math.min(r.width-w,(e.clientX-r.left)/(r.width/row.clientWidth)-w/2));return{x,i:Math.round(x/w)}};
+ bar.addEventListener('pointerdown',e=>{if(id!==null)return;id=e.pointerId;x0=last=e.clientX;moved=false;bar.classList.add('hold')});
+ bar.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;if(!moved){if(Math.abs(e.clientX-x0)<8)return;moved=true;bar.classList.add('drag');try{bar.setPointerCapture(id)}catch{}pill.style.opacity=1}
+  const p=at(e),v=Math.min(Math.abs(e.clientX-last)/40,.3);last=e.clientX;set(p.x,1.08+v,1.08-v/2);btns.forEach((b,n)=>b.classList.toggle('over',n===p.i))});
+ const end=(e,ok)=>{if(e.pointerId!==id)return;id=null;bar.classList.remove('hold','drag');btns.forEach(b=>b.classList.remove('over'));if(!moved)return;eat=Date.now()+400;set(at(e).x);if(ok)go(btns[at(e).i].dataset.lg);requestAnimationFrame(sync)};
+ bar.addEventListener('pointerup',e=>end(e,true));bar.addEventListener('pointercancel',e=>end(e,false));
+ bar.addEventListener('click',e=>{if(Date.now()<eat){eat=0;return}const k=e.target.closest('button')?.dataset.lg;if(k)go(k)});
  new MutationObserver(sync).observe(document.querySelector('nav'),{subtree:true,attributes:true,attributeFilter:['class']});
  new MutationObserver(face).observe(pb,{childList:true,subtree:true,attributes:true});
- sync();face()}
+ new ResizeObserver(sync).observe(row);sync();face()}
 </script>
 </body></html>
 

@@ -11628,22 +11628,30 @@ html .vp-current.dc{flex:0 0 auto;padding:64px 12px 12px!important;gap:6px}
  html body header #lgSet{display:grid!important;place-items:center;order:1}
  html body header #vnBtn{order:3}
  #lgSet svg,header button[aria-label="Ara"] svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round}
- #lg{position:fixed;z-index:39;left:clamp(16px,9vw,40px);right:clamp(16px,9vw,40px);bottom:max(env(safe-area-inset-bottom,0px),12px);max-width:400px;margin-inline:auto;height:56px;padding:4px;box-sizing:border-box;display:block;border-radius:999px;isolation:isolate;
-  background:linear-gradient(180deg,#ffffff17,#ffffff05 42%,#0000 60%,#ffffff0a),#0c0d10a8;
-  -webkit-backdrop-filter:blur(18px) saturate(180%) brightness(1.08);backdrop-filter:blur(18px) saturate(180%) brightness(1.08);
-  box-shadow:inset 0 .6px 0 #ffffff66,inset 0 -.6px 0 #ffffff2b,inset 0 0 0 .5px #ffffff1f,inset 0 0 14px #ffffff0d,0 12px 32px -10px #000c}
- #lg .row{position:relative;display:grid;grid-template-columns:repeat(4,1fr);height:100%}
- #lg .pill{position:absolute;inset:0 auto 0 0;width:25%;border-radius:999px;background:linear-gradient(180deg,#ffffff30,#ffffff1a);box-shadow:inset 0 .6px 0 #ffffff55,inset 0 -.6px 0 #ffffff22;transform:translateX(calc(var(--i,0)*100%));transition:transform .45s cubic-bezier(.3,1.25,.4,1),opacity .2s;pointer-events:none}
- #lg button{position:relative;display:grid;place-items:center;width:100%;height:100%;min-height:44px;margin:0;padding:0;border:0!important;background:none!important;box-shadow:none!important;color:#fff;-webkit-tap-highlight-color:transparent}
- #lg button>svg,#lg .av{transition:transform .18s}
- #lg button:active>svg,#lg button:active .av{transform:scale(.86)}
+ html body header{background:linear-gradient(#0a0b0f calc(100% - 10px),#0a0b0f00)!important}
+ #lg{position:fixed;z-index:39;left:clamp(14px,8vw,36px);right:clamp(14px,8vw,36px);bottom:max(env(safe-area-inset-bottom,0px),12px);max-width:400px;margin-inline:auto;height:66px;padding:6px;box-sizing:border-box;display:block;border-radius:999px;isolation:isolate;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-shadow:0 22px 38px -14px #000e,0 8px 14px -6px #000a,0 1px 2px #0008;transition:transform .45s cubic-bezier(.3,1.6,.4,1)}
+ #lg.hold{transform:scale(1.04,1.07)}
+ /* 1. katman: jelin kalın gövdesi */
+ #lg::before{content:"";position:absolute;inset:0;z-index:-3;border-radius:inherit;background:linear-gradient(180deg,#8d94a645 0%,#2a2e3a59 22%,#0b0c1173 55%,#242834 100%) ;background-color:#10121859;-webkit-backdrop-filter:blur(16px) saturate(220%) brightness(1.1);backdrop-filter:blur(16px) saturate(220%) brightness(1.1)}
+ /* 2. katman: hacim; üstte kubbe gölgesi, altta içeride toplanan ışık */
+ #lg::after{content:"";position:absolute;inset:0;z-index:-2;border-radius:inherit;pointer-events:none;box-shadow:inset 0 2px 1px -1px #fff,inset 0 9px 12px -6px #ffffff70,inset 0 24px 20px -16px #ffffff2e,inset 0 -2px 1px -1px #ffffffd0,inset 0 -10px 12px -6px #c9d6ff80,inset 0 -22px 22px -12px #00000090,inset 14px 0 16px -12px #ffffffa0,inset -14px 0 16px -12px #ffffff80,inset 0 0 0 1px #ffffff2b,inset 0 0 22px #00000066}
+ /* 3. katman: yüzeydeki ıslak parlama */
+ #lg .lg-gloss{position:absolute;left:22px;right:22px;top:3px;height:14px;z-index:2;border-radius:999px;pointer-events:none;background:linear-gradient(#ffffff73,#ffffff00);filter:blur(1px);opacity:.75}
+ #lg .lg-row{position:relative;display:grid;grid-template-columns:repeat(4,1fr);height:100%}
+ #lg .lg-pill{position:absolute;top:0;bottom:0;left:0;width:25%;border-radius:999px;pointer-events:none;transform:translateX(var(--x,0px)) scale(var(--sx,1),var(--sy,1));transition:transform .55s cubic-bezier(.3,1.15,.35,1),opacity .2s;background:radial-gradient(75% 55% at 50% 100%,#dfe7ff80,#dfe7ff00 75%),linear-gradient(180deg,#ffffff6b 0%,#ffffff26 38%,#ffffff0d 62%,#ffffff38 100%);box-shadow:0 8px 14px -5px #000d,0 2px 4px #0007,inset 0 2px 1px -1px #fff,inset 0 -2px 1px -1px #ffffffd0,inset 0 8px 10px -5px #ffffff8c,inset 0 -9px 10px -5px #ffffff66,inset 8px 0 10px -7px #fff,inset -8px 0 10px -7px #ffffffb0,inset 0 0 14px #00000040}
+ #lg .lg-pill::before{content:"";position:absolute;left:14%;right:14%;top:3px;height:36%;border-radius:999px;background:linear-gradient(#ffffffb8,#ffffff0a);filter:blur(.8px)}
+ #lg .lg-pill::after{content:"";position:absolute;left:24%;right:24%;bottom:3px;height:3px;border-radius:999px;background:#fff;filter:blur(2px);opacity:.8}
+ #lg.drag .lg-pill{transition:transform .08s linear}
+ #lg button{position:relative;display:grid;place-items:center;width:100%;height:100%;min-height:44px;margin:0;padding:0;border:0!important;background:none!important;box-shadow:none!important;color:#fff;touch-action:none;-webkit-tap-highlight-color:transparent}
+ #lg button>svg,#lg .lg-av{filter:drop-shadow(0 1px 3px #000a);transition:transform .3s cubic-bezier(.3,1.5,.4,1)}
+ #lg button.over>svg,#lg button.over .lg-av{transform:scale(1.18)}
  #lg button:focus-visible{outline:2px solid #fff;outline-offset:-3px;border-radius:999px}
- #lg svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ #lg svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
  #lg button[aria-current] .fill{fill:currentColor}
- #lg .av{width:28px;height:28px;border-radius:50%;overflow:hidden;display:grid;place-items:center}
- #lg .av img{width:100%;height:100%;object-fit:cover}
- html.lite #lg{background:#15161af5;-webkit-backdrop-filter:none;backdrop-filter:none}
+ #lg .lg-av{width:29px;height:29px;border-radius:50%;overflow:hidden;display:grid;place-items:center}
+ #lg .lg-av img{width:100%;height:100%;object-fit:cover}
+ html.lite #lg::before{background:#1d2029f5;-webkit-backdrop-filter:none;backdrop-filter:none}
  body:has(#player:not([hidden])) #lg{display:none}
 }
-@media (prefers-reduced-motion:reduce){#lg .pill,#lg button>svg{transition:none!important}}
+@media (prefers-reduced-motion:reduce){#lg,#lg .lg-pill,#lg button>svg{transition:none!important}}
 @media (min-width:1024px) and (pointer:fine){#lg,#lgSet{display:none!important}}
