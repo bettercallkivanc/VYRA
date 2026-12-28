@@ -516,9 +516,9 @@ const ownSave=async blob=>{const db_=await ownStore();await new Promise((ok,no)=
 ownStore().then(d=>{const q=d.transaction('b').objectStore('b').get('k');q.onsuccess=()=>{if(q.result)ownSet(q.result)}}).catch(()=>{});
 BANNERS.push(['own','Kendi bannerın','30 saat izle',30,hours,['#000','#222'],()=>ownUrl?`<image href='${ownUrl}' width='400' height='200' preserveAspectRatio='xMidYMid slice'/>`:'']);
 SHOP.own={type:'banner',name:'Kendi bannerın',desc:'30 saat izle, galeriden yükle',cat:'Kendi',price:600};
-['Sinema','Epik','El Yazısı','Teknoloji','Korku','Glitch'].forEach((n,i)=>SHOP['f'+(i+1)]={type:'style',name:n,desc:'İsim yazı tipi',cat:'Yazı',price:120,set:{font:i+1}});
+['Sinema','Epik','El Yazısı','Apple','Fortnite','Discord'].forEach((n,i)=>SHOP['f'+(i+1)]={type:'style',name:n,desc:'İsim yazı tipi',cat:'Yazı',price:120,set:{font:i+1}});
 for(const[k,n,p]of[['altin','Altın',250],['neon','Neon',200],['ates','Ateş',220],['gok','Gökkuşağı',280]])SHOP['e-'+k]={type:'style',name:n,desc:'Animasyonlu isim efekti',cat:'İsim efekti',price:p,set:{fx:k}};
-for(const[k,n]of[['#e11d48','Yakut'],['#f59e0b','Kehribar'],['#10b981','Zümrüt'],['#0ea5e9','Safir'],['#64748b','Gümüş']])SHOP['c-'+k.slice(1)]={type:'style',name:n,desc:'Profil teması',cat:'Tema',price:100,set:{color:k}};
+for(const[k,n]of[['#5865f2','Blurple'],['#57f287','Yeşil'],['#fee75c','Sarı'],['#eb459e','Fuşya'],['#ed4245','Kırmızı']])SHOP['c-'+k.slice(1)]={type:'style',name:n,desc:'Profil teması',cat:'Tema',price:100,set:{color:k}};
 for(const[k,n]of[['capraz','Çapraz'],['merkez','Merkez'],['poster','Poster'],['sag','Sağ Köşe'],['dalga','Dalga']])SHOP['l-'+k]={type:'style',name:n,desc:'Kart düzeni',cat:'Düzen',price:150,set:{lay:k}};
 const BASE={font:0,fx:'duz',color:'#8b5cf6',lay:'klasik'};
 const markAdmin=()=>{const uid=me.currentUser?.uid;if(uid&&boss.currentUser)F.setDoc(F.doc(adb,'adminler',uid),{at:now()}).catch(()=>{})};
@@ -1028,13 +1028,13 @@ window.vyraOpenProfile=async()=>{
   frames.append(el('h4','vf-h',group),list)}};drawFrames();
  let banner=localStorage.getItem('vyra-banner')??data.profileBanner??'';
   let look={font:0,fx:'duz',color:'#8b5cf6',...data.profileCard};try{Object.assign(look,JSON.parse(localStorage.getItem('vyra-card')))}catch{}
-  const FONTS=[['Sade','system-ui'],['Sinema','Bebas Neue'],['Epik','Cinzel'],['El Yazısı','Pacifico'],['Teknoloji','Audiowide'],['Korku','Nosifer'],['Glitch','Rubik Glitch']];
-  if(!document.getElementById('vk-font')){const l=el('link');l.id='vk-font';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Audiowide&family=Bebas+Neue&family=Cinzel:wght@800&family=Nosifer&family=Pacifico&family=Rubik+Glitch&display=swap';document.head.append(l)}
+  const FONTS=[['Sade','system-ui'],['Sinema',"'Bebas Neue',system-ui"],['Epik',"'Cinzel',serif"],['El Yazısı',"'Pacifico',cursive"],['Apple',"ui-rounded,'SF Pro Rounded','Nunito',system-ui"],['Fortnite',"'Lilita One',system-ui"],['Discord',"'gg sans','Figtree',system-ui"]];
+  if(!document.getElementById('vk-font')){const l=el('link');l.id='vk-font';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@800&family=Pacifico&family=Nunito:wght@800&family=Lilita+One&family=Figtree:wght@800&display=swap';document.head.append(l)}
   current.classList.add('dc');meta.classList.add('dc-body');const title=meta.querySelector('b');title.className='dc-name';
   const exp=window.vyraMembership?.expiresAt,left=Math.ceil(((exp?.toMillis?.()??+new Date(exp||NaN))-Date.now())/864e5);
   if(left>=0&&left<3650){const t=el('div','dc-time'),p=el('progress');p.max=30;p.value=Math.min(left,30);t.append(el('span','',`Üyelik bitimine ${left} gün`),p);meta.append(t)}
   const stats=el('div','dc-stats');for(const[v,n]of[[Math.floor(hours()),'saat'],[kind('movie'),'film'],[kind('series'),'dizi']]){const c=el('span');c.append(el('b','',String(v)),el('small','',n));stats.append(c)}meta.append(stats);
-  const paint=()=>{current.dataset.lay=look.lay||'klasik';layer.style.setProperty('--pc',look.color);card.classList.add('vpro');card.style.setProperty('--pc',look.color);title.style.fontFamily=`'${FONTS[look.font]?.[1]}',system-ui`;title.dataset.fx=look.fx;applyBanner(current,banner);current.querySelector(':scope>.pk-glow')?.remove();const bn=current.querySelector(':scope>.bn');if(bn){const g=bn.cloneNode(true);g.className='pk-glow';current.prepend(g)}};
+  const paint=()=>{current.dataset.lay=look.lay||'klasik';layer.style.setProperty('--pc',look.color);card.classList.add('vpro');card.style.setProperty('--pc',look.color);title.style.fontFamily=FONTS[look.font]?.[1]||'system-ui';title.dataset.f=look.font;title.dataset.fx=look.fx;applyBanner(current,banner);current.querySelector(':scope>.pk-glow')?.remove();const bn=current.querySelector(':scope>.bn');if(bn){const g=bn.cloneNode(true);g.className='pk-glow';current.prepend(g)}};
   name.addEventListener('input',()=>title.textContent=name.value.trim()||'Profilim');
   current.onclick=()=>{const o=el('div','dc-full'),c=current.cloneNode(true);c.onclick=null;o.style.setProperty('--pc',look.color);o.append(c,el('small','','Kapatmak için dokun'));o.onclick=()=>o.remove();document.body.append(o)};
   paint();
@@ -1083,7 +1083,7 @@ window.vyraOpenProfile=async()=>{
    if(it.tab==='banner'){const b=BANNERS.find(v=>v[0]===it.id);if(b&&(it.id!=='own'||ownUrl)){const sc=bk_scene(b);if(b[7])sc.firstChild.setAttribute('viewBox',`${b[7]-100} 0 200 200`);d.append(sc)}else if(it.id==='own')d.append(el('span','mk-none','＋'));else d.append(el('span','mk-none','Ø'));return d}
    const s={...BASE,...it.set};d.style.setProperty('--pc',s.color);
    if(it.set.lay&&it.id){const m=el('i','mk-mini');m.dataset.m=s.lay;m.append(el('u'),el('s'),el('s'));d.append(m);return d}
-   const n=el('b','mk-name dc-name',name.value||'Profilim');n.dataset.fx=s.fx;n.style.fontFamily=`'${FONTS[s.font][1]}',system-ui`;d.append(n);
+   const n=el('b','mk-name dc-name',name.value||'Profilim');n.dataset.fx=s.fx;n.style.fontFamily=FONTS[s.font]?.[1]||'system-ui';n.dataset.f=s.font;d.append(n);
    if(it.set.color)d.classList.add('mk-theme');return d};
   const goText=m=>m.type==='series'?'▶ Diziye git':'▶ Filme git';
   const goTitle=async it=>{const m=it.mission;close();layer.remove();let found=null;try{found=await window.vyraGoTitle?.(m.type,m.q,m.year)}catch{}

@@ -11713,3 +11713,8 @@ html.lite body header::before{background:#0d0e13eb;-webkit-backdrop-filter:none;
  html body #home .hs .hb2{position:absolute!important;left:12px;right:12px;bottom:0;margin:0!important;max-width:none;padding:0 16px 16px!important;z-index:2}
  html body #home .hs .hb2 h3{font-size:27px!important;line-height:1.12!important;letter-spacing:.02em;margin:0 0 8px!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-top:.08em}
 }
+
+/* isim yazı tipleri */
+.dc-name[data-f="4"]{font-weight:800;letter-spacing:-.02em}
+.dc-name[data-f="5"]{font-weight:400;font-style:italic;text-transform:uppercase;letter-spacing:.01em}
+.dc-name[data-f="6"]{font-weight:800;letter-spacing:-.01em}
