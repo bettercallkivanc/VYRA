@@ -11764,3 +11764,15 @@ html.lite body header::before{background:#0d0e13eb;-webkit-backdrop-filter:none;
  html body #kesfet .kacts .ksv{min-height:46px}
  html body .mk .mk-hero{min-height:130px}
 }
+/* Reels yatay: video ve panel aynı eksende, altyazı videonun üstünde */
+@media (min-width:700px) and (orientation:landscape){
+ html body #kesfet .kmid{--kw:min(100%,calc((100dvh - 176px)*1.7778));gap:14px}
+ html body #kesfet .kcap{position:relative;z-index:3;flex:none;height:78px;margin-top:-92px;align-items:flex-end;padding-bottom:10px}
+ html body #kesfet .kin{margin-top:46px;margin-bottom:0}
+}
+@media (orientation:landscape) and (max-height:500px){
+ html body #kesfet .kmid{--kw:min(100%,calc((100dvh - 126px)*1.7778));gap:8px;padding:58px 12px 10px}
+ html body #kesfet .kcap{margin-top:-86px}
+ html body #kesfet .kacts .ksv{flex-direction:row;gap:8px;min-height:44px;padding:0 8px}
+ html body #kesfet .kin{margin-top:48px;max-height:calc(100dvh - 68px)}
+}

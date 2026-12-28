@@ -434,7 +434,7 @@ const KP={
  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/>'
 };
 const KSVG='<svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5h10" opacity=".35"/><path d="M9 7h14" opacity=".65"/><rect x="6" y="10.5" width="20" height="18" rx="6" fill="#ffffff1f"/><path d="M13.5 15.5v8l7-4z" fill="#fff"/></svg>';
-const kCircle=()=>{const b=el('button','kstory');b.type='button';b.setAttribute('aria-label','Keşfet: fragman akışı');const ic=el('span','pic kpic');ic.innerHTML=KSVG;b.append(ic,'Keşfet');b.onclick=()=>openKesfet();return b};
+const kCircle=()=>{const b=el('button','kstory');b.type='button';b.setAttribute('aria-label','Vyrals: fragman akışı');const ic=el('span','pic kpic');ic.innerHTML=KSVG;b.append(ic,'Vyrals');b.onclick=()=>openKesfet();return b};
 /* Fragman seçimi: önce Türkçe (dublaj/yerelleştirilmiş) fragman, yoksa İngilizce fragman + Türkçe altyazı denemesi */
 const kYt=async it=>{const t=tmType(it.type);let best=null;
  for(const q of['include_video_language=tr,en&language=tr-TR','include_video_language=en&language=en-US']){
@@ -515,7 +515,7 @@ async function openKesfet(){
  const d=el('dialog');d.id='kesfet';
  const feed=el('div','kfeed'),top=el('div','ktop'),back=el('button','kb');
  back.type='button';back.setAttribute('aria-label','Kapat');back.innerHTML=KS(KP.close,20);back.onclick=()=>d.close();
- const ttl=el('div','kttl'),cnt=el('span','','');ttl.append(el('i','kdot'),el('b','','Keşfet'),cnt);
+ const ttl=el('div','kttl'),cnt=el('span','','');ttl.append(el('i','kdot'),el('b','','Vyrals'));
  const snd=el('button','kb');snd.type=snd.type='button';snd.setAttribute('aria-label','Sesi aç/kapat');snd.innerHTML=KS(KP.off,20);
  top.append(back,ttl,snd);
  const load=el('div','kload');load.append(el('i','kspin'),el('span','','Fragmanlar ve altyazılar hazırlanıyor…'));
