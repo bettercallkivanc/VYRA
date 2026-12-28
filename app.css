@@ -11704,9 +11704,9 @@ html.lite body header::before{background:#0d0e13eb;-webkit-backdrop-filter:none;
 }
 /* Vitrin kartı (telefon) */
 @media (max-width:699px) and (orientation:portrait){
- html body #home .hm .hs{margin-top:8px}
+ html body #home .hm .hs{margin-top:8px;align-items:flex-start!important}
  html body #home .hs .hsl{padding:0 12px;box-sizing:border-box}
- html body #home .hs .ha2{aspect-ratio:3/4!important;height:auto!important;max-height:68svh!important;width:100%;overflow:hidden;box-sizing:border-box;border-radius:24px;border:1px solid #ffffff24;background:#111218}
+ html body #home .hs .ha2{aspect-ratio:941/1420!important;height:auto!important;max-height:none!important;width:100%;overflow:hidden;box-sizing:border-box;border-radius:24px;border:1px solid #ffffff24;background:#111218}
  html body #home .hs .ha2::before{display:none}
  html body #home .hs .ha2 img{object-position:50% 20%!important;-webkit-mask:none!important;mask:none!important}
  html body #home .hs .hsl:not(.promo) .ha2::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0000 40%,#000a 66%,#000000f2)}
