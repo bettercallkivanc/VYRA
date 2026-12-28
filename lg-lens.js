@@ -18,9 +18,9 @@ const imgs=new Map();
 function optic(x,y){
   const r=h/2,cx=w/2,cy=h/2,ax=Math.min(Math.max(x,r),w-r),ex=x-ax,ey=y-cy,len=Math.hypot(ex,ey);
   const nx=len?ex/len:0,ny=len?ey/len:0,d=Math.max(0,r-len),t=Math.max(0,1-d/22),u=x/w,v=y/h;
-  /* hafif toplama + yüzey kavisi (iki eksende farklı frekans) */
-  let dx=-(x-cx)*.025+1.8*Math.sin(6.283*(v*.9+u*1.6));
-  let dy=-(y-cy)*.07+2.2*Math.sin(6.283*(u*2.25+.1))*(.6+.4*Math.cos(3.1416*(y-cy)/h));
+  /* yüzey kavisi (zoom kapalı) (iki eksende farklı frekans) */
+  let dx=1.8*Math.sin(6.283*(v*.9+u*1.6));
+  let dy=2.2*Math.sin(6.283*(u*2.25+.1))*(.6+.4*Math.cos(3.1416*(y-cy)/h));
   /* kenar kalınlığı: içe doğru güçlü kırılma, en uçta hafif katlanma; yanlarda daha yoğun */
   const push=t*t*(13+12*nx*nx),twist=t*t*3.5*(x<cx?1:-1);
   dx+=-nx*push-ny*twist;
@@ -264,10 +264,6 @@ function start(){
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)later(0)});
     document.fonts?.ready.then(()=>later(0));
   }
-  bar.addEventListener('pointerdown',()=>tween(1.22,220));
-  for(const ev of ['pointerup','pointercancel'])bar.addEventListener(ev,()=>tween(1,380));
-  new MutationObserver(m=>{if(m.some(x=>x.target.getAttribute('aria-current')))setTimeout(()=>tween(1.18,520,true),0)})
-    .observe(bar,{subtree:true,attributes:true,attributeFilter:['aria-current']});
   layout();
 }
 document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start();
