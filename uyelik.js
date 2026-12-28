@@ -501,9 +501,10 @@ for(const[id,name,file,focus,type,q,year,re]of[
 ['fb-maske','Demir Maske','maske.jpg',205,'movie','Avengers: Doomsday',2026,/(avengers|yenilmezler).*(doomsday|kıyamet)/i],
 ['fb-ofke','Öfkeli Bruce','ofke.jpg',200,'movie','Spider-Man: Brand New Day',2026,/brand new day|yepyeni (bir )?g[uü]n/i],
 ['fb-zirh','Adım Iron Man','zirh.gif',236,'movie','Avengers: Endgame',2019,/(avengers|yenilmezler).*(endgame|son oyun)/i],
-['fb-repulsor','Repulsor','repulsor.jpg',165,'movie','Iron Man',2008,/^(iron man|demir adam)$/i],
-['fb-atolye','Atölye','atolye.jpg',200,'movie','Iron Man 2',2010,/^(iron man|demir adam) 2$/i]]){
- const mission={type,q,year,re},text=`${q} ${type==='series'?'dizisinden':'filminden'} en az ${MISSION_MIN} dk izle`;
+['fb-scream','Alo, Sidney?','scream.gif',156,'movie','Scream 7',2026,/^(scream|çığlık) (7|vii)$/i],
+['fb-orumcek','Örümcek Hissi','orumcek.gif',157,'movie','The Amazing Spider-Man 2',2014,/(amazing spider.?man|nan[ıi]lmaz örümcek.?adam) 2/i],
+['fb-deadpool','Maksimum Çaba','deadpool.gif',300,'movie','Deadpool 2',2018,/^deadpool 2$/i]]){
+ const mission={type,q,year,re,file},text=`${q} ${type==='series'?'dizisinden':'filminden'} en az ${MISSION_MIN} dk izle`;
  BANNERS.push([id,name,text,1,()=>watchedMin(id,mission)>=MISSION_MIN?1:0,['#000','#000'],()=>`<image href='./assets/bn-${file}' width='400' height='200' preserveAspectRatio='xMidYMid slice'/>`,focus]);SHOP[id]={type:'banner',name,desc:text,cat:'Editör',mission}}
 /* kendi bannerın: 30 saatte açılır, görsel bu cihazda saklanır (GIF hareketli kalır) */
 let ownUrl='';
@@ -1110,7 +1111,7 @@ window.vyraOpenProfile=async()=>{
    const frames=FRAMES.filter(f=>f[0]!=='admin'||boss.currentUser).map(f=>item('frame',f[0])),banners=BANNERS.map(b=>item('banner',b[0]));
    const sets=[['Büyülü Orman','Orman','Ağaçların arasında bir şey parlıyor.'],['Kuzey Fırtınası','Fırtına','Gök yarılıyor. Çekiç sahibini bekliyor.']];
    {const list=banners.filter(i=>i.mission),ed=el('div','mk-ed'),h=el('h2','',"Editor's Choice"),g=el('div','mk-grid mk-missions');h.lang='en';
-    for(const[n,i]of list.entries()){const s=el('i');s.style.backgroundImage=`url('./assets/bn-${['neon.gif','maske.jpg','ofke.jpg','zirh.gif','repulsor.jpg','atolye.jpg'][n]}')`;s.style.animationDelay=n*4-24+'s';ed.append(s)}
+    for(const[n,i]of list.entries()){const s=el('i');s.style.backgroundImage=`url('./assets/bn-${i.mission.file}')`;s.style.animationDelay=(n-list.length)*4+'s';s.style.animationDuration=list.length*4+'s';ed.append(s)}
     ed.append(el('small','','✦ VYRA GÖREVLERİ ✦'),h,el('p','','İzle, görevi tamamla, bannerı kazan.'),el('span','mk-done',`${list.filter(i=>i.open).length}/${list.length} görev tamamlandı`));
     for(const it of list)g.append(missionCard(it));wrap.append(ed,el('div','mk-label','Görevler'),g);chip("Editor's Choice",ed)}
    for(const[cat,short,story]of sets){const bn=banners.find(i=>i.cat===cat),hero=el('div','mk-hero');hero.tabIndex=0;hero.setAttribute('role','button');
@@ -1391,7 +1392,7 @@ html body .mk .mk-info .mk-go:disabled{background:#35373c;color:#949ba4;opacity:
 html body .mk .mk-missions{grid-template-columns:minmax(0,1fr)}
 .mk-missions .mk-card{contain-intrinsic-size:auto 340px}
 .mk-missions .mk-art{aspect-ratio:2/1}
-@keyframes mk-slide{0%{opacity:0;transform:scale(1)}4%,16%{opacity:1}21%,100%{opacity:0;transform:scale(1.14)}}
+@keyframes mk-slide{0%{opacity:0;transform:scale(1)}3.5%,14%{opacity:1}18%,100%{opacity:0;transform:scale(1.14)}}
 @keyframes mk-shine{to{background-position:-250% 0}}
 @keyframes mk-float{50%{transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.mk-ed>i,.mk-ed h2{animation:none}.mk-ed>i:first-child{opacity:1}}
