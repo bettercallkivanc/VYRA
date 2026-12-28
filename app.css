@@ -11634,22 +11634,26 @@ html .vp-current.dc{flex:0 0 auto;padding:64px 12px 12px!important;gap:6px}
  #lg{--lg-ease:cubic-bezier(.32,.72,0,1);position:fixed;z-index:39;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:max(env(safe-area-inset-bottom,0px),12px);max-width:400px;margin-inline:auto;height:64px;padding:5px;box-sizing:border-box;display:block;border-radius:999px;isolation:isolate;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-shadow:0 12px 32px -8px #0008,0 3px 10px -4px #0006;transition:transform .35s var(--lg-ease)}
  #lg.hold{transform:scale(.98)}
  /* 1. katman: saydam gövde; renk arkadan gelir, beyaz örtü yok */
- #lg::before{content:"";position:absolute;inset:0;z-index:-3;border-radius:inherit;pointer-events:none;background:rgba(18,18,24,.26);-webkit-backdrop-filter:blur(14px) saturate(190%) brightness(.86);backdrop-filter:blur(14px) saturate(190%) brightness(.86)}
+ #lg::before{content:"";position:absolute;inset:0;z-index:-3;border-radius:inherit;pointer-events:none;background:rgba(14,15,20,.10);-webkit-backdrop-filter:blur(3px) saturate(160%);backdrop-filter:blur(3px) saturate(160%)}
+ /* mercek çalışırken (lg-lens.js) bulanıklık yok; çok hafif tint */
+ #lg .lg-lens{position:absolute;inset:0;width:100%;height:100%;z-index:-4;border-radius:999px;pointer-events:none;display:none}
+ #lg.lens .lg-lens{display:block}
+ #lg.lens::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(10,11,16,.14)}
  /* 2. katman: ince optik kenar; ışık sol üstten gelir, sağ altta toplanır */
- #lg::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;padding:1px;background:linear-gradient(165deg,#ffffff8c 0%,#ffffff24 24%,#ffffff0a 50%,#ffffff1a 74%,#ffffff5c 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+ #lg::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;padding:.75px;background:linear-gradient(172deg,#ffffffa6 0%,#ffffff26 16%,#ffffff05 46%,#ffffff05 68%,#ffffff1f 86%,#ffffff70 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
  /* 3. katman: üst yansıma ve iç kenar parlaklığı */
- #lg .lg-gloss{position:absolute;inset:0;z-index:-2;border-radius:inherit;pointer-events:none;background:radial-gradient(70% 90% at 24% -30%,#ffffff30,#fff0 70%),radial-gradient(55% 70% at 82% 128%,#ffffff1c,#fff0 70%);box-shadow:inset 0 1px 1px #ffffff38,inset 0 8px 14px -10px #ffffff40,inset 0 -8px 14px -10px #ffffff30,inset 0 0 12px #ffffff0a;opacity:.85;transition:opacity .35s var(--lg-ease)}
+ #lg .lg-gloss{position:absolute;inset:0;z-index:-2;border-radius:inherit;pointer-events:none;background:radial-gradient(38% 60% at 12% -12%,#ffffff24,#fff0 70%),radial-gradient(34% 50% at 86% 112%,#ffffff1a,#fff0 70%);box-shadow:inset 0 1px 1px #ffffff30,inset 0 -1px 2px #ffffff26,inset 0 0 9px #ffffff12;opacity:.85;transition:opacity .35s var(--lg-ease)}
  #lg.hold .lg-gloss{opacity:1}
 
  #lg .lg-row{position:relative;display:grid;grid-template-columns:repeat(4,1fr);height:100%}
  /* tek hareketli vurgu; JS'in esnetme değerleri yumuşatılır */
- #lg .lg-pill{position:absolute;top:0;bottom:0;left:0;width:25%;border-radius:999px;pointer-events:none;transform:translateX(var(--x,0px)) scale(calc(1 + (var(--sx,1) - 1)*.4),calc(1 + (var(--sy,1) - 1)*.4));transition:transform .5s var(--lg-ease),opacity .25s,background-color .25s;background-color:#ffffff1a;box-shadow:inset 0 1px 0 #ffffff38,inset 0 -1px 0 #ffffff1c,inset 0 0 10px #ffffff0d,0 2px 8px -4px #0008}
- #lg.hold .lg-pill{background-color:#ffffff26}
+ #lg .lg-pill{position:absolute;top:1px;bottom:1px;left:0;width:25%;border-radius:999px;pointer-events:none;transform:translateX(var(--x,0px)) scale(calc(1 + (var(--sx,1) - 1)*.4),calc(1 + (var(--sy,1) - 1)*.4));transition:transform .5s var(--lg-ease),opacity .25s,background-color .25s;background-color:#ffffff0d;box-shadow:inset 0 1px 1px #ffffff24,inset 0 -1px 1px #ffffff14,inset 0 0 12px #ffffff0a}
+ #lg.hold .lg-pill{background-color:#ffffff17}
  #lg.drag .lg-pill{transition:transform .09s linear,background-color .25s}
 
  /* öğeler */
  #lg button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;height:100%;min-width:0;min-height:44px;margin:0;padding:0;border:0!important;background:none!important;box-shadow:none!important;color:#ffffffc7;opacity:1!important;touch-action:none;-webkit-tap-highlight-color:transparent;transition:color .35s var(--lg-ease),transform .35s var(--lg-ease)}
- #lg button::after{font:500 10px/12px -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap;text-shadow:0 1px 3px #000a}
+ #lg button::after{font:500 10px/12px -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap;text-shadow:0 0 3px #000c,0 1px 4px #000a}
  #lg button:nth-of-type(1)::after{content:"Ana Sayfa"}
  #lg button:nth-of-type(2)::after{content:"İçerikler"}
  #lg button:nth-of-type(3)::after{content:"Devam Et"}
@@ -11657,7 +11661,7 @@ html .vp-current.dc{flex:0 0 auto;padding:64px 12px 12px!important;gap:6px}
  #lg button[aria-current]{color:#fff}
  #lg button[aria-current]::after{font-weight:600}
  #lg button:active{transform:scale(.93)}
- #lg button>svg,#lg .lg-av{flex:none;filter:drop-shadow(0 1px 3px #0009);transition:transform .35s var(--lg-ease)}
+ #lg button>svg,#lg .lg-av{flex:none;filter:drop-shadow(0 0 2px #000a) drop-shadow(0 1px 4px #0008);transition:transform .35s var(--lg-ease)}
  #lg button[aria-current]>svg,#lg button[aria-current] .lg-av,#lg button.over>svg,#lg button.over .lg-av{transform:scale(1.07)}
  #lg button:focus-visible{outline:2px solid #fff;outline-offset:-3px;border-radius:999px}
  #lg svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
