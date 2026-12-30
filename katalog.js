@@ -75,20 +75,6 @@ const io=new IntersectionObserver(async es=>{if(busy||!es.some(e=>e.isIntersecti
 d.onclose=()=>{io.disconnect();d.remove()};d.showModal();io.observe(end)}
 const continuePlay=it=>(window.vxNow=it.type!=='series'?{k:'movie:'+it.id,title:it.title}:null,window.openBinge?.({id:it.id,type:it.type,title:it.title,poster:it.poster,position:it.position,duration:it.duration},it.season,it.episode));
 const continueRail=(items,label='İzlemeye Devam Et')=>items?.length?window.vxContinue(label,items,continuePlay):null;
-/* Ana sayfa: en son kaldığın yer için tek dokunuşluk büyük kart */
-function resumeCard(x){if(!x)return null;
-const d=Number(x.duration)||0,pos=Number(x.position)||0,pc=d>0?Math.min(99,Math.round(pos/d*100)):0,se=Number(x.season)||1,ep=Number(x.episode)||1,tv=x.type==='series';
-const sec=el('section','vrs');sec.setAttribute('aria-label','İzlemeye devam et');const card=el('button','vrs-card');card.type='button';card.setAttribute('aria-label',(x.title||'İçerik')+' izlemeye devam et');
-const art=el('span','vrs-art'),img=el('img');img.alt='';img.decoding='async';const src=x.backdrop||x.poster||'';if(src)img.src=src.replace('/w1280','/w780');img.onerror=()=>{img.style.visibility='hidden'};art.append(img);
-const info=el('span','vrs-info'),kick=el('span','vrs-kicker');kick.append(el('i',''),x.next?'Sıradaki bölüm':'İzlemeye devam et');
-const left=d>0?Math.max(1,Math.ceil((d-pos)/60))+' dk kaldı':'Devam et';
-const meta=el('small','vrs-meta',[tv?'S'+se+' B'+ep:'Film',left,pc?'%'+pc:''].filter(Boolean).join(' · '));
-info.append(kick,el('b','vrs-title',x.title||'İçerik'),meta);
-if(pc){const bar=el('span','vrs-bar'),fill=el('i');fill.style.width=pc+'%';bar.append(fill);info.append(bar)}
-const play=el('span','vrs-play');play.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
-card.append(art,el('span','vrs-shade'),info,play);card.onclick=()=>continuePlay(x);
-if(!x.backdrop)api('/'+tmType(x.type)+'/'+x.id+'?language=tr-TR').then(m=>{if(m.backdrop_path&&card.isConnected){img.style.visibility='';img.src=IMG+'w780'+m.backdrop_path}}).catch(()=>{});
-sec.append(card);return sec}
 function errCard(retry){const d=el('div','cerr');d.append(el('h3','','Katalog yüklenemedi'),el('p','','Sunucuya ulaşılamıyor. Bağlantını kontrol edip yeniden dene. Daha önce yüklenen katalog kayıtları önbellekten gösterilebilir; yerel kütüphanen etkilenmez.'),btn('Yeniden dene',retry,'nr'));return d}
 const staleBar=()=>{if(!net.stale)return null;const d=el('div','lostb stale');d.append(el('b','','Çevrimdışı katalog'),el('small','',`Katalog güncellenemedi. ${fmtD(net.stale)} tarihli önbellek gösteriliyor.`));return d};
 /* Haftalık öne çıkan afiş: 2 Ocak 2027 gecesine kadar ilk sırada, sonra kendiliğinden kalkar */
@@ -148,11 +134,10 @@ const vyNext=async list=>(await Promise.all(vyUniq(list).slice(0,12).filter(x=>x
 window.vyNext=vyNext;
 async function paintHome(data,my){const h=$('home');
 const{v,trend,continueItems,recentItems,wl}=data,[pm,ps]=v,feat=inter(v[2],v[3]);
-h.textContent='';h.dataset.ok=1;hAt=Date.now();const cont=continueItems||[],resume=resumeCard(cont[0]),trendOn=!!(data.trendLive&&trend.length),slides=trendOn?[...trend]:[...feat,...pm,...ps].filter(x=>x.backdrop).slice(0,6),hero=slides[0],top=el('section','hm');
+h.textContent='';h.dataset.ok=1;hAt=Date.now();const cont=continueItems||[],trendOn=!!(data.trendLive&&trend.length),slides=trendOn?[...trend]:[...feat,...pm,...ps].filter(x=>x.backdrop).slice(0,6),hero=slides[0],top=el('section','hm');
  addPromo(slides);
-if(resume)h.append(resume);
 if(hero){top.append(heroSlider(slides,trendOn?'Bugün gündemde':''));h.append(top)}else h.append(el('div','cerr'));
-const bar=staleBar();if(bar)h.append(bar);const add=f=>{if(f)h.append(f)};if(cont.length>1)add(continueRail(cont.slice(1)));
+const bar=staleBar();if(bar)h.append(bar);const add=f=>{if(f)h.append(f)};if(cont.length)add(continueRail(cont));
 const saved=await window.vySaved().catch(()=>null);if(my!==hTurn)return;add(saved);
 const recBox=el('div','recbox');h.append(recBox);recommend(recBox,continueItems,wl,my);
 const best=async n=>inter(...await Promise.all([list('movie','imdbRating','',n),list('series','imdbRating','',n)]));

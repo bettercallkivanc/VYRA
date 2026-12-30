@@ -245,7 +245,7 @@ window.vyraUnlimitedWelcome=(done,o)=>{
  return ov;
 };
 </script>
-<script>{const BUILD=80;window.VYRA_BUILD=BUILD}</script>
+<script>{const BUILD=81;window.VYRA_BUILD=BUILD}</script>
 <script type="module" src="./uyelik.js"></script>
 <div class="ambient" aria-hidden="true"></div>
 <div id="splash"><div class="mark"><img alt="VYRA"><i></i></div></div>
@@ -547,7 +547,7 @@ addEventListener('keydown',e=>{
 })();
 </script>
 
-<script type="application/json" id="vyra-notes">{"name": "Ayarlar", "tag": "Cam yüzeyler, yeni hareketler.", "date": "30 Aralık 2026", "items": [{"i": "glass", "t": "Liquid Glass ayarlar.", "d": "Profil kartı, gruplar, satırlar ve anahtarlar katmanlı cam yüzeylerle yenilendi. Kırmızı ışık vurgusu korundu."}, {"i": "spark", "t": "Yeni nesil hareketler.", "d": "Gruplar yumuşakça açılıp kapanır. Anahtarlar yaylanır. Dokununca satırda ince bir ışık geçer."}, {"i": "focus", "t": "Yenilenen yardım animasyonları.", "d": "Ayarlardaki her açıklama kartının çizimi ve hareketi baştan yapıldı."}]}</script>
+<script type="application/json" id="vyra-notes">{"name": "Ana Sayfa", "tag": "Afişin üstündeki kart kaldırıldı.", "date": "30 Aralık 2026", "items": [{"i": "focus", "t": "Daha sade ana sayfa.", "d": "Afişin üstündeki büyük “İzlemeye devam et” kartı kaldırıldı. Devam eden içerikler aşağıdaki “İzlemeye Devam Et” şeridinde görünür."}]}</script>
 <script>
 /* GitHub'daki index.html, açık olandan yeniyse bunu dosyanın Last-Modified tarihinden anlar */
 {
@@ -789,7 +789,7 @@ html.calm .vx-sk *,html.calm .vx-sk-hero{animation:none}
 (()=>{
 /* ---- Her güncellemede yalnızca burayı düzenle (ve BUILD sayısını artır) ----
    Ekran her sürümde YALNIZCA BİR KEZ çıkar: sürüm numarası kaydedilir, aynı sürümde tekrar açılınca görünmez. */
-const NOTES={"name": "Ayarlar", "tag": "Cam yüzeyler, yeni hareketler.", "date": "30 Aralık 2026", "items": [{"i": "glass", "t": "Liquid Glass ayarlar.", "d": "Profil kartı, gruplar, satırlar ve anahtarlar katmanlı cam yüzeylerle yenilendi. Kırmızı ışık vurgusu korundu."}, {"i": "spark", "t": "Yeni nesil hareketler.", "d": "Gruplar yumuşakça açılıp kapanır. Anahtarlar yaylanır. Dokununca satırda ince bir ışık geçer."}, {"i": "focus", "t": "Yenilenen yardım animasyonları.", "d": "Ayarlardaki her açıklama kartının çizimi ve hareketi baştan yapıldı."}]};
+const NOTES={"name": "Ana Sayfa", "tag": "Afişin üstündeki kart kaldırıldı.", "date": "30 Aralık 2026", "items": [{"i": "focus", "t": "Daha sade ana sayfa.", "d": "Afişin üstündeki büyük “İzlemeye devam et” kartı kaldırıldı. Devam eden içerikler aşağıdaki “İzlemeye Devam Et” şeridinde görünür."}]};
 const P={
  drop:'<path d="M12 3.5c3.6 4.2 6 7 6 10.2a6 6 0 11-12 0c0-3.2 2.4-6 6-10.2z"/>',
  bolt:'<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
@@ -800,7 +800,7 @@ const P={
 };
 const svg=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||P.focus)+'</svg>';
 /* Notlar sürümü: yalnızca yeni güncelleme notu yazdığında değiştir (BUILD'den bağımsız; küçük düzeltmelerde not ekranı tekrar çıkmaz). */
-const SEEN='vyra-notes-seen',ver=()=>'60';
+const SEEN='vyra-notes-seen',ver=()=>'61';
 const seen=()=>{try{const v=localStorage.getItem(SEEN);if(v!==null)return v}catch{}try{return sessionStorage.getItem(SEEN)}catch{return null}};
 const mark=()=>{const v=ver();if(!v)return;try{localStorage.setItem(SEEN,v)}catch{}try{sessionStorage.setItem(SEEN,v)}catch{}};
 const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
