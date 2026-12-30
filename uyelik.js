@@ -1169,9 +1169,9 @@ window.vyraOpenProfile=async()=>{
 };
 $('profileBtn')?.addEventListener('click',()=>window.vyraOpenProfile?.());
 /* Kayıtlı profil her açılışta üst butona geri yüklenir: önce cihazdaki kopya, sonra Firestore */
-const showProfile=p=>{const b=$('profileBtn');if(!b||!p?.profileAvatar)return;avatarRender(b,p.profileAvatar);b.classList.add('profile-avatar');b.setAttribute('aria-label',(p.profileName||'Profilim')+' profili')};
+const showProfile=p=>{const b=$('profileBtn');if(!b||!p)return;if(p.profileAvatar){avatarRender(b,p.profileAvatar);b.classList.add('profile-avatar')}const nm=String(p.profileName||'').trim();if(nm||b.getAttribute('aria-label')==='Profil menüsü')b.setAttribute('aria-label',(nm||'Profilim')+' profili')};
 try{showProfile(JSON.parse(localStorage.getItem('vyra-profile')))}catch{}
-const keepProfile=async()=>{if(!ref)return;try{const x=(await getDoc(ref)).data();if(!x?.profileAvatar)return;showProfile(x);localStorage.setItem('vyra-profile',JSON.stringify({profileName:x.profileName,profileAvatar:x.profileAvatar}))}catch{}};
+const keepProfile=async()=>{if(!ref)return;try{const x=(await getDoc(ref)).data();if(!x||(!x.profileAvatar&&!x.profileName))return;showProfile(x);localStorage.setItem('vyra-profile',JSON.stringify({profileName:x.profileName||'Profilim',profileAvatar:x.profileAvatar||''}))}catch{}};
 addEventListener('vyra-member-ready',keepProfile);
 if(LS.vcode)enter(LS.vcode);
 })();
@@ -1194,7 +1194,7 @@ function onboard(d){const layer=el('div'),card=el('div','ob-card');layer.id='vyr
    for(const a of profileAvatars){if(!a.src)continue;const b=el('button',a.src===pic?'on':''),im=el('img');b.type='button';im.src=a.src;im.alt=a.name;b.append(im);b.onclick=()=>{pic=a.src;draw()};g.append(b)}
    const add=el('button','','+'),file=el('input');add.type='button';file.type='file';file.accept='image/*';file.onchange=()=>{if(file.files[0])cropPhoto(file.files[0],src=>{pic=src;draw()})};add.onclick=()=>file.click();g.append(add);card.append(g);
    const b=next('Profilimi kaydet',async()=>{b.disabled=true;try{await updateDoc(ref,{profileName:name,profileAvatar:pic,lastSeen:now()});localStorage.setItem('vyra-setup','1');localStorage.vyraNameLock='1';
-     const p=$('profileBtn');if(p){avatarRender(p,pic);p.classList.add('profile-avatar')}layer.remove();obBusy=false;tour()}catch(e){toast(err(e),true);b.disabled=false}});b.disabled=!pic}};
+     const p=$('profileBtn');if(p){avatarRender(p,pic);p.classList.add('profile-avatar');p.setAttribute('aria-label',name+' profili')}try{localStorage.setItem('vyra-profile',JSON.stringify({profileName:name,profileAvatar:pic}))}catch{}layer.remove();obBusy=false;tour()}catch(e){toast(err(e),true);b.disabled=false}});b.disabled=!pic}};
  draw()}
 function tour(){if(localStorage.getItem('vyra-tour'))return;
  const items=[...document.querySelectorAll('#profileBtn,header button,nav button,#lg button')].filter((b,i,a)=>a.indexOf(b)===i&&b.getBoundingClientRect().width>0);if(!items.length)return;
@@ -1291,7 +1291,10 @@ html body .vp-current.pk>.dc-body,html body .vp-current.pk>.pk-av{position:relat
 html body :is(#vyra-profile-layer,.dc-full) .vp-current.pk .pk-plan{display:block!important;margin:0}
 html body :is(#vyra-profile-layer,.dc-full) .pk-av>.vp-big{border-radius:50%!important;padding:0!important}
 .pk-av>.vp-big>img{width:100%!important;height:100%!important;border-radius:50%!important;object-fit:cover}
-html body .pk-av>.pk-plus{min-width:32px;min-height:32px;height:32px}`}));
+html body .pk-av>.pk-plus{min-width:32px;min-height:32px;height:32px}
+html body :is(#vyra-profile-layer,.dc-full) .pk.pk .pk-name{z-index:3}
+html body .pk.pk .pk-name{display:flex!important;visibility:visible!important;opacity:1!important}
+html body .pk.pk .pk-name>.dc-name{display:block!important;visibility:visible!important;opacity:1!important}`}));
 document.head.append(Object.assign(document.createElement('style'),{textContent:`
 html body :is(#vyra-profile-layer,.dc-full) .vp-current.dc.pk{overflow:hidden!important;border-radius:28px!important}
 html body :is(#vyra-profile-layer,.dc-full) .pk .dc-name{font-size:26px}
