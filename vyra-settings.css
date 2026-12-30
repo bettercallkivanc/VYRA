@@ -1,0 +1,738 @@
+/* ============================================================
+   VYRA Ayarlar 3.0 — Liquid Glass
+   Yalnızca #settings ekranını kapsar. Token: vyra-tokens.css
+   ============================================================ */
+
+#settings.st {
+  --vs-glass: rgb(255 255 255 / .055);
+  --vs-glass-hi: rgb(255 255 255 / .10);
+  --vs-line: rgb(255 255 255 / .12);
+  --vs-line-hi: rgb(255 255 255 / .24);
+  --vs-txt2: rgb(245 245 247 / .68);
+  --vs-txt3: rgb(245 245 247 / .46);
+  --vs-edge: inset 0 1px 0 rgb(255 255 255 / .20), inset 0 -1px 0 rgb(255 255 255 / .04), inset 0 0 0 .5px rgb(255 255 255 / .06);
+  --vs-blur: blur(28px) saturate(170%);
+  --vs-shadow: 0 24px 48px -28px rgb(0 0 0 / .85), 0 2px 6px rgb(0 0 0 / .28);
+  --vs-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* ---------- Ortam ışığı: yavaşça kayan renk bulutları ---------- */
+#settings.st::before {
+  content: "";
+  position: fixed;
+  inset: -12%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 28% at 12% 8%, rgb(229 9 20 / .20), transparent 70%),
+    radial-gradient(36% 30% at 90% 26%, rgb(92 112 255 / .16), transparent 70%),
+    radial-gradient(44% 32% at 48% 100%, rgb(229 9 20 / .10), transparent 70%);
+  background-size: 180% 180%;
+  animation: vs-aurora 26s ease-in-out infinite alternate;
+}
+
+@keyframes vs-aurora {
+  from { background-position: 0% 0%, 100% 0%, 50% 100%; }
+  to { background-position: 70% 30%, 10% 60%, 30% 30%; }
+}
+
+/* ---------- Başlık ---------- */
+#settings.st > h2 {
+  margin: 6px 2px 6px;
+  font-size: clamp(32px, 9vw, 40px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -.04em;
+  background: linear-gradient(180deg, #fff 0%, #ecedf2 52%, #a7abba 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 22px rgb(0 0 0 / .55));
+}
+
+/* ---------- Profil kartı ---------- */
+#settings.st .pcard {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  width: 100%;
+  margin: 12px 0 4px;
+  padding: 16px;
+  overflow: hidden;
+  border: 1px solid var(--vs-line);
+  border-radius: 26px;
+  color: var(--v-text-1);
+  text-align: left;
+  background-color: var(--vs-glass);
+  background-image:
+    radial-gradient(120% 160% at 0% 0%, rgb(229 9 20 / .26), transparent 55%),
+    radial-gradient(100% 140% at 100% 100%, rgb(90 110 255 / .18), transparent 60%),
+    linear-gradient(180deg, rgb(255 255 255 / .10), rgb(255 255 255 / .02));
+  box-shadow: var(--vs-edge), 0 26px 46px -26px rgb(0 0 0 / .9);
+  -webkit-backdrop-filter: var(--vs-blur);
+  backdrop-filter: var(--vs-blur);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--v-duration-2) var(--v-ease-out),
+    border-color var(--v-duration-2) var(--v-ease-standard),
+    box-shadow var(--v-duration-2) var(--v-ease-standard);
+}
+
+#settings.st .pcard:active {
+  transform: scale(.985);
+}
+
+/* ışık süpürmesi */
+#settings.st .pcard::before {
+  content: "";
+  position: absolute;
+  top: -60%;
+  left: -10%;
+  width: 56%;
+  height: 220%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .15), transparent);
+  transform: rotate(22deg) translateX(-140%);
+  animation: vs-sweep 7s var(--v-ease-standard) infinite;
+}
+
+@keyframes vs-sweep {
+  0%, 52% { transform: rotate(22deg) translateX(-140%); }
+  86%, 100% { transform: rotate(22deg) translateX(520%); }
+}
+
+#settings.st .pcard::after {
+  content: "";
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  border: 1px solid rgb(255 255 255 / .14);
+  border-radius: 50%;
+  background: rgb(255 255 255 / .07) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f5f5f7' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center/14px no-repeat;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .18);
+  transition: background-color var(--v-duration-2) var(--v-ease-standard);
+}
+
+#settings.st .pcard .pav {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / .25);
+  border-radius: 50%;
+  background: linear-gradient(160deg, rgb(255 255 255 / .22), rgb(255 255 255 / .06));
+  box-shadow: 0 0 0 3px rgb(255 255 255 / .08), 0 0 0 4px rgb(229 9 20 / .35), 0 10px 22px -8px rgb(0 0 0 / .8);
+}
+
+#settings.st .pcard .ptx {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+#settings.st .pcard .ptx b {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -.015em;
+  line-height: 1.25;
+}
+
+#settings.st .pcard small {
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--vs-txt2);
+  opacity: 1;
+}
+
+/* ---------- Bölüm başlıkları (açılır gruplar) ---------- */
+#settings.st .sg {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  margin: 22px 2px 8px;
+  padding: 0 12px 0 18px;
+  overflow: hidden;
+  border: 1px solid var(--vs-line);
+  border-radius: 22px;
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  letter-spacing: -.02em !important;
+  color: var(--v-text-1) !important;
+  text-transform: none !important;
+  background-color: var(--vs-glass);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / .10), rgb(255 255 255 / .03) 58%, rgb(255 255 255 / .015));
+  box-shadow: var(--vs-edge), 0 14px 30px -22px rgb(0 0 0 / .85);
+  -webkit-backdrop-filter: var(--vs-blur);
+  backdrop-filter: var(--vs-blur);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  transition:
+    transform var(--v-duration-2) var(--v-ease-out),
+    border-color var(--v-duration-2) var(--v-ease-standard),
+    background-color var(--v-duration-2) var(--v-ease-standard),
+    box-shadow var(--v-duration-2) var(--v-ease-standard);
+}
+
+/* açık grubun solundaki kırmızı ışık çubuğu */
+#settings.st .sg::before {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 15px;
+  bottom: 15px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, #ff4d59, #c40812);
+  box-shadow: 0 0 12px rgb(229 9 20 / .8);
+  opacity: 0;
+  transform: scaleY(0);
+  transition:
+    transform var(--v-duration-3) var(--v-ease-out),
+    opacity var(--v-duration-2) var(--v-ease-standard);
+}
+
+#settings.st .sg[data-open="1"]::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+/* sağdaki cam ok rozeti */
+#settings.st .sg::after {
+  content: "";
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  border: 1px solid rgb(255 255 255 / .12);
+  border-radius: 50%;
+  background: rgb(255 255 255 / .06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f5f5f7' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/14px no-repeat;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16);
+  transform: none;
+  transition:
+    transform var(--v-duration-3) var(--v-ease-out),
+    background-color var(--v-duration-2) var(--v-ease-standard),
+    border-color var(--v-duration-2) var(--v-ease-standard);
+}
+
+#settings.st .sg[data-open="1"] {
+  border-color: var(--vs-line-hi);
+  background-color: rgb(255 255 255 / .085);
+  box-shadow: var(--vs-edge), 0 20px 38px -24px rgb(0 0 0 / .95);
+}
+
+#settings.st .sg[data-open="1"]::after {
+  transform: rotate(180deg);
+  border-color: rgb(255 90 100 / .42);
+  background-color: rgb(229 9 20 / .26);
+}
+
+#settings.st .sg:active {
+  transform: scale(.985);
+  background-color: rgb(255 255 255 / .10);
+}
+
+/* ---------- Liste kabı ---------- */
+#settings.st .sl {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--vs-line);
+  border-radius: 24px;
+  background-color: rgb(255 255 255 / .04);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / .075), rgb(255 255 255 / .02) 42%, rgb(255 255 255 / .015));
+  box-shadow: var(--vs-edge), var(--vs-shadow);
+  -webkit-backdrop-filter: var(--vs-blur);
+  backdrop-filter: var(--vs-blur);
+}
+
+/* ---------- Satırlar ---------- */
+#settings.st .sr {
+  position: relative;
+  gap: 12px;
+  min-height: 56px;
+  padding: 13px 16px;
+  overflow: hidden;
+  background: transparent;
+  transition: background-color var(--v-duration-2) var(--v-ease-standard);
+  -webkit-tap-highlight-color: transparent;
+}
+
+#settings.st .sr + .sr {
+  box-shadow: inset 0 .5px 0 rgb(255 255 255 / .08);
+}
+
+#settings.st .sr b {
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -.01em;
+  color: var(--v-text-1);
+}
+
+#settings.st .sr small {
+  color: var(--vs-txt3);
+}
+
+#settings.st .sr .vl {
+  max-width: 54%;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -.005em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--vs-txt2);
+  transition: color var(--v-duration-2) var(--v-ease-standard);
+}
+
+#settings.st button.sr .vl::after {
+  content: "›";
+  margin-left: 7px;
+  font-weight: 600;
+  opacity: .55;
+}
+
+#settings.st .sr.act b {
+  color: #fff;
+}
+
+#settings.st .sr.dng b {
+  color: #ff8a84;
+}
+
+#settings.st button.sr:active {
+  background: rgb(255 255 255 / .07);
+}
+
+/* dokununca geçen ışık */
+#settings.st button.sr::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(105deg, transparent 20%, rgb(255 255 255 / .15) 46%, transparent 72%);
+  background-size: 220% 100%;
+  background-position: 130% 0;
+}
+
+#settings.st button.sr:active::after {
+  opacity: 1;
+  animation: vs-sheen .7s var(--v-ease-out);
+}
+
+@keyframes vs-sheen {
+  from { background-position: 130% 0; }
+  to { background-position: -60% 0; }
+}
+
+/* ---------- Anahtarlar ---------- */
+#settings.st .sr .sw {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  border: 1px solid rgb(255 255 255 / .14);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgb(255 255 255 / .11), rgb(255 255 255 / .04));
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / .38), inset 0 1px 0 rgb(255 255 255 / .12);
+  transition:
+    background-color var(--v-duration-3) var(--v-ease-standard),
+    border-color var(--v-duration-3) var(--v-ease-standard),
+    box-shadow var(--v-duration-3) var(--v-ease-standard);
+}
+
+#settings.st .sr .sw::before {
+  content: "";
+  position: absolute;
+  inset: 1px 2px auto;
+  height: 44%;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(255 255 255 / .22), transparent);
+}
+
+#settings.st .sr .sw::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 28%, #fff, #f1f2f6 46%, #d3d6df 100%);
+  box-shadow: 0 3px 6px rgb(0 0 0 / .45), 0 1px 0 rgb(255 255 255 / .6), inset 0 -1px 2px rgb(0 0 0 / .10);
+  transition:
+    transform .46s var(--vs-spring),
+    box-shadow var(--v-duration-3) var(--v-ease-standard);
+}
+
+#settings.st .sr .sw.on,
+#settings.st .sr[aria-checked="true"] .sw {
+  border-color: rgb(255 255 255 / .24);
+  background: linear-gradient(180deg, #ff3d49, #d10812);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .38), inset 0 -1px 2px rgb(140 0 8 / .55), 0 6px 16px -6px rgb(229 9 20 / .7);
+}
+
+#settings.st .sr .sw.on::after,
+#settings.st .sr[aria-checked="true"] .sw::after {
+  transform: translateX(20px);
+  box-shadow: 0 3px 8px rgb(90 0 6 / .55), 0 1px 0 rgb(255 255 255 / .7);
+}
+
+#settings.st button.sr[role="switch"]:active .sw {
+  transform: scale(.96);
+}
+
+/* ---------- Yardım "?" düğmesi ve kartı ---------- */
+#settings.st .hq {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-left: 8px;
+  border: 1px solid rgb(255 255 255 / .22);
+  border-radius: 50%;
+  background: rgb(255 255 255 / .07);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .18);
+  color: var(--vs-txt2);
+  font: 700 11px/1 var(--v-font-sans);
+  vertical-align: middle;
+  transition:
+    background-color var(--v-duration-2) var(--v-ease-standard),
+    color var(--v-duration-2) var(--v-ease-standard),
+    transform var(--v-duration-1) var(--v-ease-standard);
+}
+
+#settings.st .hq[aria-expanded="true"] {
+  border-color: rgb(255 255 255 / .3);
+  background: linear-gradient(180deg, #ff3d49, #d10812);
+  box-shadow: 0 4px 12px -4px rgb(229 9 20 / .7);
+  color: #fff;
+}
+
+#settings.st button.sr:active .hq {
+  transform: scale(.9);
+}
+
+#settings.st .hcard {
+  position: relative;
+  margin: 2px 10px 14px;
+  overflow: hidden;
+  border: 1px solid var(--vs-line);
+  border-radius: 20px;
+  background-color: rgb(255 255 255 / .05);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / .08), rgb(255 255 255 / .02));
+  box-shadow: var(--vs-edge), 0 16px 30px -22px rgb(0 0 0 / .9);
+  animation: vs-card-in .5s var(--v-ease-out) both;
+}
+
+#settings.st .hcard p {
+  margin: 0;
+  padding: 11px 16px 13px;
+  font: var(--v-text-subhead);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--vs-txt2);
+}
+
+@keyframes vs-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(.97);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+/* ---------- Depolama çubuğu ---------- */
+#settings.st .sr.sbr {
+  display: block;
+  padding: 16px 16px 14px;
+}
+
+#settings.st .sbar {
+  position: relative;
+  display: flex;
+  height: 10px;
+  margin: 12px 0 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / .10);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / .4);
+}
+
+#settings.st .sbar .m {
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff3d49, #c40812);
+  box-shadow: 0 0 12px rgb(229 9 20 / .55);
+  transition: width .6s var(--v-ease-out);
+}
+
+#settings.st .sbar .o {
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgb(255 255 255 / .42), rgb(255 255 255 / .22));
+  transition: width .6s var(--v-ease-out);
+}
+
+#settings.st .sbar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .28) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: vs-bar 3.2s linear infinite;
+}
+
+@keyframes vs-bar {
+  from { background-position: 200% 0; }
+  to { background-position: -100% 0; }
+}
+
+#settings.st .sbl {
+  display: block;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--vs-txt3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Bilgisayar: yumuşak yükselme ---------- */
+@media (hover: hover) and (pointer: fine) {
+  #settings.st button:hover {
+    filter: none;
+  }
+  #settings.st .sg:hover {
+    border-color: var(--vs-line-hi);
+    background-color: rgb(255 255 255 / .075);
+  }
+  #settings.st .sg:hover::after {
+    background-color: rgb(255 255 255 / .12);
+  }
+  #settings.st button.sr:hover {
+    background: rgb(255 255 255 / .05);
+  }
+  #settings.st button.sr:hover .vl {
+    color: var(--v-text-1);
+  }
+  #settings.st .pcard:hover {
+    transform: translateY(-2px);
+    border-color: var(--vs-line-hi);
+    box-shadow: var(--vs-edge), 0 30px 56px -26px rgb(0 0 0 / .95);
+  }
+  #settings.st .pcard:hover::after {
+    background-color: rgb(255 255 255 / .13);
+  }
+  #settings.st .hq:hover {
+    background: rgb(255 255 255 / .16);
+    color: #fff;
+  }
+}
+
+/* ============================================================
+   Yardım kartı animasyon sahnesi
+   ============================================================ */
+#settings.st .stage {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 130% at 12% 0%, rgb(229 9 20 / .30), transparent 60%),
+    radial-gradient(90% 130% at 100% 100%, rgb(82 102 255 / .26), transparent 62%),
+    linear-gradient(165deg, #1a1d29, #08090d);
+}
+
+#settings.st .stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(255 255 255 / .10), transparent 38%);
+}
+
+html body #settings.st .stage svg {
+  position: relative;
+  z-index: 1;
+}
+
+#settings.st .stage .r { fill: url(#vsR); }
+#settings.st .stage .w { fill: url(#vsW); }
+#settings.st .stage .g { fill: url(#vsG); }
+#settings.st .stage .d { fill: rgb(0 0 0 / .42); }
+#settings.st .stage .bl { fill: url(#vsB); }
+#settings.st .stage .gr { fill: url(#vsGr); }
+#settings.st .stage .po { fill: url(#vsD); stroke: rgb(255 255 255 / .20); stroke-width: 1; }
+#settings.st .stage .scr { fill: url(#vsS); stroke: rgb(255 255 255 / .17); stroke-width: 1; }
+#settings.st .stage .gl { fill: rgb(255 255 255 / .14); stroke: rgb(255 255 255 / .38); stroke-width: 1; }
+#settings.st .stage .glow { fill: url(#vsGlowR); }
+#settings.st .stage .halo { fill: url(#vsHalo); transform-box: fill-box; transform-origin: center; animation: vs-halo 5s ease-in-out infinite; }
+#settings.st .stage .sub { fill: rgb(5 6 10 / .80); stroke: rgb(255 255 255 / .22); stroke-width: .6; }
+#settings.st .stage .line { fill: rgb(255 255 255 / .16); }
+#settings.st .stage .soft { opacity: .72; }
+#settings.st .stage .shine { fill: rgb(255 255 255 / .24); }
+
+#settings.st .stage .s {
+  fill: none;
+  stroke: #f5f6fa;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#settings.st .stage .s.th { stroke-width: 4; }
+#settings.st .stage .s.track { stroke: rgb(255 255 255 / .14); stroke-width: 10; }
+#settings.st .stage .s.acc { stroke: #ff3340; stroke-width: 6; filter: drop-shadow(0 0 6px rgb(229 9 20 / .7)); }
+#settings.st .stage .s.check { stroke: #fff; stroke-width: 4; }
+#settings.st .stage .s.lock { stroke: #fff; stroke-width: 3; }
+#settings.st .stage .s.ring { stroke: rgb(255 255 255 / .30); stroke-width: 1.6; stroke-dasharray: 4 7; }
+
+#settings.st .stage .t {
+  fill: #fff;
+  font: 700 13px var(--v-font-sans);
+  text-anchor: middle;
+  letter-spacing: -.01em;
+}
+#settings.st .stage .t.sm { font-size: 10px; font-weight: 600; fill: rgb(255 255 255 / .86); }
+#settings.st .stage .t.x { fill: #ff4d59; font-size: 22px; }
+
+/* hareket: sahne grupları */
+#settings.st .stage g {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-duration: 2.6s;
+  animation-iteration-count: infinite;
+  animation-timing-function: cubic-bezier(.45, 0, .25, 1);
+}
+#settings.st .stage .ring { animation-name: vs-ring; animation-duration: 3s; }
+#settings.st .stage .grow { transform-origin: left; animation-name: agrow; }
+#settings.st .stage .fall { animation-name: afall; animation-timing-function: linear; animation-duration: 3.4s; transform-box: view-box; }
+#settings.st .stage .needle { transform-origin: 50% 100%; animation-name: aneedle; }
+#settings.st .stage .draw { stroke-dasharray: 1; animation-name: adraw; }
+#settings.st .stage .full { animation-name: ashow; }
+#settings.st .stage .lite { animation-name: ahide; }
+#settings.st .stage .buzz { animation-name: abuzz; animation-duration: 1.4s; }
+#settings.st .stage .wave { animation-name: awave; animation-duration: 1.4s; }
+#settings.st .stage .out { animation-name: aout; }
+#settings.st .stage .in { animation-name: ain; }
+#settings.st .stage .jump { animation-name: ajump; }
+#settings.st .stage .pop { animation-name: apop; }
+#settings.st .stage .logo { animation-name: alogo; }
+#settings.st .stage .beam { animation-name: abeam; }
+#settings.st .stage .eq { animation-name: aeq; animation-duration: .9s; }
+#settings.st .stage .w1, #settings.st .stage .w2, #settings.st .stage .w3 { animation-name: aword; }
+#settings.st .stage .w2 { animation-delay: .3s; }
+#settings.st .stage .w3 { animation-delay: .6s; }
+#settings.st .stage .pick { animation-name: apick; animation-duration: 3s; }
+#settings.st .stage .pa { animation: apa 3s infinite; }
+#settings.st .stage .pb { animation: apb 3s infinite; }
+#settings.st .stage .flow { animation-name: aflow; animation-duration: 1.2s; animation-timing-function: linear; }
+#settings.st .stage .fly { animation-name: afly; }
+#settings.st .stage .arc { stroke-dasharray: 1; animation-name: adraw; }
+#settings.st .stage .bounce { animation-name: abounce; animation-duration: 1.6s; }
+#settings.st .stage .fade { animation-name: afade; animation-duration: 3s; }
+#settings.st .stage .beat { animation-name: abeat; animation-duration: 1.3s; }
+#settings.st .stage .tilt { animation-name: atilt; animation-duration: 3s; }
+#settings.st .stage .finger { animation-name: afinger; animation-duration: 3s; }
+#settings.st .stage .spin { animation-name: aspin; }
+#settings.st .stage .ok { animation-name: apop; }
+#settings.st .stage .rise { animation-name: arise; animation-fill-mode: backwards; }
+
+@keyframes vs-halo {
+  0%, 100% { opacity: .7; transform: scale(.94); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes vs-ring {
+  0%, 100% { opacity: .35; transform: scale(.9); }
+  50% { opacity: .95; transform: scale(1.08); }
+}
+
+@keyframes apop {
+  0%, 42% { opacity: 0; transform: scale(.5); }
+  58% { opacity: 1; transform: scale(1.12); }
+  68%, 92% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@keyframes abeat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.09); }
+}
+@keyframes atilt {
+  0%, 100% { transform: perspective(240px) rotateY(16deg) rotateX(4deg); }
+  50% { transform: perspective(240px) rotateY(-16deg) rotateX(-4deg); }
+}
+@keyframes abuzz {
+  0%, 40%, 100% { transform: none; }
+  8%, 24% { transform: rotate(-6deg); }
+  16%, 32% { transform: rotate(6deg); }
+}
+
+/* ============================================================
+   Hafif mod, az hareket, sakin mod
+   ============================================================ */
+html.lite #settings.st .sg,
+html.lite #settings.st .sl,
+html.lite #settings.st .pcard,
+html.lite #settings.st .hcard {
+  background-color: #15171f !important;
+  background-image: linear-gradient(180deg, #1d202b, #14161e) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .08) !important;
+}
+html.lite #settings.st .sg[data-open="1"] {
+  background-color: #232838 !important;
+}
+html.lite #settings.st::before,
+html.lite #settings.st .pcard::before,
+html.lite #settings.st .sbar::after,
+html.lite #settings.st .stage .halo,
+html.lite #settings.st .stage .ring {
+  animation: none !important;
+}
+html.lite #settings.st .pcard::before {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #settings.st::before,
+  #settings.st .pcard::before,
+  #settings.st .sbar::after,
+  #settings.st .stage .halo,
+  #settings.st .stage .ring {
+    animation: none !important;
+  }
+}
+
+html.calm #settings.st::before,
+html.calm #settings.st .pcard::before,
+html.calm #settings.st .sbar::after,
+html.calm #settings.st .stage .halo,
+html.calm #settings.st .stage .ring {
+  animation: none !important;
+}
+
+/* Dokunmatikte yardım kartı bulanıklığı kapanır: sahne ve metin yine cam görünür. */
+@media (max-width: 699px) {
+  #settings.st .hcard {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
