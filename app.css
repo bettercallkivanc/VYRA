@@ -11720,3 +11720,100 @@ html.lite body header::before{background:#0d0e13eb;-webkit-backdrop-filter:none;
  html body #kesfet .kacts .ksv{flex-direction:row;gap:8px;min-height:44px;padding:0 8px}
  html body #kesfet .kin{margin-top:48px;max-height:calc(100dvh - 68px)}
 }
+
+/* ===== Ana sayfa: tek dokunuşluk devam kartı, sinematik afiş, sade bölüm başlıkları ===== */
+html body #home .hm{margin:14px 0 0!important;position:relative}
+html body #platform .plhero{margin:0 0 6px!important}
+
+/* Devam et kartı: en üstte, büyük, tek dokunuş */
+html body #home .vrs{margin:0}
+html body #home .vrs-card{position:relative;display:block;width:100%;margin:0;padding:0;border:1px solid var(--v-glass-border);border-radius:26px;overflow:hidden;background:#0d0e13;color:#fff;text-align:left;font-family:var(--v-font-sans);cursor:pointer;-webkit-appearance:none;appearance:none;isolation:isolate;box-shadow:0 24px 48px -28px #000,var(--v-glass-edge);transition:transform var(--v-duration-1) var(--v-ease-standard),border-color var(--v-duration-2) var(--v-ease-standard);-webkit-tap-highlight-color:transparent}
+html body #home .vrs-card:active{transform:scale(.985);opacity:1}
+html body #home .vrs-card:focus-visible{outline:2px solid var(--v-focus-ring);outline-offset:2px}
+html body #home .vrs-art{position:absolute;inset:0;z-index:-2;display:block;background:#101119}
+html body #home .vrs-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 26%}
+html body #home .vrs-shade{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgb(4 5 10/.93) 0%,rgb(4 5 10/.70) 46%,rgb(4 5 10/.20) 100%),linear-gradient(0deg,rgb(4 5 10/.88) 0%,rgb(4 5 10/.08) 62%)}
+html body #home .vrs-info{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:6px;min-height:184px;padding:60px 86px 18px 20px;box-sizing:border-box}
+html body #home .vrs-kicker{display:inline-flex;align-items:center;gap:8px;font:700 10px/1 var(--v-font-sans);letter-spacing:.18em;text-transform:uppercase;color:var(--v-text-2)}
+html body #home .vrs-kicker i{flex:none;width:6px;height:6px;border-radius:50%;background:var(--v-accent-hi);box-shadow:0 0 10px var(--v-accent-hi)}
+html body #home .vrs-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:700 clamp(21px,6.2vw,30px)/1.12 var(--v-font-sans);letter-spacing:-.02em;color:#fff;text-shadow:0 4px 18px rgb(0 0 0/.55)}
+html body #home .vrs-meta{display:block;font:500 12.5px/1.3 var(--v-font-sans);color:rgb(245 245 247/.76)}
+html body #home .vrs-bar{display:block;width:min(240px,100%);height:4px;margin-top:5px;border-radius:999px;background:rgb(255 255 255/.20);overflow:hidden}
+html body #home .vrs-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--v-accent-hi),var(--v-accent))}
+html body #home .vrs-play{position:absolute;right:18px;bottom:18px;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--v-accent);color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255/.32),var(--v-shadow-accent)}
+html body #home .vrs-play svg{width:22px;height:22px;margin-left:2px;fill:currentColor}
+
+/* Sinematik afiş: cam kart, degrade, etiket yalnızca gerçek trendde */
+html body .vh{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;gap:0}
+html body .vh::-webkit-scrollbar{display:none}
+html body .vh-sl{position:relative;flex:0 0 100%;min-width:0;overflow:hidden;contain:paint;isolation:isolate;scroll-snap-align:start;scroll-snap-stop:always;border:1px solid var(--v-glass-border);border-radius:26px;background:#0d0e13;box-shadow:0 30px 60px -32px #000,var(--v-glass-edge)}
+html body .vh-art{position:relative;height:min(66svh,560px);background:radial-gradient(80% 70% at 72% 18%,#2a2d3a,#08090d 80%);cursor:pointer}
+html body .vh-art picture,html body .vh-art img{display:block;width:100%;height:100%}
+html body .vh-art img{object-fit:cover;object-position:50% 22%}
+html body .vh-art::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(64% 46% at 86% 0%,rgb(255 255 255/.14),transparent 70%)}
+html body .vh-art::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgb(4 5 10/.10) 0%,rgb(4 5 10/.22) 38%,rgb(4 5 10/.92) 100%)}
+html body .vh-sl.is-promo .vh-art img{object-fit:contain;background:#05060a;object-position:50% 50%}
+html body .vh-sl.is-promo .vh-art::after{background:linear-gradient(0deg,rgb(4 5 10/.86) 0%,rgb(4 5 10/.0) 24%)}
+html body .vh-body{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:0 18px 18px;text-align:left}
+html body .vh-tag{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid rgb(255 255 255/.18);border-radius:999px;background:rgb(8 9 14/.42);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font:700 9.5px/1 var(--v-font-sans);letter-spacing:.18em;text-transform:uppercase;color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255/.16)}
+html body .vh-tag::before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:var(--v-accent-hi);box-shadow:0 0 10px var(--v-accent-hi)}
+html body .vh-body h3{margin:2px 0 0;font:700 clamp(26px,8.4vw,38px)/1.06 var(--v-font-sans);letter-spacing:-.025em;color:#fff;text-shadow:0 6px 24px rgb(0 0 0/.55);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-top:.06em}
+html body .vh-chips{display:flex;flex-wrap:wrap;gap:6px}
+html body .vh-chip{padding:5px 9px;border:1px solid rgb(255 255 255/.14);border-radius:999px;background:rgb(10 11 16/.42);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font:600 11.5px/1 var(--v-font-sans);color:rgb(245 245 247/.92);box-shadow:inset 0 1px 0 rgb(255 255 255/.12)}
+html body .vh-desc{margin:0;max-width:36em;font:400 13px/1.45 var(--v-font-sans);color:rgb(245 245 247/.78);text-shadow:0 2px 10px rgb(0 0 0/.6);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html body .vh-actions{display:flex;gap:8px;margin-top:4px}
+html body .vh-actions .vh-btn{min-height:44px;padding:0 16px;font-size:14px}
+html body .vh-actions .vh-btn svg{width:18px;height:18px}
+html body .vh-dots{display:flex;justify-content:center;gap:2px;margin-top:6px}
+html body .vh-dots button{display:grid;place-items:center;width:auto;height:30px;min-height:0!important;margin:0;padding:0 5px;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;color:transparent;opacity:1}
+html body .vh-dots button::after{content:"";display:block;width:6px;height:6px;border-radius:999px;background:rgb(255 255 255/.28);transition:width .25s var(--v-ease-standard),background-color .25s var(--v-ease-standard)}
+html body .vh-dots button.on::after{width:22px;background:#fff}
+html body .vh-dots button:focus-visible{outline:2px solid var(--v-focus-ring);outline-offset:-6px;border-radius:999px}
+
+/* Bölüm başlıkları: kırmızı etiket yok, sade tipografi + cam "Tümü" */
+html body #home .sh{margin:26px 0 8px!important;display:flex;align-items:center;justify-content:space-between;gap:12px}
+html body #home .sh h3{min-width:0;margin:0;font:700 20px/1.2 var(--v-font-sans)!important;letter-spacing:-.02em!important;color:var(--v-text-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #home .sh h3::before{display:none!important}
+html body #home .sh button,html body #home .sh .shall{flex:none;display:inline-flex;align-items:center;justify-content:center;height:auto;min-height:34px!important;margin:0;padding:0 13px!important;border:1px solid var(--v-glass-border)!important;border-radius:var(--v-radius-pill)!important;background:var(--v-glass-card)!important;color:var(--v-text-2)!important;font:600 12.5px/1 var(--v-font-sans)!important;white-space:nowrap;box-shadow:inset 0 1px 0 rgb(255 255 255/.10);transition:background-color var(--v-duration-2) var(--v-ease-standard),border-color var(--v-duration-2) var(--v-ease-standard),color var(--v-duration-2) var(--v-ease-standard)}
+html body #home .sh button:active,html body #home .sh .shall:active{opacity:1}
+
+@media (hover:hover) and (pointer:fine){
+ html body #home .vrs-card:hover{border-color:var(--v-glass-border-hi)}
+ html body #home .sh button:hover,html body #home .sh .shall:hover{background:rgb(255 255 255/.10)!important;border-color:var(--v-glass-border-hi)!important;color:var(--v-text-1)!important}
+}
+
+/* Geniş ekran: kart daha yüksek, metin solda */
+@media (min-width:700px){
+ html body #home .hm{margin-top:18px!important}
+ html body #home .vrs-card{border-radius:28px}
+ html body #home .vrs-info{min-height:216px;padding:84px 120px 26px 28px;gap:8px}
+ html body #home .vrs-title{font-size:clamp(26px,2.6vw,36px)}
+ html body #home .vrs-meta{font-size:13.5px}
+ html body #home .vrs-play{right:26px;bottom:24px;width:60px;height:60px}
+ html body #home .vrs-play svg{width:26px;height:26px}
+ html body #home .vrs-shade{background:linear-gradient(90deg,rgb(4 5 10/.94) 0%,rgb(4 5 10/.62) 46%,rgb(4 5 10/.12) 100%),linear-gradient(0deg,rgb(4 5 10/.85) 0%,rgb(4 5 10/.05) 55%)}
+ html body .vh-sl{border-radius:30px}
+ html body .vh-art{height:clamp(420px,74vh,720px)}
+ html body .vh-art img{object-position:50% 24%}
+ html body .vh-art::after{background:linear-gradient(90deg,rgb(4 5 10/.88) 0%,rgb(4 5 10/.52) 36%,rgb(4 5 10/.04) 68%),linear-gradient(0deg,rgb(4 5 10/.9) 0%,rgb(4 5 10/.10) 52%,rgb(4 5 10/.0) 100%)}
+ html body .vh-body{right:auto;width:min(620px,62%);gap:12px;padding:0 0 34px 36px}
+ html body .vh-tag{padding:7px 12px;font-size:10px}
+ html body .vh-body h3{font-size:clamp(34px,3.6vw,56px);letter-spacing:-.03em;line-height:1.02}
+ html body .vh-chip{padding:6px 11px;font-size:12.5px}
+ html body .vh-desc{font-size:15px;line-height:1.55;-webkit-line-clamp:3}
+ html body .vh-actions{gap:10px;margin-top:6px}
+ html body .vh-actions .vh-btn{min-height:48px;padding:0 22px;font-size:15px}
+ html body .vh-dots{margin-top:10px}
+ html body #home .sh{margin:32px 0 10px!important}
+ html body #home .sh h3{font-size:24px!important}
+}
+
+/* Yatay telefon: yükseklik dar */
+@media (orientation:landscape) and (max-height:500px){
+ html body #home .vrs-info{min-height:140px;padding:40px 86px 14px 20px}
+ html body .vh-art{height:min(80svh,400px)}
+ html body .vh-body{padding:0 16px 12px;gap:6px}
+ html body .vh-body h3{font-size:24px}
+ html body .vh-desc{-webkit-line-clamp:1}
+ html body #home .sh{margin:18px 0 6px!important}
+}

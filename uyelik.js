@@ -1259,7 +1259,7 @@ if(matchMedia('(min-width:1024px) and (pointer:fine)').matches){
  const amb=document.createElement('div'),spot=document.createElement('div');amb.id='pc-amb';spot.id='pc-spot';document.body.append(amb,spot);
  addEventListener('pointermove',e=>{spot.style.setProperty('--mx',e.clientX+'px');spot.style.setProperty('--my',e.clientY+'px')},{passive:true});
  let last='';
- setInterval(()=>{const h=document.querySelector('#home .hs'),on=!!h&&h.offsetParent!==null&&!document.querySelector('dialog[open]')&&$('va-code').offsetParent===null;
+ setInterval(()=>{const h=document.querySelector('#home .vh'),on=!!h&&h.offsetParent!==null&&!document.querySelector('dialog[open]')&&$('va-code').offsetParent===null;
   document.body.classList.toggle('pc-lit',on);if(!on)return;
   const src=h.children[Math.round(h.scrollLeft/(h.clientWidth||1))]?.querySelector('img')?.currentSrc;
   if(src&&src!==last){last=src;amb.style.backgroundImage=`url("${src}")`}},700);
