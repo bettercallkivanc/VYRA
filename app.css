@@ -433,37 +433,6 @@ dialog {
 dialog::backdrop {
   background:#050509a8;
 }
-#sheet>img {
-  width:100%;
-  aspect-ratio:16/10;
-  object-fit:cover;
-  border-radius:var(--r2);
-}
-#sheet h2 {
-  margin-top:12px;
-}
-#sheet .desc {
-  margin:6px 0 14px;
-}
-#sheet>button {
-  margin:3px;
-}
-#sheet>.meta {
-  margin:12px 0 8px;
-}
-.frames {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:6px;
-  margin:8px 0;
-}
-#sheet .frames button {
-  padding:3px;
-}
-.frames img {
-  width:100%;
-  border-radius:10px;
-}
 #player {
   position:fixed;
   inset:0;
@@ -5868,12 +5837,6 @@ html.calm *,html.calm *::before,html.calm *::after {
 #settings .sw::after {
   box-shadow:0 2px 5px #0005;
 }
-/* Seçim sayfası (ayar değerleri) */
-#sheet button.sel {
-  background:#fff;
-  color:#0a0a0a;
-  border-color:transparent;
-}
 /* [vyra-lite] */
 /* Hafif mod: GPU'yu en çok yoran efektler kapanır (bulanık cam, sürekli animasyonlar, karışım modları) */
 html.lite *,html.lite *::before,html.lite *::after {
@@ -9151,7 +9114,7 @@ html body::before {
     }
   }
 }
-dialog#cat,dialog#sheet,dialog#page {
+dialog#cat,dialog#page {
   background:linear-gradient(170deg,#171c24,#0f1013 45%,#141314)!important;
 }
 #find {
@@ -9405,10 +9368,6 @@ dialog#cat,dialog#sheet,dialog#page {
 }
 #settings .sw.on {
   background:#34c759;
-}
-dialog#sheet {
-  background:linear-gradient(165deg,#1b1d26f2,#0e0f14 55%,#14151bf2)!important;
-  box-shadow:inset 0 1px 0 #ffffff38,inset 0 0 0 1px #ffffff14;
 }
 /* ---- Keşfet ---- */
 .kpic {
@@ -11739,21 +11698,6 @@ html.lite body header::before{background:#0d0e13eb;-webkit-backdrop-filter:none;
  html body #vyra-profile-card>.vp-head{grid-column:1/-1}
  html body #vyra-profile-card>.vp-current.dc.pk.pk{grid-column:1;grid-row:1/-1;align-self:start;position:sticky!important;top:0;width:calc(100% - 16px)!important;margin-left:16px!important;border-radius:28px!important;overflow:hidden;background:#0d0e12;padding-bottom:24px!important}
  html body #vyra-profile-card .vp-history{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;align-content:start}
-}
-/* Mağaza: daha çok, daha küçük kart */
-@media (min-width:600px){
- html body .mk .mk-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
- html body .mk .mk-back{align-items:center;justify-content:center}
- html body .mk .mk-sheet{width:min(440px,92%);max-height:92%;overflow-y:auto;border-radius:24px}
-}
-@media (min-width:900px) and (orientation:landscape){
- html body .mk .mk-chips{position:absolute;left:0;top:calc(env(safe-area-inset-top,0px) + 51px);bottom:0;width:220px;margin:0;padding:16px 12px;box-sizing:border-box;flex-direction:column;overflow-y:auto;background:#2b2d31}
- html body .mk .mk-chips button{width:100%;height:40px;justify-content:flex-start;font-size:14px;background:transparent}
- html body .mk .mk-chips button:hover{background:#404249}
- html body .mk .mk-scroll{margin-left:220px}
- html body .mk .mk-wrap{padding-inline:24px}
- html body .mk .mk-hero{min-height:clamp(180px,30vh,280px)}
- html body .mk .mk-hero h2{font-size:clamp(30px,4vw,52px)}
 }
 /* Yatay telefon: yükseklik dar */
 @media (orientation:landscape) and (max-height:500px){

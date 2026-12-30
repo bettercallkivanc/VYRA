@@ -130,11 +130,15 @@ function tile(x,fn,name){const c=el('div','card'),a=btn('',fn,'art');a.style.pad
 const play=x=>{$('sheet').close();openLocal(x)};
 async function restart(x){x.pos=0;delete x.watched;delete x.hide;try{await req(store('meta','readwrite').put(x))}catch{}play(x)}
 const local=openLocal;openLocal=async x=>{x.seen=Date.now();await req(store('meta','readwrite').put(x));return local(x)};
-function detail(x,eps){const s=$('sheet');s.textContent='';if(x.poster)s.append(pic(x));const a=el('div','acts');
-const fav=btn(x.fav?'Favoriden çıkar':'Favorilere ekle',async()=>{x.fav=!x.fav;fav.textContent=x.fav?'Favoriden çıkar':'Favorilere ekle';await req(store('meta','readwrite').put(x));draw()});
-a.append(btn(going(x)?'Devam et':'İzle',()=>play(x),'on'),fav,btn('Kapat',()=>s.close()));
-s.append(el('h2','',x.name),el('p','meta',info(x)),el('p','desc','Cihazında kayıtlı, internet olmadan izlenir.'),a);
-if(eps?.length>1){s.append(el('h2','','Bölümler'));const l=el('div','acts');l.append(...eps.map(e=>btn(e.name,()=>detail(e,eps))));s.append(l)}
+const sb=(t,f,v='secondary')=>{const b=el('button','vyra-btn vyra-btn--'+v,t);b.type='button';b.onclick=f;return b};
+const sActions=(...kids)=>{const a=el('div','vyra-sheet__actions');a.append(...kids);return a};
+const sArm=(t,f)=>{const b=sb(t,()=>{if(b.dataset.ok)f();else{b.dataset.ok=1;b.textContent='Emin misin?'}},'danger');return b};
+window.vyraSheetButton=sb;window.vyraSheetActions=sActions;
+function detail(x,eps){const s=$('sheet');s.textContent='';if(x.poster)s.append(pic(x));const a=el('div','vyra-sheet__actions');
+const fav=sb(x.fav?'Favoriden çıkar':'Favorilere ekle',async()=>{x.fav=!x.fav;fav.textContent=x.fav?'Favoriden çıkar':'Favorilere ekle';await req(store('meta','readwrite').put(x));draw()},'secondary');
+a.append(sb(going(x)?'Devam et':'İzle',()=>play(x),'primary'),fav,sb('Kapat',()=>s.close(),'tertiary'));
+s.append(el('h2','vyra-sheet__title',x.name),el('p','vyra-sheet__body',info(x)),el('p','vyra-sheet__body','Cihazında kayıtlı, internet olmadan izlenir.'),a);
+if(eps?.length>1){s.append(el('h2','vyra-sheet__title','Bölümler'));const l=el('div','vyra-sheet__actions');l.append(...eps.map(e=>sb(e.name,()=>detail(e,eps),'secondary')));s.append(l)}
 if(!s.open)s.showModal()}
 async function find(){const q=$('find').value.toLocaleLowerCase('tr'),all=await req(store('meta').getAll()),m=all.filter(x=>x.name.toLocaleLowerCase('tr').includes(q));$('found').textContent='';$('found').append(...m.map(x=>tile(x,()=>detail(x))));if(!m.length)$('found').append((all.length||!window.vyraEmptyAdd?el('p','empty',all.length?'Bu adla bir video yok.':'Aramak için önce Kütüphane’den video ekle.'):window.vyraEmptyAdd('Aramak için önce Kütüphane’den video ekle.')))}
 $('find').oninput=find;
@@ -164,24 +168,24 @@ if(!s)return;const l=(await req(store('meta').getAll())).filter(x=>series(x)===s
 if(n&&cur===meta){$('next').hidden=false;$('next').onclick=()=>{save();cur=null;hls?.destroy();hls=null;v.pause();openLocal(n)}}};
 function open_(){const s=$('sheet');s.textContent='';if(!s.open)s.showModal();return s}
 const arm=(t,f)=>{const b=btn(t,()=>{if(b.dataset.ok)f();else{b.dataset.ok=1;b.textContent='Emin misin?'}});return b};
-function seriesSheet(n,eps){const s=open_();s.append(el('h2','',n));let last;
-for(const x of[...eps].sort((a,b)=>a.name.localeCompare(b.name,'tr',{numeric:true}))){const k=x.season||smart(x.name).season||1;if(k!==last){s.append(el('h2','',k+'. sezon'));last=k}s.append(btn(x.name,()=>detail(x)))}
-s.append(btn('Kapat',()=>s.close(),'on'))}
+function seriesSheet(n,eps){const s=open_();s.append(el('h2','vyra-sheet__title',n));let last;
+for(const x of[...eps].sort((a,b)=>a.name.localeCompare(b.name,'tr',{numeric:true}))){const k=x.season||smart(x.name).season||1;if(k!==last){s.append(el('h2','vyra-sheet__title',k+'. sezon'));last=k}s.append(sb(x.name,()=>detail(x),'secondary'))}
+s.append(sActions(sb('Kapat',()=>s.close(),'tertiary')))}
 const put=async x=>{try{await req(store('meta','readwrite').put(x));draw()}catch{$('status').textContent='Değişiklik kaydedilemedi.'}};
-const plain=detail;detail=(x,eps)=>{plain(x,eps);const s=$('sheet'),a=el('div','acts');
-s.append(el('p','meta',[GB(x.size||0),x.w?x.w+'×'+x.h:x.res,x.orig?.split('.').pop().toUpperCase()].filter(Boolean).join('   ')),a);
-a.append(btn('Düzenle',()=>edit(x)),btn('Kapak',()=>posters(x)),arm('Sil',async()=>{try{await both((fs,ms)=>{fs.delete(x.id);ms.delete(x.id)});s.close();draw()}catch{a.append('Silinemedi.')}}));
-for(const c of cols()){const label=()=>(x.cols?.includes(c.id)?'✓ ':'+ ')+c.name,b=btn(label(),()=>{x.cols=x.cols?.includes(c.id)?x.cols.filter(i=>i!==c.id):[...x.cols||[],c.id];b.textContent=label();put(x)});a.append(b)}};
-function edit(x){const s=open_(),p={...smart(x.name),...x},f={};s.append(el('h2','','Bilgileri düzenle'));
-for(const[k,l]of[['title','Film adı'],['year','Yıl'],['show','Dizi adı (film ise boş)'],['season','Sezon'],['ep','Bölüm']]){const i=el('input');i.placeholder=l;i.setAttribute('aria-label',l);i.value=p[k]||(k==='title'&&!p.show?x.name:'');f[k]=i;s.append(i)}
-s.append(btn('Kaydet',()=>{const show=f.show.value.trim();Object.assign(x,{show,kind:show?'series':'movie',title:f.title.value.trim(),year:f.year.value,season:+f.season.value||1,ep:+f.ep.value||1});x.name=show?code(x):x.title||x.name;put(x);s.close()},'on'),btn('Vazgeç',()=>s.close()))}
-async function posters(x){const s=open_(),g=el('div','frames'),note=el('p','meta','Kareler hazırlanıyor…');s.append(el('h2','','Kapak seç'),note,g,btn('Görsel yükle',()=>{editing=x;s.close();$('cover').click()}),btn('Kapat',()=>s.close()));
-const f=await req(store('files').get(x.id));for(const at of[.1,.3,.5,.7]){if(!s.open||!g.isConnected)return;const{poster}=await probe(f,at);if(poster){const b=btn('',()=>{x.poster=poster;put(x);s.close()}),i=el('img');i.src=poster;b.append(i);g.append(b)}}
+const plain=detail;detail=(x,eps)=>{plain(x,eps);const s=$('sheet'),a=el('div','vyra-sheet__actions');
+s.append(el('p','vyra-sheet__body',[GB(x.size||0),x.w?x.w+'×'+x.h:x.res,x.orig?.split('.').pop().toUpperCase()].filter(Boolean).join('   ')),a);
+a.append(sb('Düzenle',()=>edit(x),'secondary'),sb('Kapak',()=>posters(x),'secondary'),sArm('Sil',async()=>{try{await both((fs,ms)=>{fs.delete(x.id);ms.delete(x.id)});s.close();draw()}catch{a.append(el('p','vyra-sheet__body','Silinemedi.'))}}));
+for(const c of cols()){const label=()=>(x.cols?.includes(c.id)?'✓ ':'+ ')+c.name,b=sb(label(),()=>{x.cols=x.cols?.includes(c.id)?x.cols.filter(i=>i!==c.id):[...x.cols||[],c.id];b.className='vyra-btn vyra-btn--'+(x.cols?.includes(c.id)?'primary':'secondary');b.textContent=label();put(x)},x.cols?.includes(c.id)?'primary':'secondary');a.append(b)}};
+function edit(x){const s=open_(),p={...smart(x.name),...x},f={};s.append(el('h2','vyra-sheet__title','Bilgileri düzenle'));
+for(const[k,l]of[['title','Film adı'],['year','Yıl'],['show','Dizi adı (film ise boş)'],['season','Sezon'],['ep','Bölüm']]){const i=el('input','vyra-input');i.type='text';if(k==='year'||k==='season'||k==='ep')i.inputMode='numeric';i.setAttribute('aria-label',l);i.value=p[k]||(k==='title'&&!p.show?x.name:'');const w=el('label','vyra-field');w.append(el('span','vyra-field__label',l),i);f[k]=i;s.append(w)}
+s.append(sActions(sb('Kaydet',()=>{const show=f.show.value.trim();Object.assign(x,{show,kind:show?'series':'movie',title:f.title.value.trim(),year:f.year.value,season:+f.season.value||1,ep:+f.ep.value||1});x.name=show?code(x):x.title||x.name;put(x);s.close()},'primary'),sb('Vazgeç',()=>s.close(),'tertiary')))}
+async function posters(x){const s=open_(),g=el('div','vyra-frame-grid'),note=el('p','vyra-sheet__body','Kareler hazırlanıyor…');s.append(el('h2','vyra-sheet__title','Kapak seç'),note,g,sActions(sb('Görsel yükle',()=>{editing=x;s.close();$('cover').click()},'secondary'),sb('Kapat',()=>s.close(),'tertiary')));
+const f=await req(store('files').get(x.id));let n=0;for(const at of[.1,.3,.5,.7]){if(!s.open||!g.isConnected)return;const{poster}=await probe(f,at);if(poster){n++;const b=el('button','vyra-frame');b.type='button';b.setAttribute('aria-label','Kapak karesi '+n);b.onclick=()=>{x.poster=poster;put(x);s.close()};const i=el('img');i.alt='';i.src=poster;b.append(i);g.append(b)}}
 note.textContent=g.children.length?'Bir kareye dokun.':'Bu videodan kare alınamadı. Görsel yükleyebilirsin.'}
-function manage(){const s=open_(),list=cols(),save=l=>{localStorage.vyraCols=JSON.stringify(l);draw();manage()},n=el('input');n.placeholder='Yeni koleksiyon adı';
-s.append(el('h2','','Koleksiyonlar'),n,btn('Oluştur',()=>{if(n.value.trim())save([...list,{id:'c'+Date.now(),name:n.value.trim()}])},'on'));
-for(const c of list){const i=el('input');i.value=c.name;i.onchange=()=>{c.name=i.value.trim()||c.name;save(list)};s.append(i,arm('Koleksiyonu sil',()=>{if(filter===c.id)filter='All';save(list.filter(y=>y!==c))}))}
-s.append(btn('Kapat',()=>s.close()))}
+function manage(){const s=open_(),list=cols(),save=l=>{localStorage.vyraCols=JSON.stringify(l);draw();manage()},n=el('input','vyra-input');n.type='text';n.setAttribute('aria-label','Yeni koleksiyon adı');const nf=el('label','vyra-field');nf.append(el('span','vyra-field__label','Yeni koleksiyon adı'),n),row=el('div','vyra-sheet__row');row.append(nf,sb('Oluştur',()=>{if(n.value.trim())save([...list,{id:'c'+Date.now(),name:n.value.trim()}])},'primary'));
+s.append(el('h2','vyra-sheet__title','Koleksiyonlar'),row);
+const box=el('div','vyra-sheet__list');for(const c of list){const i=el('input','vyra-input');i.type='text';i.setAttribute('aria-label','Koleksiyon adı');i.value=c.name;i.onchange=()=>{c.name=i.value.trim()||c.name;save(list)};const w=el('label','vyra-field'),item=el('div','vyra-sheet__item');w.append(i);item.append(w,sArm('Koleksiyonu sil',()=>{if(filter===c.id)filter='All';save(list.filter(y=>y!==c))}));box.append(item)}
+s.append(box,sActions(sb('Kapat',()=>s.close(),'tertiary')))}
 $('cols').onclick=manage;$('lq').oninput=draw;$('sort').onchange=draw;
 $('view').onclick=()=>{localStorage.vyraView=$('lib').className==='grid'?'list':'grid';draw()};
 $('persist').onclick=async()=>{$('status').textContent=await navigator.storage?.persist?.()?'Kalıcı depolama açık.':'Tarayıcı kalıcı depolama izni vermedi veya desteklemiyor.'};
@@ -351,7 +355,7 @@ const i=el('input');i.type='file';i.accept='video/*,.mkv';i.hidden=true;const l=
 i.onchange=async()=>{const f=i.files[0];if(!f||!f.size)return;try{await relink(x,f);clear();openLocal(x)}catch(e){note.textContent='Kaydedilemedi: '+(e?.name||'depolama hatası')}};
 const diag=el('p','meta','Tanı: kontrol ediliyor…');(async()=>{try{const k=await req(store('files').getAllKeys()),f=await req(store('files').get(x.id)),ps=await navigator.storage?.persisted?.();diag.textContent=`Tanı: kayıt ${f?'var ('+GB(f.size)+')':'yok'} · depoda ${k.length} dosya · kalıcı depolama ${ps?'açık':'kapalı'} · adres ${location.protocol}//${location.host||'(dosya)'}`}catch(e){diag.textContent='Tanı: '+(e?.name||e)}})();
 over(el('h3','','Video dosyası bu cihazda bulunamadı'),el('p','','Tarayıcı bu videoyu depolamadan silmiş olabilir. Aynı dosyayı seçersen favorin ve izleme konumun korunur. Birden fazla kayıp dosyayı Kütüphane ekranından topluca bağlayabilirsin.'),note,l,diag);$('player').classList.add('lost')}
-function cwTools(c,x){const menu=()=>{const d=open_(),set=async o=>{Object.assign(x,o);d.close();await put(x)};d.append(el('h2','',x.name),btn('Detayları aç',()=>{d.close();detail(x)}),btn('İzlendi olarak işaretle',()=>set({watched:true,pos:0})),btn('Devam listesinden kaldır',()=>set({hide:true})),btn('Kapat',()=>d.close()))};
+function cwTools(c,x){const menu=()=>{const d=open_(),set=async o=>{Object.assign(x,o);d.close();await put(x)};d.append(el('h2','vyra-sheet__title',x.name),sActions(sb('Detayları aç',()=>{d.close();detail(x)},'secondary'),sb('İzlendi olarak işaretle',()=>set({watched:true,pos:0}),'secondary'),sb('Devam listesinden kaldır',()=>set({hide:true}),'secondary'),sb('Kapat',()=>d.close(),'tertiary')))};
 const a=el('div','acts');a.append(btn('Devam et',()=>play(x)),btn('⋯',menu));c.append(a);let t;const art=c.firstChild,stop=()=>clearTimeout(t),tap=art.onclick;let long=false;
 art.onpointerdown=()=>{long=false;t=setTimeout(()=>{long=true;menu()},500)};art.onpointerup=art.onpointerleave=art.onpointercancel=stop;art.onclick=e=>{if(!long)tap(e)}}
 apply();

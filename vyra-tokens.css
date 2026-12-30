@@ -1,0 +1,111 @@
+/* ============================================================
+   VYRA Design System 2.0 — Etkin token'lar
+   Her token en az bir bileşende kullanılır. Yeni ekran taşınırken
+   gereken token buraya eklenir. Bileşenler: vyra-components.css
+   ============================================================ */
+
+:root {
+  color-scheme: dark;
+
+  /* ---------- Obsidyen yüzeyler ---------- */
+  --v-surface-1: #171b25;
+  --v-surface-2: #1e2330;
+
+  /* ---------- Metin hiyerarşisi ---------- */
+  --v-text-1: #f5f5f7;
+  --v-text-2: rgb(245 245 247 / .72);
+  --v-text-3: rgb(245 245 247 / .54);
+
+  /* ---------- Marka ve anlam renkleri ---------- */
+  --v-accent: #e50914;
+  --v-accent-hi: #ff3340;
+  --v-accent-soft: rgb(229 9 20 / .16);
+  --v-on-accent: #ffffff;
+  --v-danger-text: #ff8a84;
+  --v-danger-soft: rgb(255 69 58 / .14);
+
+  /* ---------- Cam yüzeyler ---------- */
+  --v-glass-card: rgb(255 255 255 / .055);
+  --v-glass-border: rgb(255 255 255 / .14);
+  --v-glass-border-hi: rgb(255 255 255 / .24);
+  --v-glass-edge: inset 0 1px 0 rgb(255 255 255 / .18), inset 0 0 0 .5px rgb(255 255 255 / .08);
+  --v-scrim: rgb(2 3 6 / .66);
+
+  /* ---------- Bulanıklık: mobilde en fazla 28px ---------- */
+  --v-blur-float: blur(28px) saturate(160%);
+
+  /* ---------- Gölge ---------- */
+  --v-shadow-3: 0 32px 80px -28px rgb(0 0 0 / .85);
+  --v-shadow-accent: 0 12px 28px -12px rgb(229 9 20 / .55);
+
+  /* ---------- Yarıçap ---------- */
+  --v-radius-sm: 12px;
+  --v-radius-md: 16px;
+  --v-radius-xl: 28px;
+  --v-radius-pill: 999px;
+
+  /* ---------- Aralık: 4px taban ---------- */
+  --v-space-1: 4px;
+  --v-space-2: 8px;
+  --v-space-3: 12px;
+  --v-space-4: 16px;
+  --v-space-5: 20px;
+
+  /* ---------- Dokunma ve kontrol boyutları ---------- */
+  --v-touch-min: 44px;
+  --v-touch-action: 50px;
+  --v-field-height: 52px;
+
+  /* ---------- Güvenli alan ---------- */
+  --v-safe-top: env(safe-area-inset-top, 0px);
+  --v-safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* ---------- Tipografi: sistem yazı tipi, ek font yok ---------- */
+  --v-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", sans-serif;
+  --v-text-title-3: 600 18px/1.3 var(--v-font-sans);
+  --v-text-body: 400 15px/1.47 var(--v-font-sans);
+  --v-text-subhead: 500 13px/1.4 var(--v-font-sans);
+
+  /* ---------- Hareket ---------- */
+  --v-duration-1: 120ms;
+  --v-duration-2: 180ms;
+  --v-duration-3: 280ms;
+  --v-duration-4: 420ms;
+  --v-ease-standard: cubic-bezier(.2, .8, .2, 1);
+  --v-ease-out: cubic-bezier(.22, 1, .36, 1);
+  --v-press-scale: .97;
+
+  /* ---------- Odak ---------- */
+  --v-focus-ring: #f5f5f7;
+}
+
+/* Hareket azaltma: süreler sıfıra yaklaşır, basma küçülmesi kapanır. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --v-duration-1: 1ms;
+    --v-duration-2: 1ms;
+    --v-duration-3: 1ms;
+    --v-duration-4: 1ms;
+    --v-press-scale: 1;
+  }
+}
+
+html.calm {
+  --v-duration-1: 1ms;
+  --v-duration-2: 1ms;
+  --v-duration-3: 1ms;
+  --v-duration-4: 1ms;
+  --v-press-scale: 1;
+}
+
+/* Hafif mod: canlı bulanıklık kapanır. */
+html.lite {
+  --v-blur-float: none;
+}
+
+/* Blur desteklenmiyorsa bulanıklık kapanır; yüzeyler yarı opak kalır. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --v-blur-float: none;
+  }
+}
