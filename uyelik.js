@@ -575,9 +575,12 @@ requestAnimationFrame(()=>applyFrame(document.getElementById('profileBtn'),local
 
 window.vyraWatchHistory=async()=>{if(!ref)return null;try{await loadCloud()}catch(e){if(!Object.keys(readPending()).length)throw e}return mergedHistory()};
 window.vyraClearWatchHistory=async()=>{if(!ref)return false;await updateDoc(ref,{watchHistory:[]});cloudHist=[];inflight={};activeWatchEntry=null;writePending({});return true};
+let epGuard=0;
 window.addEventListener('message',event=>{
  const frame=document.getElementById('bingeFrame');if(!frame||event.source!==frame.contentWindow||!event.data||event.data.source!=='bingeapi_player'||!activeWatchEntry||activeWatchEntry.opening)return;
  const kind=event.data.event,info=Number(event.data.info);
+ /* yeni bölüm açıldıktan hemen sonra eski oynatıcıdan gelen mesajlar yok sayılır */
+ if(Date.now()<epGuard&&kind!=='duration')return;
  if(kind==='time'&&Number.isFinite(info)&&info>=5){
   activeWatchEntry={...activeWatchEntry,position:info,duration:Number(window.vyraPlayerDuration)||activeWatchEntry.duration||0};
   if(Date.now()-lastLocal>=5000)saveLocal();
@@ -587,7 +590,7 @@ window.addEventListener('message',event=>{
  if(kind==='pause'){saveLocal();const wait=300000-(Date.now()-lastFlush);if(wait<=0)flushHistory();else{clearTimeout(flushTimer);flushTimer=setTimeout(flushHistory,wait)}}
  if(kind==='ended'){activeWatchEntry=vyDone(activeWatchEntry);commitHistory();activeWatchEntry=null;}
 });
-window.addEventListener('vyra-episode-done',()=>{if(!activeWatchEntry||activeWatchEntry.opening)return;activeWatchEntry=vyDone(activeWatchEntry);saveLocal();activeWatchEntry=null});
+window.addEventListener('vyra-episode-done',()=>{if(!activeWatchEntry||activeWatchEntry.opening)return;epGuard=Date.now()+4000;activeWatchEntry=vyDone(activeWatchEntry);commitHistory();activeWatchEntry=null});
 document.getElementById('bingePlayer')?.addEventListener('close',()=>{commitHistory();activeWatchEntry=null});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')commitHistory()});
 window.addEventListener('pagehide',commitHistory);

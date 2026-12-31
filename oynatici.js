@@ -334,7 +334,7 @@ const n=has?btn('Sonraki bölümü oynat',go,'g'):'';over(el('h3','','Bölüm bi
 if(has&&pref.auto&&!$('nextcard')?.dataset.off){let left=pref.count;const show=()=>n.textContent=`Sonraki bölüm ${left} sn`;show();resumeTick=()=>{clearInterval(tick);tick=setInterval(()=>{if(--left<1)go();else show()},1000)};resumeTick()}});
 v.addEventListener('play',clear);v.addEventListener('loadstart',clear);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInterval(tick);else resumeTick?.()});
 {const c=el('div','g'),go2=el('button','nc-go'),x=el('button','nc-x'),sm=el('small'),b2=el('b','','Sonraki bölüm');
-c.id='nextcard';c.hidden=true;go2.append(b2,sm);x.ariaLabel=x.title='Vazgeç';x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';c.append(go2,x);$('player').append(c);
+c.id='nextcard';c.hidden=true;go2.append(b2,sm);x.ariaLabel=x.title='İptal';x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';c.append(go2,x);$('player').append(c);
 const hide=()=>{c.hidden=true},reset=()=>{hide();delete c.dataset.shown;delete c.dataset.off};
 go2.onclick=()=>{hide();$('next').click()};x.onclick=()=>{c.dataset.off='1';hide()};
 v.addEventListener('timeupdate',()=>{const d=v.duration,x0=cur;

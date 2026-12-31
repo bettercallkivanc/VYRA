@@ -17,7 +17,7 @@ fix();addEventListener('resize',fix)})();</script>
 /* Otomatik sonraki bölüm (BingeAPI oynatıcısı). Ayarlar > Oynatma'daki "Otomatik sonraki bölüm" ve "geri sayım" ile yönetilir. */
 (function(){
   var KEY='116db2691a05669df4a75a777b0d976e';
-  var impl=null,cur=null,next=null,shown=false,ending=false,cancelled=false,timer=null,card=null,seasons=window.__vyraSeasons=window.__vyraSeasons||{};
+  var impl=null,cur=null,next=null,shown=false,ending=false,cancelled=false,timer=null,card=null,guard=0,seasons=window.__vyraSeasons=window.__vyraSeasons||{};
   var $=function(id){return document.getElementById(id)};
   function prefs(){var p={};try{p=JSON.parse(localStorage.vyraPrefs||'{}')}catch(e){}return{auto:p.auto!==false,count:Math.max(3,Number(p.count)||10)}}
   /* openBinge'i yakala: hangi dizi/sezon/bölüm açık, bilelim */
@@ -25,16 +25,34 @@ fix();addEventListener('resize',fix)})();</script>
     get:function(){var f=impl;return f&&function(item,s,e){if(item&&item.id){cur={item:item,season:Math.max(1,Number(s)||1),episode:Math.max(1,Number(e)||1)};reset();resolveNext()}return f.apply(this,arguments)}},
     set:function(f){impl=f}});
   function reset(){clearInterval(timer);timer=null;shown=false;ending=false;cancelled=false;next=null;if(card)card.hidden=true}
+  /* TMDB: 8 saniye zaman aşımı, bir kez tekrar deneme */
+  function getJSON(url){
+    function once(){var ctrl=typeof AbortController!=='undefined'?new AbortController():null,tm=ctrl?setTimeout(function(){ctrl.abort()},8000):0;
+      return fetch(url,ctrl?{signal:ctrl.signal}:{}).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).catch(function(e){clearTimeout(tm);throw e})}
+    return once().catch(function(){return new Promise(function(r){setTimeout(r,700)}).then(once)});
+  }
   function resolveNext(){
-    var c=cur;if(!c||c.item.type!=='series'||!/^\d+$/.test(String(c.item.id)))return;
+    var c=cur;if(!c||c.item.type!=='series'||!/^\d+$/.test(String(c.item.id))){next=null;return}
     var id=String(c.item.id);
-    var done=function(list){if(cur!==c)return;var s=c.season,e=c.episode,row=list.filter(function(x){return x.season_number===s})[0];
-      if(row&&e<row.episode_count){next={s:s,e:e+1};return}
-      var later=list.filter(function(x){return x.season_number>s&&x.episode_count>0}).sort(function(a,b){return a.season_number-b.season_number})[0];
-      next=later?{s:later.season_number,e:1}:null};
-    if(seasons[id]){done(seasons[id]);return}
-    fetch('https://api.themoviedb.org/3/tv/'+id+'?api_key='+KEY).then(function(r){return r.ok?r.json():null}).then(function(d){
-      if(d&&Array.isArray(d.seasons)){seasons[id]=d.seasons.filter(function(x){return x.season_number>0});done(seasons[id])}}).catch(function(){});
+    var done=function(list,last){
+      if(cur!==c)return;
+      var s=c.season,e=c.episode,row=list.filter(function(x){return x.season_number===s})[0],n=null;
+      if(row&&e<row.episode_count)n={s:s,e:e+1};
+      else{var later=list.filter(function(x){return x.season_number>s&&x.episode_count>0}).sort(function(a,b){return a.season_number-b.season_number})[0];if(later)n={s:later.season_number,e:1}}
+      /* yayınlanmamış bölüm ya da yeni bölüm yoksa kart gösterilmez */
+      if(!n||!last||n.s>last.season_number||(n.s===last.season_number&&n.e>(last.episode_number||0))){next=null;return}
+      next=n;
+      /* bölüm adı TMDB'den gelir; gelmezse yalnızca sezon/bölüm kalır */
+      getJSON('https://api.themoviedb.org/3/tv/'+id+'/season/'+n.s+'/episode/'+n.e+'?api_key='+KEY+'&language=tr-TR').then(function(ep){
+        if(cur!==c||next!==n||!ep||!ep.name)return;n.name=ep.name;if(card&&!card.hidden)setLabel();
+      }).catch(function(){});
+    };
+    if(seasons[id]){done(seasons[id].list,seasons[id].last);return}
+    getJSON('https://api.themoviedb.org/3/tv/'+id+'?api_key='+KEY+'&language=tr-TR').then(function(d){
+      if(!d||!Array.isArray(d.seasons))return;
+      var list=d.seasons.filter(function(x){return x.season_number>0}),last=d.last_episode_to_air||null;
+      seasons[id]={list:list,last:last};if(cur===c)done(list,last);
+    }).catch(function(){});
   }
   function build(){
     if(card)return card;var host=document.querySelector('#bingePlayer .bp-frame');if(!host)return null;
@@ -44,11 +62,15 @@ fix();addEventListener('resize',fix)})();</script>
     card.querySelector('.vn-x').onclick=function(){cancelled=true;clearInterval(timer);timer=null;card.hidden=true};
     host.appendChild(card);return card;
   }
-  function label(){return 'Sezon '+next.s+' · Bölüm '+next.e}
-  function show(){var c=build();if(!c||!next)return;shown=true;c.querySelector('b').textContent=label();c.classList.remove('count');c.hidden=false}
+  function label(){return 'Sezon '+next.s+' · Bölüm '+next.e+(next.name?' · '+next.name:'')}
+  function setLabel(){if(card)card.querySelector('b').textContent=label()}
+  function show(){var c=build();if(!c||!next)return;shown=true;setLabel();c.classList.remove('count');c.hidden=false}
   function go(){
     if(!next||!cur)return;var n=next,item=Object.assign({},cur.item,{position:0,duration:0});
     clearInterval(timer);timer=null;if(card)card.hidden=true;
+    /* eski oynatıcıdan gecikmeli mesajlar yeni bölüme karışmasın */
+    guard=Date.now()+4000;
+    /* önce biten bölümün geçmişi kapatılır ve gönderilir, sonra yenisi açılır */
     window.dispatchEvent(new Event('vyra-episode-done'));
     /* Logo introsu her bölümde tekrar oynamasın */
     var old=localStorage.vyraIntro;localStorage.vyraIntro='0';
@@ -62,6 +84,7 @@ fix();addEventListener('resize',fix)})();</script>
   }
   window.addEventListener('message',function(ev){
     var f=$('bingeFrame');if(!f||ev.source!==f.contentWindow||!ev.data||ev.data.source!=='bingeapi_player')return;
+    if(Date.now()<guard)return;
     var k=ev.data.event,v=Number(ev.data.info);
     if(!prefs().auto||!cur||cur.item.type!=='series')return;
     if(k==='duration'&&v>0)cur.dur=v;
@@ -260,7 +283,7 @@ window.vyraUnlimitedWelcome=(done,o)=>{
  return ov;
 };
 </script>
-<script>{const BUILD=83;window.VYRA_BUILD=BUILD}</script>
+<script>{const BUILD=84;window.VYRA_BUILD=BUILD}</script>
 <script type="module" src="./uyelik.js"></script>
 <div class="ambient" aria-hidden="true"></div>
 <div id="splash"><div class="mark"><img alt="VYRA"><i></i></div></div>
@@ -562,7 +585,7 @@ addEventListener('keydown',e=>{
 })();
 </script>
 
-<script type="application/json" id="vyra-notes">{"name": "Dokunma", "tag": "Kartlar dokununca canlanıyor.", "date": "31 Aralık 2026", "items": [{"i": "spark", "t": "Kart basma hissi.", "d": "Poster, bölüm ve raf kartlarına dokununca hafifçe küçülür ve ince bir ışık halkası belirir. Kaydırırken tetiklenmez."}, {"i": "focus", "t": "Az hareket.", "d": "Hareketi azalt açıksa kartlar küçülmez; yalnızca ışık halkası görünür."}]}</script>
+<script type="application/json" id="vyra-notes">{"name": "Sıradaki bölüm", "tag": "Sıradaki bölüm artık daha akıllı.", "date": "31 Aralık 2026", "items": [{"i": "spark", "t": "Bölüm adı kartta.", "d": "Sıradaki bölüm kartında sezon ve bölümün yanında bölümün adı da görünür."}, {"i": "focus", "t": "Yayınlanmamış bölüm gösterilmez.", "d": "Dizi sona erdiyse ya da sıradaki bölüm henüz yayınlanmadıysa kart çıkmaz."}, {"i": "bolt", "t": "Geçmiş doğru kaydedilir.", "d": "Bölüm bitince eski bölüm tamamlandı olarak kaydedilir, ardından yenisi açılır. Yerel oynatıcıdaki düğme artık İptal."}]}</script>
 <script>
 /* GitHub'daki index.html, açık olandan yeniyse bunu dosyanın Last-Modified tarihinden anlar */
 {
@@ -804,7 +827,7 @@ html.calm .vx-sk *,html.calm .vx-sk-hero{animation:none}
 (()=>{
 /* ---- Her güncellemede yalnızca burayı düzenle (ve BUILD sayısını artır) ----
    Ekran her sürümde YALNIZCA BİR KEZ çıkar: sürüm numarası kaydedilir, aynı sürümde tekrar açılınca görünmez. */
-const NOTES={"name": "Dokunma", "tag": "Kartlar dokununca canlanıyor.", "date": "31 Aralık 2026", "items": [{"i": "spark", "t": "Kart basma hissi.", "d": "Poster, bölüm ve raf kartlarına dokununca hafifçe küçülür ve ince bir ışık halkası belirir. Kaydırırken tetiklenmez."}, {"i": "focus", "t": "Az hareket.", "d": "Hareketi azalt açıksa kartlar küçülmez; yalnızca ışık halkası görünür."}]};
+const NOTES={"name": "Sıradaki bölüm", "tag": "Sıradaki bölüm artık daha akıllı.", "date": "31 Aralık 2026", "items": [{"i": "spark", "t": "Bölüm adı kartta.", "d": "Sıradaki bölüm kartında sezon ve bölümün yanında bölümün adı da görünür."}, {"i": "focus", "t": "Yayınlanmamış bölüm gösterilmez.", "d": "Dizi sona erdiyse ya da sıradaki bölüm henüz yayınlanmadıysa kart çıkmaz."}, {"i": "bolt", "t": "Geçmiş doğru kaydedilir.", "d": "Bölüm bitince eski bölüm tamamlandı olarak kaydedilir, ardından yenisi açılır. Yerel oynatıcıdaki düğme artık İptal."}]};
 const P={
  drop:'<path d="M12 3.5c3.6 4.2 6 7 6 10.2a6 6 0 11-12 0c0-3.2 2.4-6 6-10.2z"/>',
  bolt:'<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
@@ -815,7 +838,7 @@ const P={
 };
 const svg=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||P.focus)+'</svg>';
 /* Notlar sürümü: yalnızca yeni güncelleme notu yazdığında değiştir (BUILD'den bağımsız; küçük düzeltmelerde not ekranı tekrar çıkmaz). */
-const SEEN='vyra-notes-seen',ver=()=>'63';
+const SEEN='vyra-notes-seen',ver=()=>'64';
 const seen=()=>{try{const v=localStorage.getItem(SEEN);if(v!==null)return v}catch{}try{return sessionStorage.getItem(SEEN)}catch{return null}};
 const mark=()=>{const v=ver();if(!v)return;try{localStorage.setItem(SEEN,v)}catch{}try{sessionStorage.setItem(SEEN,v)}catch{}};
 const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
