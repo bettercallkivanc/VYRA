@@ -283,7 +283,7 @@ window.vyraUnlimitedWelcome=(done,o)=>{
  return ov;
 };
 </script>
-<script>{const BUILD=84;window.VYRA_BUILD=BUILD}</script>
+<script>{const BUILD=85;window.VYRA_BUILD=BUILD}</script>
 <script type="module" src="./uyelik.js"></script>
 <div class="ambient" aria-hidden="true"></div>
 <div id="splash"><div class="mark"><img alt="VYRA"><i></i></div></div>
@@ -398,7 +398,7 @@ function recentList(list,title='Son İzlenenler'){
 let wTurn=0;
 async function drawWatching(){
  const my=++wTurn;
- if(!W.dataset.ok){W.textContent='';W.append(el('p','meta','Geçmişin yükleniyor…'))}
+ if(!W.dataset.ok){W.textContent='';const sk=el('div','vx-sk wsk');sk.setAttribute('aria-busy','true');sk.setAttribute('aria-label','İzleme geçmişi yükleniyor');const cw=el('div','vx-sk-cw');cw.append(el('i'),el('i'),el('i'));sk.append(el('div','vx-sk-h'),cw,el('div','vx-sk-h'));for(let n=0;n<2;n++){const w=el('div','vx-sk-w'),d=el('div');d.append(el('b'),el('small'));w.append(el('i'),d);sk.append(w)}W.append(sk)}
  let list;try{list=await window.vyraWatchHistory?.()}catch{list=undefined}
  if(my!==wTurn)return;
  W.dataset.ok='1';W.textContent='';
@@ -585,7 +585,7 @@ addEventListener('keydown',e=>{
 })();
 </script>
 
-<script type="application/json" id="vyra-notes">{"name": "Sıradaki bölüm", "tag": "Sıradaki bölüm artık daha akıllı.", "date": "31 Aralık 2026", "items": [{"i": "spark", "t": "Bölüm adı kartta.", "d": "Sıradaki bölüm kartında sezon ve bölümün yanında bölümün adı da görünür."}, {"i": "focus", "t": "Yayınlanmamış bölüm gösterilmez.", "d": "Dizi sona erdiyse ya da sıradaki bölüm henüz yayınlanmadıysa kart çıkmaz."}, {"i": "bolt", "t": "Geçmiş doğru kaydedilir.", "d": "Bölüm bitince eski bölüm tamamlandı olarak kaydedilir, ardından yenisi açılır. Yerel oynatıcıdaki düğme artık İptal."}]}</script>
+<script type="application/json" id="vyra-notes">{"name": "Yükleniyor", "tag": "Yüklenirken artık kart şekilleri var.", "date": "31 Aralık 2026", "items": [{"i": "spark", "t": "İskelet ekran.", "d": "Ana sayfa, platform, bölüm listesi, İzleme ve Keşfet yüklenirken boş alan yerine kart şeklinde hafif parlayan yer tutucular görünür."}, {"i": "focus", "t": "Sayfa zıplamaz.", "d": "Yer tutucular gerçek kartlarla aynı ölçüde olduğu için içerik gelince düzen kaymaz."}, {"i": "bolt", "t": "Hata durumu.", "d": "Yükleme başarısız olursa yer tutucular kalkar ve Yeniden dene düğmesi çıkar."}]}</script>
 <script>
 /* GitHub'daki index.html, açık olandan yeniyse bunu dosyanın Last-Modified tarihinden anlar */
 {
@@ -686,16 +686,44 @@ addEventListener('load',()=>setTimeout(()=>{
 </script>
 
 <style id="vyra-polish">
-/* iskelet yükleme */
-#home .vx-sk{padding:8px 0 20px}
-.vx-sk-hero{height:min(52vh,440px);margin:0 16px 26px;border-radius:18px}
-.vx-sk-h{height:16px;width:38%;margin:0 16px 12px;border-radius:6px}
-.vx-sk-row{display:flex;gap:10px;padding:0 16px;margin-bottom:26px;overflow:hidden}
-.vx-sk-row i{display:block;flex:0 0 104px;aspect-ratio:2/3;border-radius:10px}
-.vx-sk-hero,.vx-sk-h,.vx-sk-row i{background:linear-gradient(100deg,#ffffff08 30%,#ffffff17 50%,#ffffff08 70%) #14151c;background-size:220% 100%;animation:vx-shim 1.4s linear infinite}
+/* iskelet yükleme: yer tutucular gerçek kartlarla aynı ölçüde */
+.vx-sk-hero,.vx-sk-h,.vx-sk-row i,.vx-sk-t,.vx-sk-chips,.vx-sk-d,.vx-sk-seg,.vx-sk-btns i,.vx-epsk i,.vx-epsk b,.vx-epsk small,.vx-sk-w i,.vx-sk-w b,.vx-sk-w small,.vx-sk-cw i,.cgrid .ob-sk{background:linear-gradient(100deg,#ffffff08 30%,#ffffff17 50%,#ffffff08 70%) #14151c;background-size:220% 100%;animation:vx-shim 1.4s linear infinite}
 @keyframes vx-shim{from{background-position:120% 0}to{background-position:-120% 0}}
-html.calm .vx-sk *,html.calm .vx-sk-hero{animation:none}
-@media(prefers-reduced-motion:reduce){.vx-sk *,.vx-sk-hero{animation:none}}
+.vx-sk-row{display:flex;gap:6px;padding:0 16px;margin-bottom:22px;overflow:hidden}
+.vx-sk-h{height:17px;width:34%;margin:0 16px 10px;border-radius:6px}
+.vx-sk-hero{width:100%;aspect-ratio:2/3;max-height:66svh;border-radius:0;margin:0 0 14px;-webkit-mask:linear-gradient(#000 80%,#0000);mask:linear-gradient(#000 80%,#0000)}
+@media(min-width:700px){.vx-sk-hero{aspect-ratio:16/9}}
+#home .vx-sk{padding:0 0 20px}
+#home .vx-sk-row i{display:block;flex:0 0 44vw;max-width:260px;aspect-ratio:16/9;border-radius:6px}
+.vx-sk-info{padding:0 16px 22px;display:flex;flex-direction:column;gap:10px}
+.vx-sk-t{height:24px;width:62%;border-radius:7px}
+.vx-sk-chips{height:14px;width:38%;border-radius:7px}
+.vx-sk-d{height:11px;width:92%;border-radius:5px}
+.vx-sk-d.s{width:64%}
+.vx-sk-btns{display:flex;gap:8px;margin-top:4px}
+.vx-sk-btns i{display:block;flex:1;height:44px;border-radius:10px}
+.vx-sk-btns i:first-child{flex:0 0 42%}
+/* platform sayfası */
+.vx-sk-seg{height:38px;width:72%;border-radius:999px;margin:14px 0 6px}
+#platform .vx-sk-row i{display:block;flex:0 0 clamp(94px,27vw,124px);aspect-ratio:2/3;border-radius:14px}
+/* bölüm listesi */
+#cat .vx-epsk i{display:block;width:112px;aspect-ratio:16/9;border-radius:8px;flex:none}
+#cat .vx-epsk b{display:block;height:13px;width:68%;border-radius:4px;margin:6px 0 9px}
+#cat .vx-epsk small{display:block;height:10px;width:36%;border-radius:4px}
+/* İzleme sekmesi */
+.wsk .vx-sk-cw{display:flex;gap:10px;padding:0 16px;margin-bottom:18px;overflow:hidden}
+.wsk .vx-sk-cw i{display:block;border-radius:12px;height:min(200px,49vw);flex:none}
+.wsk .vx-sk-cw i:first-child{width:calc(min(200px,49vw)*1.55)}
+.wsk .vx-sk-cw i:nth-child(2),.wsk .vx-sk-cw i:nth-child(3){width:calc(min(200px,49vw)*.667)}
+.wsk .vx-sk-w{display:flex;align-items:center;gap:12px;padding:10px;border-radius:22px;margin:10px 0}
+.wsk .vx-sk-w i{display:block;width:64px;aspect-ratio:2/3;border-radius:14px;flex:none}
+.wsk .vx-sk-w div{flex:1;display:flex;flex-direction:column;gap:8px}
+.wsk .vx-sk-w b{display:block;height:13px;width:58%;border-radius:4px}
+.wsk .vx-sk-w small{display:block;height:10px;width:36%;border-radius:4px}
+/* Tümü penceresi: devamı yüklenirken */
+.cgrid .ob-sk{display:block;aspect-ratio:2/3;border-radius:14px}
+html.calm .vx-sk *,html.calm .vx-sk-hero,html.calm .vx-sk *::before,html.calm .vx-sk *::after,html.calm .cgrid .ob-sk{animation:none}
+@media(prefers-reduced-motion:reduce){.vx-sk *,.vx-sk-hero,.vx-sk *::before,.vx-sk *::after,.cgrid .ob-sk{animation:none}}
 /* görseller yüklendikçe yumuşakça belirir */
 .crail .cp img,.hs img,.vx-art img,#found .cp img{transition:opacity .35s ease}
 .crail .cp img:not(.ld),.hs img:not(.ld),.vx-art img:not(.ld),#found .cp img:not(.ld){opacity:0}
@@ -827,7 +855,7 @@ html.calm .vx-sk *,html.calm .vx-sk-hero{animation:none}
 (()=>{
 /* ---- Her güncellemede yalnızca burayı düzenle (ve BUILD sayısını artır) ----
    Ekran her sürümde YALNIZCA BİR KEZ çıkar: sürüm numarası kaydedilir, aynı sürümde tekrar açılınca görünmez. */
-const NOTES={"name": "Sıradaki bölüm", "tag": "Sıradaki bölüm artık daha akıllı.", "date": "31 Aralık 2026", "items": [{"i": "spark", "t": "Bölüm adı kartta.", "d": "Sıradaki bölüm kartında sezon ve bölümün yanında bölümün adı da görünür."}, {"i": "focus", "t": "Yayınlanmamış bölüm gösterilmez.", "d": "Dizi sona erdiyse ya da sıradaki bölüm henüz yayınlanmadıysa kart çıkmaz."}, {"i": "bolt", "t": "Geçmiş doğru kaydedilir.", "d": "Bölüm bitince eski bölüm tamamlandı olarak kaydedilir, ardından yenisi açılır. Yerel oynatıcıdaki düğme artık İptal."}]};
+const NOTES={"name": "Yükleniyor", "tag": "Yüklenirken artık kart şekilleri var.", "date": "31 Aralık 2026", "items": [{"i": "spark", "t": "İskelet ekran.", "d": "Ana sayfa, platform, bölüm listesi, İzleme ve Keşfet yüklenirken boş alan yerine kart şeklinde hafif parlayan yer tutucular görünür."}, {"i": "focus", "t": "Sayfa zıplamaz.", "d": "Yer tutucular gerçek kartlarla aynı ölçüde olduğu için içerik gelince düzen kaymaz."}, {"i": "bolt", "t": "Hata durumu.", "d": "Yükleme başarısız olursa yer tutucular kalkar ve Yeniden dene düğmesi çıkar."}]};
 const P={
  drop:'<path d="M12 3.5c3.6 4.2 6 7 6 10.2a6 6 0 11-12 0c0-3.2 2.4-6 6-10.2z"/>',
  bolt:'<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
@@ -838,7 +866,7 @@ const P={
 };
 const svg=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||P.focus)+'</svg>';
 /* Notlar sürümü: yalnızca yeni güncelleme notu yazdığında değiştir (BUILD'den bağımsız; küçük düzeltmelerde not ekranı tekrar çıkmaz). */
-const SEEN='vyra-notes-seen',ver=()=>'64';
+const SEEN='vyra-notes-seen',ver=()=>'65';
 const seen=()=>{try{const v=localStorage.getItem(SEEN);if(v!==null)return v}catch{}try{return sessionStorage.getItem(SEEN)}catch{return null}};
 const mark=()=>{const v=ver();if(!v)return;try{localStorage.setItem(SEEN,v)}catch{}try{sessionStorage.setItem(SEEN,v)}catch{}};
 const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};

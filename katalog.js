@@ -71,7 +71,7 @@ function pcard(it){const c=el('div','cx'),p=el('div','cp');p.setAttribute('role'
 const rail=(t,items,sub,more)=>{if(!items?.length)return null;const f=document.createDocumentFragment(),sh=el('div','sh'),h=el('h3','',t);sh.append(h);if(more)sh.append(btn('Tümü ›',()=>openAll(t,items,more),'shall'));const car=el('div','crail');for(const i of items.slice(0,20))car.append(pcard(i));if(more){const seen=new Set(items.map(i=>i.k));let page=1,busy=false,empty=0;car.addEventListener('scroll',async()=>{if(busy||empty>2||page>=500||car.scrollLeft+car.clientWidth<car.scrollWidth-600)return;busy=true;try{const next=(await more(page+1)).filter(i=>!seen.has(i.k)&&seen.add(i.k));page++;empty=next.length?0:empty+1;car.append(...next.map(pcard))}catch{}busy=false},{passive:true})}f.append(sh,car);return f};
 function openAll(title,items,more){const d=el('dialog');d.id='all';const head=el('div','allh'),back=btn('‹',()=>d.close(),'allb'),grid=el('div','cgrid'),end=el('p','meta','Yükleniyor…');back.setAttribute('aria-label','Geri');head.append(back,el('h2','',title));
 const seen=new Set(),add=l=>{const n=l.filter(i=>!seen.has(i.k)&&seen.add(i.k));grid.append(...n.map(pcard));return n.length};add(items);d.append(head,grid,end);document.body.append(d);let page=1,busy=false,empty=0;
-const io=new IntersectionObserver(async es=>{if(busy||!es.some(e=>e.isIntersecting))return;busy=true;try{const n=add(await more(page+1));page++;empty=n?0:empty+1;if(empty>2||page>=500){io.disconnect();end.remove()}else{io.unobserve(end);io.observe(end)}}catch{end.textContent='Devamı yüklenemedi. Dokunup tekrar dene.';end.onclick=()=>{end.textContent='Yükleniyor…';io.unobserve(end);io.observe(end)}}busy=false},{root:d,rootMargin:'800px 0px'});
+const io=new IntersectionObserver(async es=>{if(busy||!es.some(e=>e.isIntersecting))return;busy=true;const sk=[0,1,2].map(()=>el('i','ob-sk'));grid.append(...sk);try{const n=add(await more(page+1));page++;empty=n?0:empty+1;if(empty>2||page>=500){io.disconnect();end.remove()}else{io.unobserve(end);io.observe(end)}}catch{end.textContent='Devamı yüklenemedi. Dokunup tekrar dene.';end.onclick=()=>{end.textContent='Yükleniyor…';io.unobserve(end);io.observe(end)}}finally{sk.forEach(x=>x.remove());busy=false}},{root:d,rootMargin:'800px 0px'});
 d.onclose=()=>{io.disconnect();d.remove()};d.showModal();io.observe(end)}
 const continuePlay=it=>(window.vxNow=it.type!=='series'?{k:'movie:'+it.id,title:it.title}:null,window.openBinge?.({id:it.id,type:it.type,title:it.title,poster:it.poster,position:it.position,duration:it.duration},it.season,it.episode));
 const continueRail=(items,label='İzlemeye Devam Et')=>items?.length?window.vxContinue(label,items,continuePlay):null;
@@ -134,7 +134,7 @@ const vyNext=async list=>(await Promise.all(vyUniq(list).slice(0,12).filter(x=>x
 window.vyNext=vyNext;
 async function paintHome(data,my){const h=$('home');
 const{v,trend,continueItems,recentItems,wl}=data,[pm,ps]=v,feat=inter(v[2],v[3]);
-h.textContent='';h.dataset.ok=1;hAt=Date.now();const cont=continueItems||[],trendOn=!!(data.trendLive&&trend.length),slides=trendOn?[...trend]:[...feat,...pm,...ps].filter(x=>x.backdrop).slice(0,6),hero=slides[0],top=el('section','hm');
+h.textContent='';h.removeAttribute('aria-busy');h.dataset.ok=1;hAt=Date.now();const cont=continueItems||[],trendOn=!!(data.trendLive&&trend.length),slides=trendOn?[...trend]:[...feat,...pm,...ps].filter(x=>x.backdrop).slice(0,6),hero=slides[0],top=el('section','hm');
  addPromo(slides);
 if(hero){top.append(heroSlider(slides,trendOn?'Bugün gündemde':''));h.append(top)}else h.append(el('div','cerr'));
 const bar=staleBar();if(bar)h.append(bar);const add=f=>{if(f)h.append(f)};if(cont.length)add(continueRail(cont));
@@ -153,6 +153,7 @@ async function collect(snap){const hist=window.vyraWatchHistory?await window.vyr
  const v=R.map((r,i)=>r.status==='fulfilled'?r.value:snap?.v[i]||[]);
  let trend=snap?.trend||[],trendLive=false;try{trend=((await api('/trending/all/day?language=tr-TR')).results||[]).filter(o=>o.backdrop_path&&(o.media_type==='tv'&&passes(o,'series','pop')||o.media_type==='movie'&&passes(o,'movie','new')&&o.release_date>=dayAgo(730))).map(o=>norm(o,o.media_type==='tv'?'series':'movie')).slice(0,6);trendLive=true}catch{}
  return{v,trend,continueItems,recentItems,trendLive}}
+const homeSk=()=>{const sk=el('div','cerr vx-sk'),row=()=>{const r=el('div','vx-sk-row');for(let i=0;i<5;i++)r.append(el('i'));return r},info=el('div','vx-sk-info'),bt=el('div','vx-sk-btns');bt.append(el('i'),el('i'));info.append(el('div','vx-sk-t'),el('div','vx-sk-chips'),el('div','vx-sk-d'),el('div','vx-sk-d s'),bt);sk.setAttribute('aria-busy','true');sk.setAttribute('aria-label','Katalog yükleniyor');sk.append(el('div','vx-sk-hero'),info,el('div','vx-sk-h'),row(),el('div','vx-sk-h'),row());return sk};
 async function doHome(force){const my=++hTurn,h=$('home');if(!force&&h.dataset.ok&&Date.now()-hAt<60000)return;
  await loadWatch();const wl=(await C.all('watch').catch(()=>[])).sort((a,b)=>b.added-a.added),snap=readSnap();
  let shown=h.dataset.sig||'';
@@ -160,11 +161,14 @@ async function doHome(force){const my=++hTurn,h=$('home');if(!force&&h.dataset.o
   const y=scrollY,rails=()=>[...h.querySelectorAll('.crail')],x=rails().map(r=>r.scrollLeft),had=!!h.dataset.ok;
   await paintHome({...d,wl},my);if(my!==hTurn)return;h.dataset.sig=shown=sig;if(had){rails().forEach((r,i)=>r.scrollLeft=x[i]||0);if(!h.hidden)scrollTo(0,y)}};
  /* 2) son görülen ana sayfa hemen çizilir, güncel veri arkada gelir */
- if(!h.dataset.ok){if(snap)await paint(snap);else{h.textContent='';const sk=el('div','cerr vx-sk'),row=()=>{const r=el('div','vx-sk-row');for(let i=0;i<6;i++)r.append(el('i'));return r};sk.setAttribute('aria-busy','true');sk.setAttribute('aria-label','Katalog yükleniyor');sk.append(el('div','vx-sk-hero'),el('div','vx-sk-h'),row(),el('div','vx-sk-h'),row());h.append(sk)}}
- if(my!==hTurn)return;net.stale=0;const data=await collect(snap);if(my!==hTurn)return;
- if(!data){if(!h.dataset.ok){h.textContent='';h.append(errCard(()=>renderHome(true)))}return}
+ if(!h.dataset.ok){if(snap)await paint(snap);else{h.textContent='';h.setAttribute('aria-busy','true');h.append(homeSk())}}
+ if(my!==hTurn)return;net.stale=0;let data=null;
+ try{data=await Promise.race([collect(snap),new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'))},15000)})])}catch(e){}
+ if(my!==hTurn)return;
+ if(!data){if(!h.dataset.ok){h.textContent='';h.removeAttribute('aria-busy');h.append(errCard(()=>renderHome(true)))}return}
  try{localStorage.setItem(SNAP,JSON.stringify(data))}catch{}
- await paint(data)}
+ try{await paint(data)}catch(e){if(!h.dataset.ok){h.textContent='';h.removeAttribute('aria-busy');h.append(errCard(()=>renderHome(true)))}}
+}
 window.vySaved=async(title='Kaydettiklerim')=>rail(title,(await C.all('watch').catch(()=>[])).sort((a,b)=>b.added-a.added));
 const TH=[['Korku',27,'horror'],['Gerilim',53,'thriller'],['Aksiyon',28,10759],['Macera',12,'adventure'],['Komedi',35,35],['Dram',18,18],['Suç',80,80],['Gizem',9648,9648],['Bilim Kurgu',878,10765],['Fantastik',14,'fantasy'],['Romantik',10749,'romance'],['Animasyon',16,16],['Aile',10751,10751],['Belgesel',99,99],['Tarih',36,'history'],['Savaş',10752,10768],['Western',37,37],['Müzik',10402,'music'],['Anime','anime','anime'],['Süper Kahraman','superhero','superhero'],['Psikolojik','psychological thriller','psychological thriller'],['Zombi','zombie','zombie'],['Hayatta Kalma','survival','survival'],['Zaman Yolculuğu','time travel','time travel'],['Biyografi','biography','biography'],['Spor','sports','sports']];
 const kwId={};
@@ -225,7 +229,8 @@ if(tr)acts.append(btn('Fragman',()=>{trailerSound=true;preview(tr.key,live,true)
 if(navigator.share)acts.append(btn('Paylaş',()=>navigator.share({title:it.title,url:location.href.split('#')[0]}).catch(()=>{})));
 box.append(acts);
 if(t==='tv'){const ss=(m.seasons||[]).filter(x=>x.season_number>0);if(ss.length){head('Bölümler');const pickS=el('select','vx-sel'),list=el('div');pickS.setAttribute('aria-label','Bölüm listesinin sezonu');for(const x of ss){const o=el('option','',x.season_number+'. Sezon');o.value=x.season_number;pickS.append(o)}let turn=0;
-const load=async()=>{const my=++turn,n=pickS.value;list.textContent='Yükleniyor…';try{const d=await api(`/tv/${it.id}/season/${n}?language=tr-TR`);if(my!==turn||!live())return;list.textContent='';for(const e of d.episodes||[]){const c=el('div','vx-ep'),img=el('img'),tx=el('div');img.loading='lazy';img.alt='';if(e.still_path)img.src=IMG+'w300'+e.still_path;
+const epSk=()=>{const s=el('div','vx-sk vx-epsk');s.setAttribute('aria-busy','true');s.setAttribute('aria-label','Bölümler yükleniyor');for(let i=0;i<3;i++){const r=el('div','vx-ep'),d=el('div');d.append(el('b'),el('small'));r.append(el('i'),d);s.append(r)}return s};
+const load=async()=>{const my=++turn,n=pickS.value;list.textContent='';list.append(epSk());try{const d=await api(`/tv/${it.id}/season/${n}?language=tr-TR`);if(my!==turn||!live())return;list.textContent='';for(const e of d.episodes||[]){const c=el('div','vx-ep'),img=el('img'),tx=el('div');img.loading='lazy';img.alt='';if(e.still_path)img.src=IMG+'w300'+e.still_path;
 tx.append(el('b','',e.episode_number+'. '+e.name),el('small','',e.runtime?e.runtime+' dk':''));
 const play=btn('▶ İzle',()=>{document.querySelector('.vx-pre')?.remove();openBinge(it,Number(n),e.episode_number)});tx.append(play);
 if(e.overview){const more=btn('Açıklamayı göster (spoiler olabilir)',()=>more.replaceWith(el('p','',e.overview)));tx.append(more)}
@@ -382,13 +387,15 @@ async function openPlatform(p){
  back.setAttribute('aria-label','Geri');
  const ic=platIcon(p);ttl.append(el('h2','',p.name),el('small','','Filmler ve diziler'));
  bar.append(back,ic,ttl);
- const body=el('div','plbody'),sk=el('div','cerr');sk.append(el('p','meta',p.name+' içerikleri yükleniyor…'));body.append(sk);
+ const body=el('div','plbody'),sk=el('div','vx-sk plsk');sk.setAttribute('aria-busy','true');sk.setAttribute('aria-label',p.name+' içerikleri yükleniyor');
+ sk.append(el('div','vx-sk-hero'),el('div','vx-sk-seg'));for(let r=0;r<2;r++){sk.append(el('div','vx-sk-h'));const row=el('div','vx-sk-row');for(let i=0;i<5;i++)row.append(el('i'));sk.append(row)}
+ body.append(sk);
  sec.append(bar,body);
  await show('platform');document.querySelector('nav [data-tab=home]')?.classList.add('on');
  try{await resolvePlats()}catch{}
  if(my!==pTurn)return;
  paintLogo(ic,p);
- await buildPlatform(p,body,my);
+ try{await buildPlatform(p,body,my)}catch{if(my===pTurn&&!body.querySelector('.plsec')){body.textContent='';body.removeAttribute('aria-busy');body.append(errCard(()=>openPlatform(p)))}}
 }
 async function buildPlatform(p,body,my){
  await loadWatch();
