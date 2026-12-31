@@ -85,6 +85,21 @@ fix();addEventListener('resize',fix)})();</script>
   document.head.appendChild(st);
 })();
 </script>
+<script id="vyra-press">
+/* Kart basma hissi: tek pointer dinleyicisi. 8 pikselden fazla kayınca (kaydırma) basma iptal olur. */
+(function(){
+  var SEL='.cx>.cp,.vx-art,.vx-ep',cur=null,sx=0,sy=0,pid=null;
+  function clear(){if(cur){cur.classList.remove('vyra-press');cur=null}pid=null}
+  function down(e){if(e.pointerType==='mouse'&&e.button!==0)return;var t=e.target&&e.target.closest?e.target.closest(SEL):null;clear();if(!t)return;cur=t;sx=e.clientX;sy=e.clientY;pid=e.pointerId;t.classList.add('vyra-press')}
+  function move(e){if(!cur||e.pointerId!==pid)return;if(Math.abs(e.clientX-sx)>8||Math.abs(e.clientY-sy)>8)clear()}
+  document.addEventListener('pointerdown',down,{passive:true});
+  document.addEventListener('pointermove',move,{passive:true});
+  document.addEventListener('pointerup',clear,{passive:true});
+  document.addEventListener('pointercancel',clear,{passive:true});
+  window.addEventListener('scroll',clear,{passive:true});
+  window.addEventListener('blur',clear);
+})();
+</script>
 </head><body>
 <div id="vyra-auth" role="dialog" aria-modal="true" aria-labelledby="va-title">
  <div class="va-card" id="va-card">
@@ -245,7 +260,7 @@ window.vyraUnlimitedWelcome=(done,o)=>{
  return ov;
 };
 </script>
-<script>{const BUILD=82;window.VYRA_BUILD=BUILD}</script>
+<script>{const BUILD=83;window.VYRA_BUILD=BUILD}</script>
 <script type="module" src="./uyelik.js"></script>
 <div class="ambient" aria-hidden="true"></div>
 <div id="splash"><div class="mark"><img alt="VYRA"><i></i></div></div>
@@ -547,7 +562,7 @@ addEventListener('keydown',e=>{
 })();
 </script>
 
-<script type="application/json" id="vyra-notes">{"name": "Ayarlar", "tag": "Canlı işlem kartları ve daha derli toplu ekranlar.", "date": "30 Aralık 2026", "items": [{"i": "bolt", "t": "Animasyonlar geri geldi.", "d": "Hafif mod artık hareketleri kapatmıyor. Sayfa geçişleri, gruplar, anahtarlar ve kartlar yeniden canlı."}, {"i": "focus", "t": "Satır içi işlem kartı.", "d": "Güncelleme kontrolü ve akıllı optimizasyon büyük ekran açmaz. Satırın altında küçük bir kart açılır; dünya, indirme çubuğu, tik ve VYRA logosu sırayla canlanır."}, {"i": "spark", "t": "Daha derli toplu ayarlar.", "d": "Ayarlar başlığı, kartlar ve satırlar küçültüldü. Profil adı ayarlarda ve profil ekranında her zaman görünür."}]}</script>
+<script type="application/json" id="vyra-notes">{"name": "Dokunma", "tag": "Kartlar dokununca canlanıyor.", "date": "31 Aralık 2026", "items": [{"i": "spark", "t": "Kart basma hissi.", "d": "Poster, bölüm ve raf kartlarına dokununca hafifçe küçülür ve ince bir ışık halkası belirir. Kaydırırken tetiklenmez."}, {"i": "focus", "t": "Az hareket.", "d": "Hareketi azalt açıksa kartlar küçülmez; yalnızca ışık halkası görünür."}]}</script>
 <script>
 /* GitHub'daki index.html, açık olandan yeniyse bunu dosyanın Last-Modified tarihinden anlar */
 {
@@ -789,7 +804,7 @@ html.calm .vx-sk *,html.calm .vx-sk-hero{animation:none}
 (()=>{
 /* ---- Her güncellemede yalnızca burayı düzenle (ve BUILD sayısını artır) ----
    Ekran her sürümde YALNIZCA BİR KEZ çıkar: sürüm numarası kaydedilir, aynı sürümde tekrar açılınca görünmez. */
-const NOTES={"name": "Ayarlar", "tag": "Canlı işlem kartları ve daha derli toplu ekranlar.", "date": "30 Aralık 2026", "items": [{"i": "bolt", "t": "Animasyonlar geri geldi.", "d": "Hafif mod artık hareketleri kapatmıyor. Sayfa geçişleri, gruplar, anahtarlar ve kartlar yeniden canlı."}, {"i": "focus", "t": "Satır içi işlem kartı.", "d": "Güncelleme kontrolü ve akıllı optimizasyon büyük ekran açmaz. Satırın altında küçük bir kart açılır; dünya, indirme çubuğu, tik ve VYRA logosu sırayla canlanır."}, {"i": "spark", "t": "Daha derli toplu ayarlar.", "d": "Ayarlar başlığı, kartlar ve satırlar küçültüldü. Profil adı ayarlarda ve profil ekranında her zaman görünür."}]};
+const NOTES={"name": "Dokunma", "tag": "Kartlar dokununca canlanıyor.", "date": "31 Aralık 2026", "items": [{"i": "spark", "t": "Kart basma hissi.", "d": "Poster, bölüm ve raf kartlarına dokununca hafifçe küçülür ve ince bir ışık halkası belirir. Kaydırırken tetiklenmez."}, {"i": "focus", "t": "Az hareket.", "d": "Hareketi azalt açıksa kartlar küçülmez; yalnızca ışık halkası görünür."}]};
 const P={
  drop:'<path d="M12 3.5c3.6 4.2 6 7 6 10.2a6 6 0 11-12 0c0-3.2 2.4-6 6-10.2z"/>',
  bolt:'<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
@@ -800,7 +815,7 @@ const P={
 };
 const svg=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||P.focus)+'</svg>';
 /* Notlar sürümü: yalnızca yeni güncelleme notu yazdığında değiştir (BUILD'den bağımsız; küçük düzeltmelerde not ekranı tekrar çıkmaz). */
-const SEEN='vyra-notes-seen',ver=()=>'62';
+const SEEN='vyra-notes-seen',ver=()=>'63';
 const seen=()=>{try{const v=localStorage.getItem(SEEN);if(v!==null)return v}catch{}try{return sessionStorage.getItem(SEEN)}catch{return null}};
 const mark=()=>{const v=ver();if(!v)return;try{localStorage.setItem(SEEN,v)}catch{}try{sessionStorage.setItem(SEEN,v)}catch{}};
 const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};

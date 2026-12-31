@@ -1,6 +1,6 @@
 /* VYRA service worker: sayfa ve görsellerde önce önbellek; kod dosyalarında (.js, .css) önce ağ, yavaşsa ya da yoksa önbellek.
    Yüklenen dosyalar bir sonraki açılışta kendiliğinden gelir. Yeni bir dosya eklenirse SHELL listesine de yaz. */
-const CACHE='vyra-shell-v69';
+const CACHE='vyra-shell-v70';
 const SHELL=['./index.html','./vyra-tokens.css','./app.css','./vyra-components.css','./vyra-settings.css','./lg-lens.js','./ayarlar.js','./avatars.js','./uyelik.js','./oynatici.js','./katalog.js','./vyra-indirme.js','./beast-games.jpg','./assets/03608fc096.png','./assets/23903c1637.gif','./assets/b74402f74c.png','./assets/ba07b6960e.png','./assets/bn-neon.gif','./assets/bn-maske.jpg','./assets/bn-ofke.jpg','./assets/bn-zirh.gif','./assets/bn-scream.gif','./assets/bn-orumcek.gif','./assets/bn-deadpool.gif'];
 self.addEventListener('install',e=>{
   self.skipWaiting();

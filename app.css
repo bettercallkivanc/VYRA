@@ -2534,9 +2534,6 @@ html {
   box-shadow:inset 0 0 0 1px #ffffff1a;
   transition:transform .2s;
 }
-.cx:active .cp {
-  transform:scale(.96);
-}
 .cp img {
   display:block;
   width:100%;
@@ -7798,7 +7795,7 @@ html :is(button,a[href],summary,select,[role=button],[tabindex]:not([tabindex="-
   margin:16px;
 }
 @media(prefers-reduced-motion:reduce) {
-  .cp,.cwc,.hero {
+  .cp,.cwc,.hero,.vx-art,.vx-ep {
     transform:none!important;
   }
   #cat.vx-out {
@@ -8671,9 +8668,6 @@ html.vx-locked body>*:not(#vyra-auth):not(#vyra-maint):not(#vyra-upd):not(.unl):
   font:500 11px system-ui;
   color:#9a9cab;
 }
-.cx .cp:active {
-  transform:scale(.96);
-}
 .cx .cp:focus-visible {
   outline:2px solid #e50914;
   outline-offset:2px;
@@ -8682,6 +8676,26 @@ html.vx-locked body>*:not(#vyra-auth):not(#vyra-maint):not(#vyra-upd):not(.unl):
   .cx .cp:hover {
     transform:translateY(-4px);
   }
+}
+/* [vyra-press] basma: sınıf tek pointer dinleyicisinden gelir; kaydırınca kalkar */
+.cx .cp.vyra-press {
+  transform:scale(.96);
+}
+.vx-art.vyra-press {
+  transform:scale(.97);
+}
+.cx .cp.vyra-press,.vx-art.vyra-press,.vx-ep.vyra-press {
+  outline:1.5px solid #ffffff8f;
+  outline-offset:-1.5px;
+}
+.vx-ep {
+  transition:transform .15s ease;
+}
+.vx-ep.vyra-press {
+  transform:scale(.985);
+}
+html.calm .cx .cp.vyra-press,html.calm .vx-art.vyra-press,html.calm .vx-ep.vyra-press {
+  transform:none!important;
 }
 .crail {
   gap:12px;
@@ -8728,9 +8742,6 @@ html.vx-locked body>*:not(#vyra-auth):not(#vyra-maint):not(#vyra-upd):not(.unl):
   background:#14151C;
   transition:transform .15s;
   cursor:pointer;
-}
-.vx-art:active {
-  transform:scale(.97);
 }
 .vx-hero .vx-art {
   box-shadow:0 14px 34px #0009;
