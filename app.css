@@ -6772,24 +6772,61 @@ html.lite .unl-inf .glow,html.lite .unl-title .l {
   color:#0a0a0a;
   border-color:#f5f5f7;
 }
+/* Yönetici kısayolu: cam kapsül, alt menünün üstünde durur */
 #vyra-admin-pill {
   position:fixed;
-  right:12px;
-  bottom:calc(env(safe-area-inset-bottom,0px) + 16px);
+  right:14px;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 92px);
   z-index:9000;
-  min-height:34px;
-  padding:0 14px;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  height:40px;
+  padding:0 15px 0 12px;
   border-radius:999px;
-  border:1px solid #ffffff26;
-  background:#1c1c1ecc;
+  border:1px solid #ffffff2b;
+  background:radial-gradient(120% 140% at 12% 0%,#ffffff2e,transparent 55%),linear-gradient(180deg,#2a2c36e6,#14151bf2);
   color:#f5f5f7;
-  font:600 12px -apple-system,system-ui,sans-serif;
-  -webkit-backdrop-filter:blur(20px);
-  backdrop-filter:blur(20px);
-  box-shadow:0 8px 20px -10px #000;
+  font:650 13px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  letter-spacing:.01em;
+  -webkit-backdrop-filter:blur(22px) saturate(160%);
+  backdrop-filter:blur(22px) saturate(160%);
+  box-shadow:inset 0 1px 0 #ffffff38,inset 0 -1px 0 #ffffff12,0 14px 30px -14px #000,0 2px 8px -2px #000a;
+  transition:transform .22s cubic-bezier(.22,1,.36,1),filter .22s;
+}
+#vyra-admin-pill svg {
+  width:17px;
+  height:17px;
+  flex:none;
+  fill:none;
+  stroke:#ffb4b8;
+  stroke-width:1.9;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  filter:drop-shadow(0 0 6px #ff556066);
+}
+#vyra-admin-pill::after {
+  content:"";
+  width:6px;
+  height:6px;
+  margin-left:1px;
+  border-radius:50%;
+  background:#ff4d59;
+  box-shadow:0 0 9px #ff4d59;
+}
+#vyra-admin-pill:active {
+  transform:scale(.94);
+  filter:brightness(1.15);
 }
 #vyra-admin-pill[hidden] {
   display:none;
+}
+@media (max-width:699px),(orientation:landscape) and (max-height:600px) and (pointer:coarse) {
+  #vyra-admin-pill {
+    right:auto;
+    left:14px;
+    bottom:calc(env(safe-area-inset-bottom,0px) + 90px);
+  }
 }
 /* [vyra-appctl] */
 #vyra-banner {

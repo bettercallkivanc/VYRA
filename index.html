@@ -283,7 +283,7 @@ window.vyraUnlimitedWelcome=(done,o)=>{
  return ov;
 };
 </script>
-<script>{const BUILD=86;window.VYRA_BUILD=BUILD}</script>
+<script>{const BUILD=87;window.VYRA_BUILD=BUILD}</script>
 <script type="module" src="./uyelik.js"></script>
 <div class="ambient" aria-hidden="true"></div>
 <div id="splash"><div class="mark"><img alt="VYRA"><i></i></div></div>
@@ -585,7 +585,7 @@ addEventListener('keydown',e=>{
 })();
 </script>
 
-<script type="application/json" id="vyra-notes">{"name": "Açılış", "tag": "Açılış animasyonu yenilendi.", "date": "31 Aralık 2026", "items": [{"i": "spark", "t": "Logo ışıkla açılır.", "d": "Açılışta VYRA logosu yumuşakça büyür, arkasındaki ışık belirir ve üzerinden bir parlama geçer."}, {"i": "focus", "t": "Az hareket ve Hafif mod.", "d": "Hareketi azalt açıksa veya Hafif moddaysa logo sade görünür; parlama ve hareket olmaz."}]}</script>
+<script type="application/json" id="vyra-notes">{"name": "Ayarlar ve sıralama", "tag": "Ayarlar, sıralama ve mağaza yenilendi.", "date": "1 Ocak 2027", "items": [{"i": "spark", "t": "En aktif üyeler", "d": "İlk üç artık podyumda: altın, gümüş ve bronz madalyalarla. Kalan sıralamalar liste halinde."}, {"i": "glass", "t": "Ayarlar ve Ayrıcalığın", "d": "Ayrıcalığın bölümü üyelik bilgileriyle dolu. En üstte 1881–1938 anma şeridi sabit duruyor."}, {"i": "bolt", "t": "Mağaza ve kart düzenleri", "d": "Koleksiyon çerçeveleri fotoğrafın kenarında duruyor. Çapraz, Merkez, Poster, Sağ Köşe ve Dalga düzenleri çalışıyor."}, {"i": "focus", "t": "Yönetici kısayolu", "d": "Yönetim düğmesi cam kapsüle dönüştü ve alt menünün üstüne taşındı. Yöneticinin açtığı eşyalar panelden çıkınca da açık kalıyor."}]}</script>
 <script>
 /* GitHub'daki index.html, açık olandan yeniyse bunu dosyanın Last-Modified tarihinden anlar */
 {
@@ -855,7 +855,7 @@ html.calm .vx-sk *,html.calm .vx-sk-hero,html.calm .vx-sk *::before,html.calm .v
 (()=>{
 /* ---- Her güncellemede yalnızca burayı düzenle (ve BUILD sayısını artır) ----
    Ekran her sürümde YALNIZCA BİR KEZ çıkar: sürüm numarası kaydedilir, aynı sürümde tekrar açılınca görünmez. */
-const NOTES={"name": "Açılış", "tag": "Açılış animasyonu yenilendi.", "date": "31 Aralık 2026", "items": [{"i": "spark", "t": "Logo ışıkla açılır.", "d": "Açılışta VYRA logosu yumuşakça büyür, arkasındaki ışık belirir ve üzerinden bir parlama geçer."}, {"i": "focus", "t": "Az hareket ve Hafif mod.", "d": "Hareketi azalt açıksa veya Hafif moddaysa logo sade görünür; parlama ve hareket olmaz."}]};
+const NOTES={"name": "Ayarlar ve sıralama", "tag": "Ayarlar, sıralama ve mağaza yenilendi.", "date": "1 Ocak 2027", "items": [{"i": "spark", "t": "En aktif üyeler", "d": "İlk üç artık podyumda: altın, gümüş ve bronz madalyalarla. Kalan sıralamalar liste halinde."}, {"i": "glass", "t": "Ayarlar ve Ayrıcalığın", "d": "Ayrıcalığın bölümü üyelik bilgileriyle dolu. En üstte 1881–1938 anma şeridi sabit duruyor."}, {"i": "bolt", "t": "Mağaza ve kart düzenleri", "d": "Koleksiyon çerçeveleri fotoğrafın kenarında duruyor. Çapraz, Merkez, Poster, Sağ Köşe ve Dalga düzenleri çalışıyor."}, {"i": "focus", "t": "Yönetici kısayolu", "d": "Yönetim düğmesi cam kapsüle dönüştü ve alt menünün üstüne taşındı. Yöneticinin açtığı eşyalar panelden çıkınca da açık kalıyor."}]};
 const P={
  drop:'<path d="M12 3.5c3.6 4.2 6 7 6 10.2a6 6 0 11-12 0c0-3.2 2.4-6 6-10.2z"/>',
  bolt:'<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
@@ -866,7 +866,7 @@ const P={
 };
 const svg=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||P.focus)+'</svg>';
 /* Notlar sürümü: yalnızca yeni güncelleme notu yazdığında değiştir (BUILD'den bağımsız; küçük düzeltmelerde not ekranı tekrar çıkmaz). */
-const SEEN='vyra-notes-seen',ver=()=>'66';
+const SEEN='vyra-notes-seen',ver=()=>'67';
 const seen=()=>{try{const v=localStorage.getItem(SEEN);if(v!==null)return v}catch{}try{return sessionStorage.getItem(SEEN)}catch{return null}};
 const mark=()=>{const v=ver();if(!v)return;try{localStorage.setItem(SEEN,v)}catch{}try{sessionStorage.setItem(SEEN,v)}catch{}};
 const mk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
