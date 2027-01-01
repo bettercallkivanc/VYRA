@@ -11,9 +11,105 @@ left=x=>x.dur?Math.max(1,Math.ceil((x.dur-x.pos)/60))+' dk kaldı':'',pc=x=>x.du
 ic=p=>`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">${p}</svg>`,hap=()=>localStorage.vyraHap!=='0'&&navigator.vibrate?.(8);
 home=async()=>{}; /* Ana Sayfa artık çevrimiçi katalogdan (bkz. VYRA katalog modülü); yerel kütüphaneden beslenmez */
 const SP=[[.75,'0.75x'],[1,'Normal'],[1.25,'1.25x'],[1.5,'1.5x'],[2,'2x']];
+/* Atatürk arka planı: dalgalanan Türk bayrağı, portre, kızıl ışık, sis ve 1881–1938 sonsuzluğu — ayarların arkasında sabit durur */
+let ataKatmanEl=null;
+function ataKatman(){
+ if(ataKatmanEl)return ataKatmanEl;
+ const w=el('div','ata-arka');w.setAttribute('role','img');w.setAttribute('aria-label','1881 – 1938 · Mustafa Kemal Atatürk anısına');
+ const ust=el('div','ata-ust'),cv=document.createElement('canvas');
+ const foto=el('img','ata-foto');foto.alt='';foto.decoding='async';foto.src='assets/ata.webp';
+ ust.append(cv,el('div','ata-kizil'),el('div','ata-karart'),el('div','ata-sis'),foto);
+ const yil=el('div','ata-yil');yil.innerHTML='1881<br>193<span class="sonsuz"><canvas></canvas></span>';
+ w.append(ust,yil);ataKatmanEl=w;
+ const kaydi=()=>w.classList.toggle('kaydi',(window.scrollY||document.documentElement.scrollTop||0)>24);
+ addEventListener('scroll',kaydi,{passive:true});kaydi();
+ const yavas=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const durgun=()=>document.documentElement.classList.contains('lite')||document.documentElement.classList.contains('calm');
+ const gorunur=()=>w.isConnected&&w.getClientRects().length>0;
+ cv.style.background='linear-gradient(90deg,#b80712,#5c0309 50%,#141114 80%)';
+ const gl=cv.getContext('webgl',{alpha:false});
+ if(gl){
+  cv.width=1200;cv.height=312;gl.viewport(0,0,1200,312);
+  /* düz bayrak dokusu */
+  const f=document.createElement('canvas');f.width=1024;f.height=266;const g=f.getContext('2d');
+  g.fillStyle='#c4000f';g.fillRect(0,0,1024,266);
+  const daire=(x,y,r,k)=>{g.fillStyle=k;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+  daire(350,133,88,'#e9dcdc');daire(372,133,70,'#c4000f');
+  g.fillStyle='#e9dcdc';g.beginPath();
+  for(let i=0;i<10;i++){const r=i%2?17:44,a=Math.PI+i*Math.PI/5;g.lineTo(478+r*Math.cos(a),133+r*Math.sin(a))}
+  g.fill();
+  const vs='attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}';
+  const fs=`precision highp float;varying vec2 v;uniform sampler2D tx;uniform float T;
+float r(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(r(i),r(i+vec2(1,0)),f.x),mix(r(i+vec2(0,1)),r(i+vec2(1,1)),f.x),f.y);}
+float H(vec2 p,float t){
+ return .50*sin(p.x*4.2+p.y*2.4-t*3.4)
+  +.24*sin(p.x*7.9-p.y*3.6-t*4.9+2.*n(p*1.5))
+  +.55*(n(vec2(p.x*3.-t*2.,p.y*3.5+p.x*1.7))-.5)
+  +.14*(n(vec2(p.x*9.-t*4.5,p.y*11.-p.x*4.))-.5);}
+vec3 kumas(vec2 uv,float t){
+ vec2 p=vec2(uv.x*3.85,uv.y);float a=.4+.6*smoothstep(0.,.5,uv.x),e=.012;
+ float h=H(p,t);
+ vec2 d=vec2(H(p+vec2(e,0.),t)-h,H(p+vec2(0.,e),t)-h)/e;
+ vec2 q=uv+vec2(d.x*.004,d.y*.012+h*.05)*a;
+ vec3 renk=texture2D(tx,clamp(q,0.,1.)).rgb;
+ vec3 N=normalize(vec3(-d*.2*a,1.)),L=normalize(vec3(-.55,-.35,.75));
+ float isik=max(dot(N,L),0.);
+ float parla=pow(max(dot(N,normalize(L+vec3(0,0,1))),0.),24.);
+ return renk*(.18+1.08*isik)+vec3(.9,.35,.35)*parla*.32;}
+void main(){
+ vec3 k=kumas(v,T)*.6+kumas(v,T-.035)*.25+kumas(v,T-.07)*.15;
+ float s=n(vec2(v.x*4.-T*.35,v.y*2.+T*.08))*.65+n(vec2(v.x*9.-T*.7,v.y*5.))*.35;
+ k=mix(k,vec3(.62,.55,.57),smoothstep(.4,.95,s)*(.12+.22*v.y));
+ k=mix(k,vec3(.08,.067,.078),smoothstep(.46,.82,v.x));
+ gl_FragColor=vec4(k,1.);}`;
+  const pr=gl.createProgram();
+  for(const[tip,kod]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const s=gl.createShader(tip);gl.shaderSource(s,kod);gl.compileShader(s);gl.attachShader(pr,s)}
+  gl.linkProgram(pr);
+  if(gl.getProgramParameter(pr,gl.LINK_STATUS)){
+   gl.useProgram(pr);
+   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,f);
+   for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+   const T=gl.getUniformLocation(pr,'T');
+   const ciz=ms=>{gl.uniform1f(T,ms*.00065%600);gl.drawArrays(gl.TRIANGLES,0,3)};
+   if(yavas)ciz(1000);
+   else{let durdu=false;(function don(ms){if(gorunur()){if(durgun()){if(!durdu){ciz(1000);durdu=true}}else{durdu=false;ciz(ms)}}requestAnimationFrame(don)})(0)}
+  }
+ }
+ /* sonsuzluk: şeklin kendisinden saçılan ışık perdeleri */
+ const sc=yil.querySelector('.sonsuz canvas'),sx=sc.getContext('2d');
+ sc.width=360;sc.height=270;
+ const yol=new Path2D('M15 9C12 4 10 3 7.5 3C4 3 2 6 2 9S4 15 7.5 15C10 15 12 14 15 9C18 4 20 3 22.5 3C26 3 28 6 28 9S26 15 22.5 15C20 15 18 14 15 9Z');
+ const isik=ms=>{
+  const t=ms/1000;
+  sx.setTransform(1,0,0,1,0,0);sx.clearRect(0,0,360,270);
+  sx.globalCompositeOperation='lighter';sx.lineCap='round';
+  for(let k=1;k<=22;k++){
+   const o=2.4*(1+k*.075);
+   sx.setTransform(o,0,0,o*(1+k*.018),180+Math.sin(t*.5+k*.28)*k*.35-15*o,135-k*1.3-9*o*(1+k*.018));
+   const g=sx.createLinearGradient(0,0,30,0);
+   for(let i=0;i<=12;i++){
+    const v=Math.pow(.5+.5*Math.sin(i*1.9+t*.7+k*.09)*Math.sin(i*.8-t*.43),2);
+    g.addColorStop(i/12,`rgba(255,${222+i%3*12},${150+i%4*22},${v})`);
+   }
+   sx.strokeStyle=g;sx.lineWidth=1.3;sx.globalAlpha=.2*Math.pow(1-k/23,1.4);sx.stroke(yol);
+  }
+  sx.setTransform(2.4,0,0,2.4,144,113.4);
+  sx.globalAlpha=1;sx.shadowColor='#ffdf8a';sx.shadowBlur=16;sx.strokeStyle='#fff8e4';sx.lineWidth=2.6;sx.stroke(yol);
+  sx.shadowBlur=0;
+ };
+ if(yavas)isik(3000);
+ else{let durdu=false;(function don(ms){if(gorunur()){if(durgun()){if(!durdu){isik(3000);durdu=true}}else{durdu=false;isik(ms)}}requestAnimationFrame(don)})(0)}
+ return w;
+}
 function settingsUI(){const S=$('settings');S.textContent='';S.className='st';const ab=el('p');ab.id='about';ab.hidden=true;
-/* Anma: 1881–1938 sonsuzluk, silüet ve Türk bayrağı; ayarların en üstünde sabit durur */
-{const anma=el('div','set-anma');anma.setAttribute('role','img');anma.setAttribute('aria-label','1881 – 1938 · Mustafa Kemal Atatürk anısına');anma.innerHTML=`<span class="anma-pill"><svg viewBox="0 0 200 64" aria-hidden="true"><defs><linearGradient id="anmaG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#ffd7d9"/><stop offset="1" stop-color="#ff8a90"/></linearGradient><filter id="anmaGlow" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><clipPath id="anmaC"><circle cx="0" cy="0" r="15.2"/></clipPath></defs><g fill="none" stroke="url(#anmaG)" stroke-width="2.2" stroke-linecap="round" filter="url(#anmaGlow)"><path d="M100 32C88 12 64 4 47 12 28 21 28 43 47 52 62 59 86 50 100 32Z"/><path d="M100 32C112 12 136 4 153 12 172 21 172 43 153 52 138 59 114 50 100 32Z"/></g><text x="59" y="37" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="1.2" fill="#f5f5f7" opacity=".92">1881</text><text x="141" y="37" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="1.2" fill="#f5f5f7" opacity=".92">1938</text><g transform="translate(100 32)"><circle r="15.5" fill="#0d0e13" stroke="#ffffff40" stroke-width=".8"/><g clip-path="url(#anmaC)"><path fill="#f5f5f7" transform="translate(-24.5 -26.5) scale(.56)" d="M14 98C16 88 24 84 34 82L38 76C30 74 22 66 20 56C17 44 22 28 34 18C44 10 58 6 70 9C80 11 88 18 88 27C88 31 86 34 84 36L78 39C81 41 82 43 84 46L93 55C94 57 92 58 88 58L84 58C84 60 86 61 89 62C92 63 93 65 92 67C91 69 88 70 86 70C84 70 83 70 82 70C83 72 84 74 84 77C84 82 82 85 78 87C74 88 70 88 68 90L70 94C76 95 86 96 92 98Z"/></g></g><g transform="translate(162 2) rotate(-6)"><path d="M0 0Q5-2 10 0T20 0V13Q15 15 10 13T0 13Z" fill="#e30a17"/><circle cx="6" cy="6.5" r="2.9" fill="#fff"/><circle cx="7.1" cy="6.5" r="2.35" fill="#e30a17"/><path d="M9.6 6.5l.7-1.3.5 1.4 1.4.1-1.1.9.4 1.4-1.3-.8-1.2.8.3-1.4-1.1-.9 1.4-.1z" fill="#fff"/></g></svg></span>`;S.append(anma)}
+S.append(ataKatman());
 S.append(el('h2','','Ayarlar'),ab);{const pb=$('profileBtn'),card=el('button','pcard'),av=el('span','pav'),tx=el('span','ptx'),m=window.vyraMembership;av.innerHTML=pb?pb.innerHTML:'';const pn=(()=>{try{return String(JSON.parse(localStorage.getItem('vyra-profile')||'{}').profileName||'').trim()}catch{return''}})();const lbl=(pb?.getAttribute('aria-label')||'').replace(/ profili$| menüsü$/,'');const un=m?.type==='unlimited',leg=m?.type==='legacy',exp=m?.expiresAt&&window.expiryForSettings?window.expiryForSettings(m.expiresAt):0,leftTxt=exp?Math.max(0,Math.ceil((exp-Date.now())/864e5))+' gün kaldı':'Süresiz erişim';const badge=el('span','pbadge'+(un?' un':leg?' leg':''));badge.append(el('i','',un?'∞':leg?'★':'◷'),el('span','',un?'Sınırsız üyelik':leg?'Mevcut üyelik':m?'30 günlük üyelik':'Profili düzenle'));tx.append(el('b','',lbl&&lbl!=='Profil'?lbl:(pn||lbl||'Profil')),badge,el('small','',m?(un?'Tüm içerikler · Telefon + bilgisayar · '+leftTxt:leg?'Tüm içerikler · Telefon + bilgisayar':'Erişim · '+leftTxt):'Profil adı, fotoğraf ve izleme geçmişi'));card.type='button';card.append(av,tx);card.onclick=()=>window.vyraOpenProfile?.();S.append(card)}
 const G=(t,...rows)=>{const l=el('div','sl');l.append(...rows);S.append(el('h4','sg',t),l)};
 const R=(t,d,right,f,c='')=>{if(!f){c+=' info';f=()=>{const sh=open_();sh.append(el('h2','vyra-sheet__title',t),el('p','vyra-sheet__body',[d,right?.textContent].filter(Boolean).join(' · ')||'Bu bilgi kartı; değiştirilecek bir ayar yok.'),vyraSheetActions(vyraSheetButton('Tamam',()=>sh.close(),'primary')))}}const r=el(f?'button':'div','sr '+c),x=el('div','tx');const name=el('b','',t);x.append(name);r.append(x);if(right)r.append(right);if(f)r.onclick=f;if(d){const q=el('span','hq','?'),tip=e=>{e.preventDefault();e.stopPropagation();help(r,q,t,d)};q.setAttribute('role','button');q.tabIndex=0;q.setAttribute('aria-label',t+' nedir?');q.setAttribute('aria-expanded','false');q.onclick=tip;q.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')tip(e)};name.append(q);if(c.includes('info'))r.onclick=tip}return r};
